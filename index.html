@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff3d6"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>早餐小管家</title>
+<style>
+:root{--ink:#6b3f1d;--mut:#a38566;--cream:#fff6e2;--card:#fffdf7;--line:#f1ddb8;--or:#f4a64a;--gr:#7fc15a;--pu:#b58be0;--red:#e0574a;--sh:0 4px 0 #e8cf9f,0 8px 18px #b0813a26}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}body{background:linear-gradient(#fff3d1,#ffe9bd);min-height:100vh;color:var(--ink);font-family:ui-rounded,"Arial Rounded MT Bold","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;font-size:16px;overflow-x:hidden}
+#app{max-width:760px;margin:auto;padding:12px 12px calc(24px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;border:0;cursor:pointer;border-radius:16px;padding:12px 16px;min-height:46px;font-weight:800;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:not-allowed}
+img{display:block}
+.top{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
+.top h1{font-size:22px;margin:0;flex:1}
+.back{background:#fff;box-shadow:var(--sh);padding:10px 14px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:14px;box-shadow:var(--sh);margin-bottom:14px}
+.btn-or{background:var(--or);color:#fff;box-shadow:0 4px 0 #cf8426}.btn-gr{background:var(--gr);color:#fff;box-shadow:0 4px 0 #5a9a3a}
+.btn-w{background:#fff;box-shadow:0 3px 0 #e8cf9f}.btn-rd{background:#fde4df;color:var(--red)}
+/* home */
+.hero{display:flex;align-items:center;gap:12px;margin:8px 0 16px}
+.chef{width:42%;max-width:190px;aspect-ratio:1;border-radius:50%;object-fit:cover;object-position:left top;border:4px solid #fff;box-shadow:var(--sh)}
+.title{font-size:clamp(34px,10vw,52px);line-height:1.05;margin:0;color:#8a4a16;text-shadow:0 3px 0 #fff,0 5px 0 #f1ddb8}
+.tag{display:inline-block;margin-top:10px;background:#fff1c4;border:2px solid #f1d28a;border-radius:20px;padding:6px 12px;font-weight:700;font-size:14px}
+.menu{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border-radius:34px;padding:12px 16px;margin-bottom:14px;min-height:104px;border:3px solid #fff;box-shadow:var(--sh)}
+.menu img{width:84px;height:84px;object-fit:cover;border-radius:22px}.menu b{font-size:23px;display:block}.menu small{font-size:14px;font-weight:700;opacity:.8}.menu i{margin-left:auto;font-style:normal;background:#ffffff90;border-radius:50%;width:38px;height:38px;display:grid;place-items:center;font-size:22px}
+.m1{background:linear-gradient(#ffc468,#f6a23c)}.m2{background:linear-gradient(#b4e07a,#86c457)}.m3{background:linear-gradient(#dcc2fa,#b98ee6)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.small{font-size:13px;color:var(--mut)}
+/* stock */
+h2.cat{margin:18px 4px 8px;font-size:19px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.fd{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:10px;box-shadow:var(--sh);text-align:center;position:relative}
+.fd.zero{background:#f6efe3}.fd.zero .ph{filter:grayscale(.7);opacity:.6}
+.ph{width:100%;aspect-ratio:1;object-fit:contain;border-radius:16px;background:#fff7e6}
+.fd b{display:block;margin:6px 0 2px;font-size:17px}
+.pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:12px;background:#fff0c9;font-weight:700}
+.q{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0}
+.q button{width:46px;padding:0;font-size:24px;background:#fff1c4;box-shadow:0 3px 0 #e8cf9f}.q span{min-width:70px;font-weight:800;font-size:18px}
+.mini{display:flex;gap:6px}.mini button{flex:1;padding:8px;min-height:40px;font-size:14px;background:#fff;box-shadow:0 2px 0 #e8cf9f}
+.zt{color:var(--red);font-size:12px;font-weight:700}
+/* plan */
+.wk{display:flex;align-items:center;gap:6px}.wk button{padding:10px 13px;background:#fff;box-shadow:0 3px 0 #e8cf9f}
+.wk input{flex:1;min-width:0;font:inherit;font-weight:800;padding:10px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--ink);min-height:46px}
+.range{text-align:center;font-weight:800;margin:8px 0 2px;font-size:18px}
+.day{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:10px;margin-bottom:10px;box-shadow:var(--sh)}
+.day h3{margin:0 0 8px;font-size:18px}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.slot{border:3px dashed #e9cf9a;border-radius:16px;min-height:96px;padding:5px;background:#fffaf0;display:flex;flex-direction:column;gap:4px}
+.slot.on,.slot.sel{border-color:var(--gr);background:#eefbe2}
+.slot .lb{font-size:12px;font-weight:800;text-align:center}
+.chip{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border-radius:12px;padding:4px 3px;border:1px solid var(--line);font-size:12px;font-weight:700;min-width:0}
+.chip img{width:100%;max-width:48px;aspect-ratio:1;object-fit:contain;flex:none}.chip span{display:block;width:100%;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center;line-height:1.3}
+.chip button{position:absolute;top:-6px;right:-6px;width:22px;min-height:22px;height:22px;padding:0;background:#fde4df;color:var(--red);border-radius:50%;font-size:12px;box-shadow:0 1px 3px #0002}
+.slot.shake{animation:shk .4s}@keyframes shk{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.slot .lb{font-size:13px}
+.tray{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff8e8f2;border-top:3px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom));max-height:36vh;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.tray-in{max-width:760px;margin:auto}
+.tray .hint{font-size:13px;font-weight:800;margin-bottom:6px}
+.pk{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}
+.fc{background:#fff;border:3px solid var(--line);border-radius:16px;padding:4px;text-align:center;font-size:12px;font-weight:800;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+.fc.sel{border-color:var(--gr);background:#eefbe2}.fc img{width:100%;aspect-ratio:1;object-fit:contain;pointer-events:none}.fc em{display:block;font-style:normal;color:var(--mut);font-weight:700}
+.ghost{position:fixed;z-index:99;width:70px;height:70px;pointer-events:none;opacity:.9;transform:translate(-50%,-60%);filter:drop-shadow(0 6px 6px #0004)}
+.pad{height:38vh}
+.badge{display:inline-block;padding:4px 12px;border-radius:14px;font-weight:800;font-size:14px}.ok{background:#dff3cf;color:#3d7a1f}.no{background:#fff0c9}
+/* stats */
+.tb{width:100%;border-collapse:collapse;font-size:13px}.tb th,.tb td{border-bottom:1px solid var(--line);padding:6px 3px;text-align:center;vertical-align:top}
+.bar{height:16px;border-radius:9px;background:var(--or);min-width:6px}.ur{display:flex;align-items:center;gap:8px;margin:6px 0}.ur img{width:36px;height:36px;object-fit:contain}.ur .n{width:92px;font-weight:800;font-size:14px}.ur .c{width:44px;text-align:right;font-weight:800}.ur .bw{flex:1}
+/* modal */
+.ov{position:fixed;inset:0;background:#4a2a0d80;z-index:100;display:flex;align-items:center;justify-content:center;padding:14px}
+.md{background:#fffdf7;border-radius:26px;padding:18px;max-width:440px;width:100%;max-height:88vh;overflow-y:auto;box-shadow:0 12px 40px #0005}
+.md h3{margin:0 0 10px;font-size:21px}.md label{display:block;font-weight:800;margin:10px 0 4px}
+.md input,.md select{width:100%;font:inherit;padding:11px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--ink);min-height:46px}
+.need{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line);font-weight:700}.need.bad{color:var(--red)}
+.prev{width:90px;height:90px;object-fit:contain;background:#fff7e6;border-radius:14px;margin-top:6px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#6b3f1d;color:#fff;padding:10px 16px;border-radius:20px;z-index:120;font-weight:700;max-width:90%}
+@media(min-width:700px){.slot{min-height:120px}.chip{font-size:14px}.chip img{max-width:60px}}
+.stp{background:#fff1c4;border:2px solid #f1d28a;border-radius:16px;padding:6px 10px;font-weight:800;white-space:nowrap;font-size:15px}
+.m4{background:linear-gradient(#ffd0dc,#f59cb8)}.m5{background:linear-gradient(#c4e9f5,#7fc8e6)}
+.roomwrap{overflow-x:auto;overflow-y:hidden;border-radius:22px;border:3px solid #fff;box-shadow:var(--sh);background:#fde7b8;-webkit-overflow-scrolling:touch}
+.room{position:relative;width:170%;background:url(assets/shop/shop_room.jpg) 0 0/100% 100% no-repeat;isolation:isolate}.room:before{content:'';display:block;padding-top:56.28%}
+@media(min-width:700px){.room{width:100%}}
+.di{position:absolute;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.di img{width:100%;display:block;pointer-events:none}
+.di.ed{touch-action:none;cursor:grab}.di.sel{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 8px #5fb83a)}
+.stxt{position:absolute;left:6%;right:6%;top:57%;transform:translateY(-50%);text-align:center;font-weight:900;white-space:nowrap;overflow:hidden;line-height:1.15;pointer-events:none;text-shadow:0 1px 0 #fff9}
+.whh{margin:12px 0 2px;font-weight:800;color:#8a4a16}
+.wh{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}.whi{width:84px;flex:none}.whi img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff7e6;border-radius:14px}.whm{flex:1;min-width:0}.whm .mini{margin-top:6px}
+.succ{position:relative;text-align:center;overflow:hidden}.succ img{width:140px;margin:0 auto;animation:pop .6s}@keyframes pop{0%{transform:scale(.2)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.cf{position:absolute;top:-20px;font-style:normal;animation:fall 1.8s linear forwards}@keyframes fall{to{transform:translateY(420px) rotate(360deg);opacity:.2}}
+</style></head><body><div id="app"></div><div id="layer"></div>
+<script>
+"use strict";
+var CATS=[{id:'starch',name:'澱粉',ic:'🍞'},{id:'protein',name:'蛋白質',ic:'🥚'},{id:'fruit',name:'水果＋其他',ic:'🍎',acc:['fruit','other']}],ALLC=[{id:'starch',name:'澱粉',ic:'🍞'},{id:'protein',name:'蛋白質',ic:'🥚'},{id:'fruit',name:'水果',ic:'🍎'},{id:'other',name:'其他',ic:'🥣'}],DN=['一','二','三','四','五'],P='assets/food/';
+var DEF=[['芋頭小饅頭','starch',6,'顆','01_芋頭小饅頭'],['豬肉','protein',4,'份','02_豬肉'],['雞肉','protein',4,'份','03_雞肉'],['雞蛋','protein',10,'顆','04_雞蛋'],['蝦子','protein',3,'份','05_蝦子'],['地瓜','starch',4,'條','06_地瓜'],['香蕉','fruit',5,'根','07_香蕉'],['藍莓','fruit',3,'盒','08_藍莓'],['橘子','fruit',6,'顆','09_橘子'],['蘋果','fruit',6,'顆','10_蘋果'],['黑芝麻包','starch',3,'個','11_黑芝麻包'],['芋頭包','starch',3,'個','12_芋頭包'],['穀物餅乾','other',10,'片','13_穀物餅乾']];
+var UNITS=['顆','個','份','根','條','片','盒','包','杯'];
+var K={s:'bk_stock',p:'bk_plan',c:'bk_confirmed',u:'bk_ui'},memOnly=false;
+function ld(k,f){try{var v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){memOnly=true;return f}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){memOnly=true;toast('⚠ 瀏覽器儲存空間已滿，這次的資料沒有存下來');return false}}
+var stock=ld(K.s,null)||DEF.map(function(d,i){return{id:'f'+(i+1),name:d[0],cat:d[1],qty:d[2],unit:d[3],img:P+d[4]+'.png'}});
+var plan=ld(K.p,{}),conf=ld(K.c,{}),ui=ld(K.u,{});
+if(!ui.mig13){DEF.slice(10).forEach(function(d,j){if(!stock.some(function(f){return f.name===d[0]}))stock.push({id:'f'+(j+11),name:d[0],cat:d[1],qty:d[2],unit:d[3],img:P+d[4]+'.png'})});ui.mig13=1;sv(K.s,stock);sv(K.u,ui)}
+var EMB={};var page='home',sel=null,busy=false;
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function parse(s){var a=s.split('-');return new Date(+a[0],+a[1]-1,+a[2],12)}
+function wsOf(s){var d=parse(s),w=d.getDay();d.setDate(d.getDate()+(w===6?2:w===0?1:1-w));return iso(d)}
+function addDays(s,n){var d=parse(s);d.setDate(d.getDate()+n);return iso(d)}
+function dl(ws,i){var d=parse(addDays(ws,i));return(d.getMonth()+1)+'/'+d.getDate()+'（'+DN[i]+'）'}
+if(!ui.ws)ui.ws=wsOf(iso(new Date()));
+var WS=function(){return ui.ws};
+function cname(id){return ALLC.filter(function(c){return c.id===id})[0].name}
+function acc(cat,slot){var k=CATS.filter(function(c){return c.id===slot})[0];return cat===slot||!!(k.acc&&k.acc.indexOf(cat)>=0)}
+function slotFor(cat){return CATS.filter(function(k){return k.id===cat||(k.acc&&k.acc.indexOf(cat)>=0)})[0]}
+function food(id){return stock.filter(function(f){return f.id===id})[0]}
+function reserved(id){var t=0;Object.keys(plan).forEach(function(w){if(conf[w])return;var p=plan[w]||{};Object.keys(p).forEach(function(k){p[k].forEach(function(x){if(x===id)t++})})});return t}
+function avail(id){var f=food(id);return f?f.qty-reserved(id):0}
+function wp(ws){return plan[ws]||(plan[ws]={})}
+function slot(ws,d,c){var p=wp(ws);return p[d+'_'+c]||[]}
+function usage(ws){var u={},p=plan[ws]||{};Object.keys(p).forEach(function(k){p[k].forEach(function(id){u[id]=(u[id]||0)+1})});return u}
+function saveAll(){sv(K.s,stock);sv(K.p,plan);sv(K.c,conf);sv(K.u,ui)}
+function go(p){page=p;sel=null;selU=null;shopEdit=false;render();window.scrollTo(0,0)}
+function toast(t){var e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(function(){e.remove()},2600)}
+function modal(h){document.getElementById('layer').innerHTML='<div class="ov"><div class="md">'+h+'</div></div>'}
+function closeM(){document.getElementById('layer').innerHTML=''}
+function img(f,c){return'<img class="'+c+'" src="'+esc(f.img)+'" alt="'+esc(f.name)+'" draggable="false">'}
+function hdr(t){return'<div class="top"><button class="back" data-a="go" data-p="home">🏠 首頁</button><h1>'+t+'</h1><span class="stp">⭐ '+deco.stars+'</span></div>'}
+/* ---------- pages ---------- */
+function render(){var h='';if(page==='home')h=rHome();else if(page==='stock')h=rStock();else if(page==='plan')h=rPlan();else if(page==='shop')h=rShop();else if(page==='store')h=rStore();else h=rStats();document.getElementById('app').innerHTML=h;if(page==='shop')afterShop()}
+function rHome(){return'<div class="hero"><img class="chef" src="assets/ui/chef.png" alt="小廚師"><div><h1 class="title">早餐<br>小管家</h1><span class="tag">動動小手，規劃一週的營養早餐！</span></div></div>'+
+'<button class="btn-w" style="width:100%;margin:-4px 0 14px;font-size:18px" data-a="go" data-p="store">⭐ 我的星星：'+deco.stars+' 顆　去星星商店 ›</button>'+
+'<button class="menu m1" data-a="go" data-p="stock"><img src="assets/ui/fridge.png" alt=""><span><b>管理食材庫存</b><small>新增・調整・查看庫存</small></span><i>›</i></button>'+
+'<button class="menu m2" data-a="go" data-p="plan"><img src="assets/ui/calendar.png" alt=""><span><b>規劃一週早餐</b><small>拖拉食材・安排早餐</small></span><i>›</i></button>'+
+'<button class="menu m3" data-a="go" data-p="stats"><img src="assets/ui/trophy.png" alt=""><span><b>早餐統計結果</b><small>查看紀錄・使用次數</small></span><i>›</i></button>'+
+'<button class="menu m4" data-a="go" data-p="shop"><img src="assets/ui/shop_icon.png" alt=""><span><b>我的早餐店</b><small>布置你的夢想小店</small></span><i>›</i></button><button class="menu m5" data-a="go" data-p="store"><img src="assets/ui/star_icon.png" alt="" style="object-fit:contain"><span><b>星星商店</b><small>用星星買裝飾品</small></span><i>›</i></button>'+
+'<div class="card"><b>💾 資料備份</b><p class="small" style="margin:4px 0 10px">資料只存在這支手機的瀏覽器裡，不會自動同步到其他裝置。換裝置請用匯出／匯入。</p><div class="row"><button class="btn-w" data-a="export">匯出 JSON</button><button class="btn-w" data-a="import">匯入 JSON</button></div><input type="file" id="imp" accept=".json,application/json" hidden></div>'+(memOnly?'<p class="small">⚠ 目前無法使用瀏覽器儲存，重新整理後資料會消失。</p>':'')}
+function fcard(f){return'<div class="fd'+(f.qty<=0?' zero':'')+'">'+img(f,'ph')+'<b>'+esc(f.name)+'</b><span class="pill">'+cname(f.cat)+'</span><div class="q"><button data-a="dec" data-id="'+f.id+'" aria-label="減少">－</button><span>'+f.qty+' '+esc(f.unit)+'</span><button data-a="inc" data-id="'+f.id+'" aria-label="增加">＋</button></div>'+(f.qty<=0?'<div class="zt">用完了・不會出現在規劃清單</div>':'')+'<div class="mini"><button data-a="edit" data-id="'+f.id+'">✏️ 編輯</button><button data-a="del" data-id="'+f.id+'">🗑 刪除</button></div></div>'}
+function rStock(){var h=hdr('管理食材庫存')+'<button class="btn-or" style="width:100%;font-size:18px" data-a="add">＋ 新增食材</button>';
+ALLC.forEach(function(c){var l=stock.filter(function(f){return f.cat===c.id});h+='<h2 class="cat">'+c.ic+' '+c.name+'</h2><div class="grid">'+(l.length?l.map(fcard).join(''):'<p class="small">還沒有食材</p>')+'</div>'});return h}
+function lockedWeek(){return!!conf[WS()]}
+function rPlan(){var ws=WS(),L=lockedWeek(),h=hdr('規劃一週早餐');
+h+='<div class="wk"><button data-a="wk" data-n="-7" aria-label="上一週">◀</button><input type="date" id="dp" value="'+ws+'" aria-label="選擇開始日期"><button data-a="wk" data-n="7" aria-label="下一週">▶</button></div><div style="margin-top:8px"><button class="btn-w" style="width:100%" data-a="today">回到本週</button></div><div class="range">'+dl(ws,0).replace(/（.）/,'')+' ～ '+dl(ws,4).replace(/（.）/,'')+'</div>';
+h+='<div style="text-align:center;margin-bottom:10px">'+(L?'<span class="badge ok">✅ 本週已確認，庫存已扣除</span>':'<span class="badge no">📝 規劃中・尚未扣庫存</span>')+'</div>';
+h+=missionHtml(ws);
+for(var d=0;d<5;d++){h+='<div class="day"><h3>'+dl(ws,d)+'</h3><div class="slots">';CATS.forEach(function(c){var it=slot(ws,d,c.id);h+='<div class="slot" data-a="slot" data-d="'+d+'" data-c="'+c.id+'"><div class="lb">'+c.ic+' '+c.name+'</div>'+it.map(function(id,i){var f=food(id);return f?'<div class="chip">'+img(f,'')+'<span>'+esc(f.name)+'</span>'+(L?'':'<button data-a="rm" data-d="'+d+'" data-c="'+c.id+'" data-i="'+i+'" aria-label="移除">✕</button>')+'</div>':''}).join('')+'</div>'});h+='</div></div>'}
+h+='<div class="row">'+(L?'<button class="btn-rd" data-a="unconf">↩ 取消確認並回補庫存</button>':'<button class="btn-gr" data-a="confirm">✅ 確認本週早餐</button><button class="btn-w" data-a="clear">清空本週</button>')+'</div><button class="btn-w" style="width:100%;margin-top:10px" data-a="go" data-p="stats">📊 看統計</button><button class="btn-w" style="width:100%;margin-top:8px" data-a="menuimg">🖼 儲存本週菜單圖</button><div class="pad"></div>';
+if(!L)h+='<div class="tray" id="tray"><div class="tray-in">'+trayHtml()+'</div></div>';return h}
+function trayHtml(){var l=stock.filter(function(f){return avail(f.id)>0}),s=sel&&food(sel);
+var h='<div class="hint">'+(s?'已選「'+esc(s.name)+'」→ 點上面的格子放入（再點一次取消）':'點選食材再點格子，或按住食材拖到格子')+'</div>';
+if(!l.length)return h+'<p class="small">目前可用的食材都已經排完了。</p>';
+return h+'<div class="pk">'+l.map(function(f){return'<div class="fc'+(sel===f.id?' sel':'')+'" data-fid="'+f.id+'">'+img(f,'')+esc(f.name)+'<em>剩 '+avail(f.id)+esc(f.unit)+'</em></div>'}).join('')+'</div>'}
+function refreshTray(){var t=document.querySelector('#tray .tray-in');if(t)t.innerHTML=trayHtml();document.querySelectorAll('.slot').forEach(function(e){e.classList.toggle('sel',!!sel)})}
+function place(id,d,c){if(lockedWeek()||!food(id))return;var f=food(id);if(avail(id)<=0){toast('「'+f.name+'」這週可用的庫存已經排完了');return}if(!acc(f.cat,c)){var el=document.querySelector('.slot[data-d="'+d+'"][data-c="'+c+'"]');if(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}toast('🙅 '+f.name+'是「'+cname(f.cat)+'」，請放到「'+slotFor(f.cat).name+'」格子');return}wp(WS())[d+'_'+c]=slot(WS(),d,c).concat([id]);sv(K.p,plan);render();awardCheck()}
+function rStats(){var ws=WS(),u=usage(ws),h=hdr('早餐統計結果'),C=conf[ws];
+h+='<div class="wk"><button data-a="swk" data-n="-7">◀</button><div class="range" style="flex:1;margin:0">'+dl(ws,0).replace(/（.）/,'')+' ～ '+dl(ws,4).replace(/（.）/,'')+'</div><button data-a="swk" data-n="7">▶</button></div><div style="text-align:center;margin:8px 0">'+(C?'<span class="badge ok">✅ 已確認（已扣庫存）</span>':'<span class="badge no">📝 尚未確認（未扣庫存）</span>')+'</div>';
+var tot=0;Object.keys(u).forEach(function(k){tot+=u[k]});
+if(!tot)h+='<div class="card">這週還沒有安排早餐。<br><button class="btn-gr" style="margin-top:10px" data-a="go" data-p="plan">去規劃</button></div>';
+h+='<div class="card"><b>📅 本週早餐安排</b><table class="tb"><tr><th></th>'+CATS.map(function(c){return'<th>'+c.name+'</th>'}).join('')+'</tr>';
+for(var d=0;d<5;d++){h+='<tr><th>'+dl(ws,d)+'</th>'+CATS.map(function(c){var n=slot(ws,d,c.id).map(function(id){var f=food(id);return f?esc(f.name):'（已刪除）'});return'<td>'+(n.length?n.join('<br>'):'<span class="small">—</span>')+'</td>'}).join('')+'</tr>'}h+='</table></div>';
+h+='<div class="card"><b>🍽 三大類安排情況</b>'+CATS.map(function(c){var days=0,n=0;for(var d=0;d<5;d++){var k=slot(ws,d,c.id).length;if(k)days++;n+=k}return'<div class="need"><span>'+c.name+'</span><span>'+days+'／5 天有安排・共 '+n+' 份</span></div>'}).join('')+'</div>';
+var ids=Object.keys(u).sort(function(a,b){return u[b]-u[a]}),mx=ids.length?u[ids[0]]:1;
+h+='<div class="card"><b>🥣 本週使用的食材（次數）</b>'+(ids.length?ids.map(function(id){var f=food(id);return f?'<div class="ur">'+img(f,'')+'<span class="n">'+esc(f.name)+'</span><span class="bw"><div class="bar" style="width:'+Math.round(u[id]/mx*100)+'%"></div></span><span class="c">'+u[id]+'</span></div>':''}).join(''):'<p class="small">尚無資料</p>')+'</div>';
+var wk=Object.keys(conf).sort(),all={};wk.forEach(function(w){var us=conf[w].used;Object.keys(us).forEach(function(k){var e=all[k]||(all[k]={name:us[k].name,n:0});e.n+=us[k].n})});
+var ak=Object.keys(all).sort(function(a,b){return all[b].n-all[a].n});
+h+='<div class="card"><b>🏆 累計已確認：'+wk.length+' 週</b>'+(ak.length?ak.map(function(k){return'<div class="need"><span>'+esc(all[k].name)+'</span><span>'+all[k].n+'</span></div>'}).join(''):'<p class="small">還沒有已確認的週。確認後才會計入累計。</p>')+'</div>';return h}
+/* ---------- actions ---------- */
+function setWS(s){ui.ws=wsOf(s);sv(K.u,ui);render()}
+function foodForm(f){var o=f||{name:'',cat:'starch',qty:1,unit:'顆',img:''};
+modal('<h3>'+(f?'編輯食材':'新增食材')+'</h3><label>名稱</label><input id="fn" maxlength="12" value="'+esc(o.name)+'"><label>分類</label><select id="fc">'+ALLC.map(function(c){return'<option value="'+c.id+'"'+(c.id===o.cat?' selected':'')+'>'+c.name+'</option>'}).join('')+'</select><label>庫存數量</label><input id="fq" type="number" inputmode="numeric" min="0" step="1" value="'+o.qty+'"><label>單位</label><select id="fu">'+UNITS.map(function(u){return'<option'+(u===o.unit?' selected':'')+'>'+u+'</option>'}).join('')+'</select><label>食材圖片（可選）</label><input id="fi" type="file" accept="image/*"><img id="pv" class="prev" src="'+esc(o.img||'')+'" alt=""'+(o.img?'':' style="display:none"')+'><p class="small" id="fe" style="color:#e0574a"></p><div class="row" style="margin-top:12px"><button class="btn-w" data-a="closem">取消</button><button class="btn-or" data-a="savefood" data-id="'+(f?f.id:'')+'">儲存</button></div>');
+window._img=o.img||''}
+function shrink(file,cb){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var s=Math.min(1,256/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',0.85))};im.onerror=function(){cb(null)};im.src=r.result};r.readAsDataURL(file)}
+function needs(ws){var u=usage(ws),r=[];Object.keys(u).forEach(function(id){var f=food(id);r.push({id:id,name:f?f.name:'（已刪除）',unit:f?f.unit:'',need:u[id],have:f?f.qty:0})});return r}
+var A={
+menuimg:function(){buildMenu().then(function(blob){var u=URL.createObjectURL(blob),name='早餐菜單_'+WS()+'.png';
+  modal('<h3>🖼 本週早餐菜單</h3><p class="small" style="margin:0 0 8px">iPhone：長按下方圖片，選「儲存影像」。</p><img src="'+u+'" alt="本週早餐菜單" style="width:100%;border-radius:14px;border:2px solid var(--line);background:#fff"><div class="row" style="margin-top:12px"><button class="btn-w" data-a="closem">關閉</button><a class="btn-or" href="'+u+'" download="'+name+'" style="display:flex;align-items:center;justify-content:center;border-radius:16px;text-decoration:none;color:#fff;min-height:46px;font-weight:800">⬇ 下載 PNG</a></div>')
+}).catch(function(){toast('產生菜單圖失敗，請再試一次')})},
+go:function(e){go(e.dataset.p)},
+inc:function(e){var f=food(e.dataset.id);f.qty++;sv(K.s,stock);render()},
+dec:function(e){var f=food(e.dataset.id);if(f.qty>0)f.qty--;sv(K.s,stock);render()},
+add:function(){foodForm()},edit:function(e){foodForm(food(e.dataset.id))},closem:closeM,
+del:function(e){var f=food(e.dataset.id);modal('<h3>刪除「'+esc(f.name)+'」？</h3><p>會從庫存清單移除。已排進早餐計畫的這項食材也會一起顯示為已刪除。</p><div class="row"><button class="btn-w" data-a="closem">取消</button><button class="btn-rd" data-a="delok" data-id="'+f.id+'">確定刪除</button></div>')},
+delok:function(e){var id=e.dataset.id;stock=stock.filter(function(f){return f.id!==id});Object.keys(plan).forEach(function(w){if(conf[w])return;Object.keys(plan[w]).forEach(function(k){plan[w][k]=plan[w][k].filter(function(x){return x!==id})})});saveAll();closeM();render()},
+savefood:function(e){var n=document.getElementById('fn').value.trim(),q=parseInt(document.getElementById('fq').value,10),er=document.getElementById('fe');
+if(!n){er.textContent='請輸入食材名稱';return}if(isNaN(q)||q<0){er.textContent='庫存數量請輸入 0 以上的整數';return}
+var o={name:n,cat:document.getElementById('fc').value,qty:q,unit:document.getElementById('fu').value,img:window._img||'assets/ui/chef.png'},id=e.dataset.id,ns=stock.slice();
+if(id){var j=ns.findIndex(function(x){return x.id===id});ns[j]=Object.assign({},ns[j],o)}else{o.id='f'+Date.now();ns.push(o)}
+if(!sv(K.s,ns)){er.textContent='儲存空間已滿。請先匯出備份，再刪除部分食材的圖片或食材。';return}
+stock=ns;closeM();render();toast(id?'已更新':'已新增「'+n+'」')},
+wk:function(e){setWS(addDays(WS(),+e.dataset.n))},swk:function(e){setWS(addDays(WS(),+e.dataset.n))},
+today:function(){setWS(iso(new Date()))},
+slot:function(e){if(!sel)return;place(sel,+e.dataset.d,e.dataset.c)},
+rm:function(e){var k=e.dataset.d+'_'+e.dataset.c,a=slot(WS(),e.dataset.d,e.dataset.c).slice();a.splice(+e.dataset.i,1);wp(WS())[k]=a;sv(K.p,plan);render()},
+clear:function(){modal('<h3>清空本週安排？</h3><p>不會影響庫存。</p><div class="row"><button class="btn-w" data-a="closem">取消</button><button class="btn-rd" data-a="clearok">清空</button></div>')},
+clearok:function(){delete plan[WS()];sv(K.p,plan);closeM();render()},
+confirm:function(){var ws=WS(),r=needs(ws),bad=r.filter(function(x){return x.need>x.have});
+if(!r.length){modal('<h3>還沒有安排早餐</h3><p>請先把食材放進格子裡。</p><button class="btn-or" style="width:100%" data-a="closem">好</button>');return}
+modal('<h3>確認本週早餐</h3><p class="small">確認後才會扣除庫存：</p>'+r.map(function(x){return'<div class="need'+(x.need>x.have?' bad':'')+'"><span>'+esc(x.name)+'</span><span>需要 '+x.need+'，庫存 '+x.have+esc(x.unit)+'</span></div>'}).join('')+(bad.length?'<p style="color:#e0574a;font-weight:800">庫存不足：'+bad.map(function(x){return esc(x.name)+'（缺 '+(x.need-x.have)+'）'}).join('、')+'。請先補庫存或調整安排。</p>':'')+'<div class="row" style="margin-top:12px"><button class="btn-w" data-a="closem">返回</button><button class="btn-gr" data-a="doconf"'+(bad.length?' disabled':'')+'>確認並扣庫存</button></div>')},
+doconf:function(){if(busy)return;busy=true;try{var ws=WS();if(conf[ws])return closeM();var r=needs(ws);if(r.some(function(x){return x.need>x.have})){closeM();toast('庫存已變動，請重新確認');return}
+var used={};r.forEach(function(x){var f=food(x.id);f.qty-=x.need;used[x.id]={n:x.need,name:f.name,cat:f.cat,unit:f.unit,img:f.img}});
+conf[ws]={at:new Date().toISOString(),used:used};saveAll();modal('<h3>🎉 確認成功！</h3><p>本週早餐已確認，庫存已扣除。</p>'+r.map(function(x){return'<div class="need"><span>'+esc(x.name)+'</span><span>−'+x.need+esc(x.unit)+'</span></div>'}).join('')+'<button class="btn-or" style="width:100%;margin-top:12px" data-a="closem">太棒了</button>');render()}finally{busy=false}},
+unconf:function(){modal('<h3>取消確認？</h3><p>本週使用的食材會全部回補到庫存，然後才能修改早餐安排。</p><div class="row"><button class="btn-w" data-a="closem">返回</button><button class="btn-rd" data-a="unconfok">取消並回補</button></div>')},
+unconfok:function(){if(busy)return;busy=true;try{var ws=WS(),C=conf[ws];if(!C)return closeM();Object.keys(C.used).forEach(function(id){var u=C.used[id],f=food(id);if(f)f.qty+=u.n;else stock.push({id:id,name:u.name,cat:u.cat,qty:u.n,unit:u.unit,img:u.img})});delete conf[ws];saveAll();closeM();render();toast('已取消確認，庫存已回補')}finally{busy=false}},
+export:function(){var b=new Blob([JSON.stringify({app:'breakfast-keeper',version:1,exportedAt:new Date().toISOString(),stock:stock,plan:plan,confirmed:conf,deco:deco},null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='早餐小管家備份_'+iso(new Date())+'.json';document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)},
+import:function(){document.getElementById('imp').click()},
+importok:function(){var d=window._imp;if(!d)return;stock=d.stock;plan=d.plan||{};conf=d.confirmed||{};if(d.deco)deco=dfix(d.deco);sd();saveAll();closeM();go('home');toast('匯入完成')}};
+function daysFilled(ws){var n=0;for(var d=0;d<5;d++){if(CATS.some(function(c){return slot(ws,d,c.id).length}))n++}return n}
+function hasChicken(ws){var p=plan[ws]||{};return Object.keys(p).some(function(k){return p[k].some(function(id){var f=food(id);return f&&f.name==='雞肉'})})}
+function missionHtml(ws){var a=deco.awards[ws]||{},n=daysFilled(ws),ck=hasChicken(ws),w=a.week||n===5,c=a.chicken||ck;
+function row(ok,t,got,v){return'<div class="need"><span>'+(ok?'✅':'⬜')+' '+t+'</span><span>'+(got?'<span class="badge ok">已領取</span>':'＋'+v+' ⭐')+'</span></div>'}
+return'<div class="card" style="padding:10px"><div style="display:flex;justify-content:space-between;align-items:center"><b>⭐ 本週星星任務</b><span class="badge no">我有 '+deco.stars+' 顆</span></div>'+row(w,'5 天都排好早餐（'+n+'／5 天）',a.week,deco.rules.week)+row(c,'這週加入雞肉',a.chicken,deco.rules.chicken)+'</div>'}
+function cfx(){var cf='';for(var i=0;i<14;i++)cf+='<i class="cf" style="left:'+(Math.random()*100|0)+'%;animation-delay:'+(Math.random()*.8).toFixed(2)+'s">⭐</i>';return cf}
+function awardCheck(){var ws=WS(),a=deco.awards[ws]||(deco.awards[ws]={}),got=[];
+function give(k,n,why){a[k]=1;if(n>0){earn(n,why);got.push([why,n])}}
+if(!a.week&&daysFilled(ws)===5)give('week',deco.rules.week,'完成規劃一週的菜單');
+if(!a.chicken&&hasChicken(ws))give('chicken',deco.rules.chicken,'該週有加入雞肉');
+if(!Object.keys(a).length)delete deco.awards[ws];
+if(!got.length){sd();return}sd();render();
+modal('<div class="succ">'+cfx()+'<h3>🎉 獲得星星！</h3>'+got.map(function(g){return'<div class="need"><span>'+esc(g[0])+'</span><b>＋'+g[1]+' ⭐</b></div>'}).join('')+'<p style="font-size:20px"><b>現在有 ⭐ '+deco.stars+' 顆</b></p><button class="btn-or" style="width:100%;margin-top:6px" data-a="closem">好棒！繼續規劃</button></div>')}
+/* ===== 我的早餐店／星星商店：獨立資料 bk_deco（與食材庫存完全無關）===== */
+var SHOPCATS=[{id:'furniture',name:'家具系列',lb:'家具'},{id:'walldec',name:'牆面與地板裝飾系列',lb:'牆地裝飾'},{id:'xmas',name:'聖誕節限定系列',lb:'聖誕節'},{id:'sign',name:'專屬招牌系列',lb:'招牌'},{id:'small',name:'可愛小物系列',lb:'小物'}];
+var SHOP=[
+{id:'table_wood',cat:'furniture',name:'木製小圓桌',price:8,zone:'floor',w:.13,ar:.75,desc:'黃色格紋桌巾的木製小圓桌，客人可以坐在這裡吃早餐。'},
+{id:'chair_color',cat:'furniture',name:'彩色小餐椅',price:6,zone:'floor',w:.07,ar:1.29,desc:'椅背有小星星、坐墊黃澄澄的小餐椅。'},
+{id:'rack_double',cat:'furniture',name:'雙層木製展示架',price:8,zone:'floor',w:.14,ar:.64,desc:'有兩層的木製展示架，擺滿可頌和小蛋糕。'},
+{id:'rug_check',cat:'walldec',name:'格紋地毯',price:6,zone:'floor',flat:1,w:.16,ar:.5,desc:'鋪在地板上的圓形地毯，讓店裡更溫暖。'},
+{id:'wall_flower',cat:'walldec',name:'小花朵牆面掛飾',price:5,zone:'wall',w:.11,ar:.65,desc:'掛在牆上的小層架，擺著罐子和垂下來的綠色植物。'},
+{id:'clock_round',cat:'walldec',name:'可愛圓形掛鐘',price:8,zone:'wall',w:.07,ar:1,desc:'有小熊耳朵的圓形掛鐘，掛在牆上好可愛。'},
+{id:'xmas_tree',cat:'xmas',name:'迷你聖誕樹',price:8,zone:'floor',w:.075,ar:1.22,desc:'頂端有一顆大星星的迷你聖誕樹。'},
+{id:'xmas_snowman',cat:'xmas',name:'可愛雪人公仔',price:6,zone:'floor',w:.065,ar:1.17,desc:'戴著黑帽子和紅綠圍巾的雪人。'},
+{id:'xmas_gift',cat:'xmas',name:'聖誕禮物盒組',price:5,zone:'floor',w:.07,ar:1.03,desc:'一大一小、綁著蝴蝶結的聖誕禮物。'},
+{id:'sign_custom',cat:'sign',name:'專屬造型招牌',price:20,zone:'wall',w:.2,ar:.63,named:1,tc:'#5a2f10',txl:22,tty:66,fs:.021,desc:'有廚師帽和小星星的木招牌，可以寫上自己的早餐店名字！'},
+{id:'sign_open',cat:'sign',name:'營業中發光燈牌',price:10,zone:'wall',w:.18,ar:.51,desc:'紅白條紋的小店招牌，告訴大家今天營業中。'},
+{id:'sign_board',cat:'sign',name:'可愛立式黑板招牌',price:12,zone:'floor',w:.08,ar:.98,desc:'畫著咖啡杯的立式小黑板，放在店門口。'},
+{id:'plant_desk',cat:'small',name:'桌上小盆栽',price:5,zone:'floor',w:.06,ar:1.05,desc:'白色盆子上有一顆小星星的綠色盆栽。'},
+{id:'toast_deco',cat:'small',name:'吐司造型擺飾',price:6,zone:'floor',w:.055,ar:1.12,desc:'抱著愛心的吐司，笑起來好可愛。'},
+{id:'bear_manager',cat:'small',name:'小熊店長公仔',price:8,zone:'floor',w:.065,ar:1.22,desc:'繫著紅蝴蝶結的小熊店長，陪你一起顧店。'},
+/* 舊版(1.4/1.5)商品：不再販售，但已購買者的倉庫與店面配置完整保留 */
+{id:'table_round',legacy:1,cat:'furniture',name:'可愛圓形餐桌',price:30,zone:'floor',w:.14,ar:.66,desc:'舊版商品。'},
+{id:'chair_star',legacy:1,cat:'furniture',name:'星星造型木椅',price:20,zone:'floor',w:.075,ar:1.17,desc:'舊版商品。'},
+{id:'cabinet_dessert',legacy:1,cat:'furniture',name:'甜點展示櫃',price:60,zone:'floor',w:.13,ar:.64,desc:'舊版商品。'},
+{id:'bear_doll',legacy:1,cat:'small',name:'小熊公仔',price:8,zone:'floor',w:.06,ar:1.57,desc:'舊版商品。'},
+{id:'pot_mini',legacy:1,cat:'small',name:'迷你花盆',price:5,zone:'floor',w:.06,ar:1.04,desc:'舊版商品。'},
+{id:'art_strawberry',legacy:1,cat:'walldec',name:'草莓掛畫',price:8,zone:'wall',w:.075,ar:1.05,desc:'舊版商品。'},
+{id:'tree_mini',legacy:1,cat:'xmas',name:'迷你聖誕樹（舊）',price:15,zone:'floor',w:.075,ar:1.07,desc:'舊版商品。'},
+{id:'snowman',legacy:1,cat:'xmas',name:'可愛雪人公仔（舊）',price:8,zone:'floor',w:.065,ar:1.14,desc:'舊版商品。'},
+{id:'gift_box',legacy:1,cat:'xmas',name:'聖誕禮物盒（舊）',price:8,zone:'floor',w:.07,ar:.77,desc:'舊版商品。'},
+{id:'sign_wood',legacy:1,cat:'sign',name:'基本木製招牌',price:50,zone:'wall',w:.2,ar:.51,named:1,tc:'#5a2f10',desc:'舊版商品。'},
+{id:'sign_star',legacy:1,cat:'sign',name:'星星造型招牌',price:60,zone:'wall',w:.2,ar:.51,named:1,tc:'#6b3a08',desc:'舊版商品。'},
+{id:'sign_xmas',legacy:1,cat:'sign',name:'聖誕限定招牌',price:80,zone:'wall',w:.2,ar:.51,named:1,tc:'#9a1f1f',desc:'舊版商品。'}];
+var DEFR=[['參與早餐準備',1],['幫忙擺放餐具',1],['協助整理餐桌',1],['嘗試新食材',2],['完成早餐任務',3]];
+function ext(a,b){for(var k in b)a[k]=b[k];return a}
+function dfix(d){d=d&&typeof d==='object'?d:{};d.v=1;d.stars=Math.max(0,d.stars|0);d.log=d.log||[];d.owned=d.owned||{};d.placed=d.placed||[];d.signName=d.signName||'';d.custom=d.custom||{};d.rewards=d.rewards||DEFR.map(function(r){return[r[0],r[1]]});d.rules=d.rules||{week:1,chicken:2};d.awards=d.awards||{};d.uid=d.uid||1;return d}
+var deco=dfix(ld('bk_deco',null)),shopEdit=false,selU=null,rscroll=null,storeTab='furniture',dg=null;
+function sd(){return sv('bk_deco',deco)}
+if(!deco.welcome){deco.welcome=1;deco.stars+=3;deco.log.unshift({d:iso(new Date()),t:new Date().toISOString(),k:'earn',n:3,why:'歡迎禮物'});sd()}
+function sitem(id){var b=SHOP.filter(function(x){return x.id===id})[0];if(!b)return null;var c=deco.custom[id]||{};return ext(ext({},b),{name:c.name||b.name,price:c.price!=null?c.price:b.price,img:'assets/shop/'+id+'.png'})}
+function ftime(l){var t=l.t?new Date(l.t):null;if(!t||isNaN(t))return l.d||'';return(t.getMonth()+1)+'/'+t.getDate()+' '+('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2)}
+function UI(p){return EMB[p]||p}
+function simg(i,c){return'<img class="'+(c||'')+'" src="'+esc(UI(i.img))+'" alt="'+esc(i.name)+'" draggable="false">'}
+function scname(c){return SHOPCATS.filter(function(x){return x.id===c})[0].lb}
+function nPlaced(id){return deco.placed.filter(function(p){return p.id===id}).length}
+function nHeld(id){return(deco.owned[id]||0)-nPlaced(id)}
+function getP(u){return deco.placed.filter(function(p){return p.uid===u})[0]}
+function earn(n,why){deco.stars+=n;deco.log.unshift({d:iso(new Date()),t:new Date().toISOString(),k:'earn',n:n,why:why});deco.log=deco.log.slice(0,500)}
+function zOf(p,d){return(d.flat?400:d.zone==='wall'?300:1000+Math.round(p.y*1000))+(p.z||0)*30}
+function scl(d,y){return d.zone==='wall'?1:.72+.5*(y-.68)/.255}
+function lim(d,x,y){var hw=d.w*.4;if(d.zone==='wall'){var hh=d.w*d.ar*1.777/2;return[Math.max(.225+hw,Math.min(.795-hw,x)),Math.max(.245+hh,Math.min(.515-hh,y))]}
+y=Math.max(.68,Math.min(.935,y));hw=d.w*scl(d,y)*.4;var xl=y<.78?.22-(y-.66)/.12*.21:.01,xr=y<.76?.80+(y-.66)/.10*.19:.99;return[Math.max(xl+hw,Math.min(xr-hw,x)),y]}
+function setPos(p,d,x,y){var l=lim(d,x,y);p.x=l[0];p.y=l[1]}
+function tfm(d,p){return(d.zone==='wall'?'translate(-50%,-50%)':'translate(-50%,-100%)')+' rotate('+p.r+'deg) scale('+scl(d,p.y).toFixed(3)+')'}
+function itemHtml(p){var d=sitem(p.id);if(!d)return'';var tx='';
+if(d.named){var n=deco.signName,lx=d.txl||6,fz=Math.min(d.fs||.026,(100-2*lx)/100*d.w/Math.max(1,n.length)*.95);tx='<span class="stxt" style="left:'+lx+'%;right:'+lx+'%;top:'+(d.tty||57)+'%;color:'+d.tc+';font-size:calc(var(--rw,600px)*'+fz.toFixed(4)+')">'+esc(n)+'</span>'}
+return'<div class="di'+(shopEdit?' ed':'')+(selU===p.uid?' sel':'')+'" data-uid="'+p.uid+'" style="left:'+p.x*100+'%;top:'+p.y*100+'%;width:'+d.w*100+'%;z-index:'+zOf(p,d)+';transform:'+tfm(d,p)+'">'+simg(d)+tx+'</div>'}
+function ctlHtml(){if(!shopEdit)return'<p class="small" style="text-align:center">按「🎨 裝潢模式」開始布置。左右滑動可以看整間店。</p>';
+var p=getP(selU);if(!p)return'<p class="small" style="text-align:center">裝潢模式：點選店裡的商品就能拖曳、旋轉。選好商品後，也可以點店裡的空地讓它搬過去。</p>';
+var d=sitem(p.id);return'<div class="card" style="padding:10px"><b>'+esc(d.name)+'</b>（'+(d.zone==='wall'?'牆面':'地面')+'）<div class="row" style="margin-top:8px"><button class="btn-w" data-a="rot" data-n="-15">↺ 左轉</button><button class="btn-w" data-a="rot" data-n="15">↻ 右轉</button></div><div class="row" style="margin-top:8px"><button class="btn-w" data-a="zz" data-n="1">⬆ 往前</button><button class="btn-w" data-a="zz" data-n="-1">⬇ 往後</button></div><div class="row" style="margin-top:8px"><button class="btn-rd" data-a="recall" data-u="'+p.uid+'">📦 收回倉庫</button><button class="btn-w" data-a="desel">完成</button></div></div>'}
+function rShop(){return'<div class="top"><button class="back" data-a="go" data-p="home">🏠 返回主選單</button><h1 style="font-size:19px">我的早餐店</h1></div>'+
+'<div class="row" style="margin-bottom:8px"><span class="badge no" style="flex:0 0 auto;align-self:center">⭐ '+deco.stars+'</span><button class="'+(shopEdit?'btn-gr':'btn-w')+'" data-a="edtoggle">🎨 裝潢模式'+(shopEdit?'：開':'')+'</button></div>'+
+'<div class="row" style="margin-bottom:10px"><button class="btn-w" data-a="wh">📦 裝飾品倉庫</button><button class="btn-w" data-a="go" data-p="store">⭐ 星星商店</button><button class="btn-w" data-a="signname">✏️ 店名</button><button class="btn-w" data-a="savelayout">💾 儲存店面</button></div>'+
+'<div class="roomwrap" id="rw"><div class="room" id="room">'+deco.placed.map(itemHtml).join('')+'</div></div><div id="ctl" style="margin-top:10px">'+ctlHtml()+'</div>'+
+(deco.placed.length?'':'<p class="small" style="text-align:center">空空的小店等你來布置！先到星星商店買東西，再回來擺放吧。</p>')}
+function afterShop(){var r=document.getElementById('room'),w=document.getElementById('rw');if(!r)return;r.style.setProperty('--rw',r.clientWidth+'px');w.scrollLeft=rscroll==null?(w.scrollWidth-w.clientWidth)/2:rscroll}
+function whHtml(){var any=false,h='<h3>📦 裝飾品倉庫</h3><p class="small" style="margin:0 0 8px">只放已購買的家具和裝飾品，和食材庫存是分開的。</p>';
+SHOPCATS.forEach(function(c){var l=SHOP.filter(function(b){return b.cat===c.id&&(deco.owned[b.id]||0)>0});if(!l.length)return;any=true;h+='<div class="whh">'+c.name+'</div>';
+l.forEach(function(b){var d=sitem(b.id),k=nHeld(d.id),m=nPlaced(d.id);h+='<div class="wh"><div class="whi">'+simg(d)+'</div><div class="whm"><b>'+esc(d.name)+'</b><div class="small">持有 '+deco.owned[d.id]+' 個（倉庫 '+k+'・店內 '+m+'）</div><div class="mini"><button data-a="whput" data-id="'+d.id+'"'+(k<1?' disabled':'')+'>放進店裡</button><button data-a="whback" data-id="'+d.id+'"'+(m<1?' disabled':'')+'>收回倉庫</button><button data-a="whview" data-id="'+d.id+'">查看</button></div></div></div>'})});
+return h+(any?'':'<p>倉庫還是空的，去星星商店買東西吧！</p>')+'<button class="btn-w" style="width:100%;margin-top:10px" data-a="closem">關閉</button>'}
+function rStore(){if(!SHOPCATS.some(function(c){return c.id===storeTab}))storeTab='furniture';
+var h='<div class="top"><button class="back" data-a="go" data-p="home">🏠 主選單</button><h1>星星商店</h1></div><div class="card" style="display:flex;align-items:center;gap:10px;padding:10px"><img src="'+UI('assets/ui/star_icon.png')+'" style="width:48px" alt=""><b style="font-size:26px;flex:1">⭐ '+deco.stars+' 顆星星</b></div>'+
+'<div class="row" style="margin-bottom:10px"><button class="btn-or" data-a="go" data-p="shop">🏠 前往早餐店</button><button class="btn-w" data-a="slog">📜 星星與購買紀錄</button></div><div class="row" style="margin-bottom:12px;gap:6px">'+
+SHOPCATS.map(function(t){return'<button class="'+(storeTab===t.id?'btn-or':'btn-w')+'" style="padding:10px 4px;font-size:14px" data-a="stab" data-t="'+t.id+'">'+t.lb+'</button>'}).join('')+'</div><div class="grid">';
+SHOP.filter(function(b){return !b.legacy&&b.cat===storeTab}).forEach(function(b){var d=sitem(b.id),own=(deco.owned[b.id]||0)>0;
+h+='<div class="fd"><div data-a="sview" data-id="'+d.id+'" style="cursor:pointer">'+simg(d,'ph')+'<b>'+esc(d.name)+'</b></div><span class="pill">'+scname(d.cat)+'</span><div style="font-weight:800;margin:6px 0">⭐ '+d.price+'</div><button class="'+(own?'btn-w':'btn-or')+'" style="width:100%"'+(own?' disabled':'')+' data-a="buy" data-id="'+d.id+'">'+(own?'✅ 已擁有':'購買')+'</button></div>'});
+return h+'</div><div style="margin:36px 0 12px;border-top:2px dashed var(--line);padding-top:14px;text-align:center"><div class="small" style="margin-bottom:8px">給爸爸媽媽使用</div><button class="btn-w" style="font-size:14px;min-height:40px;padding:8px 16px" data-a="parent">🔧 家長專區</button></div>'}
+function buyOK(d){render();var cf=cfx();
+modal('<div class="succ">'+cf+'<h3>🎉 購買成功！</h3>'+simg(d)+'<p><b>'+esc(d.name)+'</b> 已放進裝飾品倉庫</p><p class="small">剩下 ⭐ '+deco.stars+'</p><div class="row"><button class="btn-w" data-a="closem">繼續購買</button><button class="btn-gr" data-a="goshop">前往早餐店</button></div></div>')}
+function parentPanel(){modal('<h3>🔧 家長設定</h3><b>⭐ 給星星</b><p class="small" style="margin:4px 0 6px">獎勵方向：參與準備、幫忙擺餐具、整理餐桌、嘗試新食材、完成任務。請不要用「吃完多少、吃多快」來獎勵。</p>'+
+deco.rewards.map(function(r,i){return'<div class="need"><span>'+esc(r[0])+'</span><span><input class="pn" data-i="'+i+'" type="number" min="1" value="'+r[1]+'" style="width:60px;min-height:38px;padding:4px"> <button class="btn-gr" style="min-height:38px;padding:6px 12px" data-a="give" data-i="'+i+'">給</button></span></div>'}).join('')+
+'<div style="display:flex;gap:6px;margin-top:8px"><input id="pcr" placeholder="其他原因" maxlength="20" style="flex:1"><input id="pcn" type="number" min="1" value="1" style="width:64px"><button class="btn-gr" style="padding:6px 12px" data-a="givec">給</button></div>'+
+'<hr style="border:0;border-top:2px dashed var(--line);margin:14px 0"><b>自動獎勵規則（每週各領一次）</b><div class="need"><span>完成規劃一週的菜單</span><span><input id="rw1" type="number" min="0" value="'+deco.rules.week+'" style="width:60px;min-height:38px;padding:4px"> ⭐</span></div><div class="need"><span>該週有加入雞肉</span><span><input id="rw2" type="number" min="0" value="'+deco.rules.chicken+'" style="width:60px;min-height:38px;padding:4px"> ⭐</span></div><hr style="border:0;border-top:2px dashed var(--line);margin:14px 0"><b>商品名稱與價格</b>'+SHOP.filter(function(b){return!b.legacy}).map(function(b){var d=sitem(b.id);return'<div class="need"><input class="pni" data-id="'+b.id+'" value="'+esc(d.name)+'" maxlength="12" style="flex:1;min-width:0;min-height:38px;padding:4px"><span>⭐<input class="ppi" data-id="'+b.id+'" type="number" min="0" value="'+d.price+'" style="width:64px;min-height:38px;padding:4px"></span></div>'}).join('')+
+'<div class="row" style="margin-top:12px"><button class="btn-w" data-a="closem">關閉</button><button class="btn-or" data-a="psave">儲存商品設定</button></div><hr style="border:0;border-top:2px dashed var(--line);margin:22px 0 12px"><div class="small" style="margin-bottom:6px">⚠️ 危險區域</div><button class="btn-rd" style="width:100%" data-a="resetall">🗑 整個系統重置回到初始</button>')}
+document.addEventListener('pointerdown',function(e){var el=e.target.closest&&e.target.closest('.di.ed');if(!el)return;var p=getP(+el.dataset.uid);if(!p)return;var r=el.parentNode.getBoundingClientRect();selU=p.uid;
+document.querySelectorAll('.di.sel').forEach(function(x){x.classList.remove('sel')});el.classList.add('sel');document.getElementById('ctl').innerHTML=ctlHtml();
+dg={p:p,d:sitem(p.id),el:el,r:r,id:e.pointerId,dx:(e.clientX-r.left)/r.width-p.x,dy:(e.clientY-r.top)/r.height-p.y,moved:false};try{el.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
+document.addEventListener('pointermove',function(e){if(!dg||e.pointerId!==dg.id)return;dg.moved=true;setPos(dg.p,dg.d,(e.clientX-dg.r.left)/dg.r.width-dg.dx,(e.clientY-dg.r.top)/dg.r.height-dg.dy);var s=dg.el.style;s.left=dg.p.x*100+'%';s.top=dg.p.y*100+'%';s.zIndex=zOf(dg.p,dg.d);s.transform=tfm(dg.d,dg.p)});
+function dgEnd(e){if(dg&&e.pointerId===dg.id){if(dg.moved)sd();dg=null}}
+document.addEventListener('pointerup',dgEnd);document.addEventListener('pointercancel',dgEnd);
+document.addEventListener('scroll',function(e){if(e.target&&e.target.id==='rw')rscroll=e.target.scrollLeft},true);
+window.addEventListener('resize',function(){if(page==='shop')afterShop()});
+function roomTap(ev,rm){var p=getP(selU);if(!p)return;var d=sitem(p.id),r=rm.getBoundingClientRect();setPos(p,d,(ev.clientX-r.left)/r.width,(ev.clientY-r.top)/r.height);sd();render()}
+ext(A,{
+edtoggle:function(){shopEdit=!shopEdit;selU=null;render()},
+rot:function(e){var p=getP(selU);if(!p)return;p.r=((p.r+(+e.dataset.n))%360+360)%360;sd();render()},
+zz:function(e){var p=getP(selU);if(!p)return;p.z=(p.z||0)+(+e.dataset.n);sd();render()},
+desel:function(){selU=null;render()},
+recall:function(e){var u=+e.dataset.u;deco.placed=deco.placed.filter(function(p){return p.uid!==u});selU=null;sd();render();toast('已收回裝飾品倉庫')},
+wh:function(){modal(whHtml())},
+whput:function(e){var id=e.dataset.id;if(nHeld(id)<1)return;var d=sitem(id),n=nPlaced(id);
+if(d.named)deco.placed=deco.placed.filter(function(p){var x=sitem(p.id);return!(x&&x.named)});
+var wn=deco.placed.filter(function(q){var z=sitem(q.id);return z&&z.zone==='wall'}).length,p={uid:deco.uid++,id:id,x:d.zone==='wall'?(d.cat==='sign'?.5:[.33,.67,.42][wn%3]):.5+((n%5)-2)*.05,y:d.zone==='wall'?(d.cat==='sign'?.36:.45):.8-(n%3)*.03,r:0,z:0};setPos(p,d,p.x,p.y);deco.placed.push(p);sd();closeM();shopEdit=true;selU=p.uid;render()},
+whback:function(e){var id=e.dataset.id,l=deco.placed.filter(function(p){return p.id===id});if(!l.length)return;var u=l[l.length-1].uid;deco.placed=deco.placed.filter(function(p){return p.uid!==u});if(selU===u)selU=null;sd();render();modal(whHtml())},
+whview:function(e){var d=sitem(e.dataset.id);modal('<h3>'+esc(d.name)+'</h3><div style="text-align:center">'+simg(d,'ph')+'</div><p>'+esc(d.desc)+'</p><p class="small">分類：'+scname(d.cat)+'・'+(d.zone==='wall'?'放在牆面':'放在地面')+'・持有 '+(deco.owned[d.id]||0)+'</p><button class="btn-w" style="width:100%" data-a="wh">回到倉庫</button>')},
+signname:function(){var has=SHOP.some(function(b){return b.named&&(deco.owned[b.id]||0)>0});if(!has){toast('先到星星商店買「專屬造型招牌」，就能寫上自己的店名喔');return}
+modal('<h3>✏️ 早餐店名稱</h3><p class="small">店名會寫在招牌上，換招牌也不會不見。</p><input id="sn" maxlength="12" value="'+esc(deco.signName)+'" placeholder="例如：星星早餐屋"><div class="row" style="margin-top:12px"><button class="btn-w" data-a="closem">取消</button><button class="btn-or" data-a="snsave">儲存店名</button></div>')},
+snsave:function(){var v=document.getElementById('sn').value.trim();if(!v){toast('請輸入店名');return}deco.signName=v;if(!sd())return;closeM();render();if(!deco.placed.some(function(p){var d=sitem(p.id);return d&&d.named}))toast('店名存好了！到倉庫把招牌放進店裡吧')},
+goshop:function(){closeM();go('shop')},
+sview:function(e){var d=sitem(e.dataset.id),own=(deco.owned[d.id]||0)>0;modal('<h3>'+esc(d.name)+'</h3><div style="text-align:center">'+simg(d,'ph')+'</div><p>'+esc(d.desc)+'</p><p class="small">'+scname(d.cat)+'・'+(d.zone==='wall'?'放在牆面':'放在地面')+'・⭐ '+d.price+'</p><div class="row"><button class="btn-w" data-a="closem">關閉</button><button class="'+(own?'btn-w':'btn-or')+'"'+(own?' disabled':'')+' data-a="buy" data-id="'+d.id+'">'+(own?'✅ 已擁有':'⭐ '+d.price+' 購買')+'</button></div>')},
+savelayout:function(){deco.layoutSavedAt=new Date().toISOString();if(sd()){var t=new Date();toast('✅ 店面配置已儲存 '+('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2))}},
+stab:function(e){storeTab=e.dataset.t;render()},
+buy:function(e){var d=sitem(e.dataset.id);if(!d||busy)return;if((deco.owned[d.id]||0)>0){toast('你已經擁有這個商品囉');return}
+if(deco.stars<d.price){toast('⭐ 星星還不夠喔～再完成一些早餐任務，就能帶它回家了！還差 '+(d.price-deco.stars)+' 顆');return}
+busy=true;try{var bk=JSON.stringify(deco);deco.stars-=d.price;deco.owned[d.id]=(deco.owned[d.id]||0)+1;deco.log.unshift({d:iso(new Date()),t:new Date().toISOString(),k:'spend',n:d.price,item:d.name,id:d.id});deco.log=deco.log.slice(0,500);
+if(!sd()){deco=dfix(JSON.parse(bk));render();return}buyOK(d)}finally{busy=false}},
+slog:function(){modal('<h3>📜 星星紀錄</h3>'+(deco.log.length?deco.log.slice(0,40).map(function(l){return'<div class="need"><span>'+(l.k==='earn'?'＋'+l.n+' ⭐ '+esc(l.why):'－'+l.n+' ⭐ 購買「'+esc(l.item)+'」')+'</span><span class="small">'+ftime(l)+'</span></div>'}).join(''):'<p>還沒有紀錄。</p>')+'<button class="btn-w" style="width:100%;margin-top:10px" data-a="closem">關閉</button>')},
+parent:function(){var a=3+Math.floor(Math.random()*6),b=4+Math.floor(Math.random()*6);window._pg=a+b;modal('<h3>🔧 家長設定</h3><p>請先回答：'+a+' + '+b+' = ?</p><input id="pgi" type="number" inputmode="numeric"><div class="row" style="margin-top:12px"><button class="btn-w" data-a="closem">取消</button><button class="btn-or" data-a="pgok">確定</button></div>')},
+pgok:function(){if(+document.getElementById('pgi').value!==window._pg){toast('答案不對喔');return}parentPanel()},
+give:function(e){var i=+e.dataset.i,n=parseInt(document.querySelector('.pn[data-i="'+i+'"]').value,10);if(!(n>0)){toast('請輸入大於 0 的數字');return}deco.rewards[i][1]=n;earn(n,deco.rewards[i][0]);if(!sd())return;render();parentPanel();toast('已給 '+n+' 顆星星')},
+givec:function(){var w=document.getElementById('pcr').value.trim(),n=parseInt(document.getElementById('pcn').value,10);if(!w||!(n>0)){toast('請填寫原因和星星數');return}earn(n,w);if(!sd())return;render();parentPanel();toast('已給 '+n+' 顆星星')},
+resetall:function(){modal('<h3>⚠️ 整個系統重置</h3><p>這會<b>清除所有資料</b>，回到剛安裝的狀態：</p><div class="need"><span>食材庫存、新增的食材與圖片</span><span>恢復預設</span></div><div class="need"><span>每週早餐規劃與確認紀錄</span><span>全部清空</span></div><div class="need"><span>星星、星星與購買紀錄</span><span>回到 3 顆</span></div><div class="need"><span>已購買商品、倉庫與店面配置、店名</span><span>全部清空</span></div><p class="small">重置後無法復原。建議先匯出備份。</p><button class="btn-w" style="width:100%;margin-bottom:10px" data-a="export">⬇ 先匯出備份（JSON）</button><label>請輸入「重置」兩個字確認</label><input id="rst" placeholder="重置"><div class="row" style="margin-top:12px"><button class="btn-w" data-a="closem">取消</button><button class="btn-rd" data-a="resetok">確定重置</button></div>')},
+resetok:function(){if(document.getElementById('rst').value.trim()!=='重置'){toast('請輸入「重置」才能繼續');return}
+stock=DEF.map(function(d,i){return{id:'f'+(i+1),name:d[0],cat:d[1],qty:d[2],unit:d[3],img:P+d[4]+'.png'}});plan={};conf={};ui={ws:wsOf(iso(new Date())),mig13:1};
+deco=dfix(null);deco.welcome=1;earn(3,'歡迎禮物');sel=null;shopEdit=false;selU=null;rscroll=null;storeTab='furniture';busy=false;
+saveAll();sd();closeM();go('home');toast('✅ 已重置，回到初始狀態')},
+psave:function(){var r1=parseInt(document.getElementById('rw1').value,10),r2=parseInt(document.getElementById('rw2').value,10);if(r1>=0)deco.rules.week=r1;if(r2>=0)deco.rules.chicken=r2;SHOP.filter(function(b){return!b.legacy}).forEach(function(b){var nm=document.querySelector('.pni[data-id="'+b.id+'"]').value.trim(),pr=parseInt(document.querySelector('.ppi[data-id="'+b.id+'"]').value,10);var c={};if(nm&&nm!==b.name)c.name=nm;if(pr>=0&&pr!==b.price)c.price=pr;if(c.name||c.price!=null)deco.custom[b.id]=c;else delete deco.custom[b.id]});if(!sd())return;closeM();render();toast('商品設定已儲存')}});
+document.addEventListener('click',function(ev){if(window._noclick){window._noclick=false;return}var rm=ev.target.closest('.room');if(rm&&shopEdit&&selU&&!ev.target.closest('.di')){roomTap(ev,rm);return}var e=ev.target.closest('[data-a]');if(e&&A[e.dataset.a]){if(e.disabled)return;A[e.dataset.a](e);return}var fc=ev.target.closest('[data-fid]');if(fc){sel=sel===fc.dataset.fid?null:fc.dataset.fid;refreshTray()}});
+document.addEventListener('change',function(ev){var t=ev.target;
+if(t.id==='dp'&&t.value)setWS(t.value);
+if(t.id==='fi'&&t.files[0])shrink(t.files[0],function(u){var er=document.getElementById('fe');if(!u){er.textContent='這張圖片無法讀取';return}window._img=u;var p=document.getElementById('pv');p.src=u;p.style.display='block';er.textContent=''});
+if(t.id==='imp'&&t.files[0]){var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!d||d.app!=='breakfast-keeper'||!Array.isArray(d.stock))throw 0;window._imp=d;modal('<h3>匯入備份？</h3><p>會用備份內容<b>取代</b>目前的庫存與早餐計畫（'+d.stock.length+' 種食材）。</p><div class="row"><button class="btn-w" data-a="closem">取消</button><button class="btn-or" data-a="importok">匯入</button></div>')}catch(x){toast('這不是有效的早餐小管家備份檔')}t.value=''};r.readAsText(t.files[0])}});
+/* ---------- drag (mouse + touch long-press) ---------- */
+var g=null,tm=null,st=null;
+function mkGhost(id,x,y){var f=food(id),el=document.createElement('img');el.src=f.img;el.className='ghost';document.body.appendChild(el);g={id:id,el:el,hot:null};mvGhost(x,y)}
+function mvGhost(x,y){g.el.style.left=x+'px';g.el.style.top=y+'px';var t=document.elementFromPoint(x,y),s=t&&t.closest?t.closest('.slot'):null;if(g.hot&&g.hot!==s)g.hot.classList.remove('on');if(s)s.classList.add('on');g.hot=s}
+function endGhost(x,y){if(!g)return;var t=(g.el.style.display='none',document.elementFromPoint(x,y)),s=t&&t.closest?t.closest('.slot'):null,id=g.id;if(g.hot)g.hot.classList.remove('on');g.el.remove();g=null;if(s)place(id,+s.dataset.d,s.dataset.c)}
+document.addEventListener('mousedown',function(e){var c=e.target.closest&&e.target.closest('.fc');if(!c||e.button)return;st={id:c.dataset.fid,x:e.clientX,y:e.clientY,on:false};e.preventDefault()});
+document.addEventListener('mousemove',function(e){if(!st)return;if(!st.on&&Math.abs(e.clientX-st.x)+Math.abs(e.clientY-st.y)>8){st.on=true;mkGhost(st.id,e.clientX,e.clientY)}if(st.on)mvGhost(e.clientX,e.clientY)});
+document.addEventListener('mouseup',function(e){if(st&&st.on){endGhost(e.clientX,e.clientY);window._noclick=true;setTimeout(function(){window._noclick=false},50)}st=null});
+document.addEventListener('touchstart',function(e){var c=e.target.closest&&e.target.closest('.fc');if(!c)return;var t=e.touches[0];st={id:c.dataset.fid,x:t.clientX,y:t.clientY,on:false};clearTimeout(tm);tm=setTimeout(function(){if(st){st.on=true;mkGhost(st.id,st.x,st.y);if(navigator.vibrate)navigator.vibrate(15)}},220)},{passive:true});
+document.addEventListener('touchmove',function(e){if(!st)return;var t=e.touches[0];if(!st.on){if(Math.abs(t.clientX-st.x)+Math.abs(t.clientY-st.y)>10){clearTimeout(tm);st=null}return}e.preventDefault();mvGhost(t.clientX,t.clientY)},{passive:false});
+document.addEventListener('touchend',function(e){clearTimeout(tm);if(st&&st.on){e.preventDefault();var t=e.changedTouches[0];endGhost(t.clientX,t.clientY)}st=null});
+document.addEventListener('touchcancel',function(){clearTimeout(tm);if(g){g.el.remove();if(g.hot)g.hot.classList.remove('on');g=null}st=null});
+document.addEventListener('contextmenu',function(e){if(e.target.closest&&e.target.closest('.fc'))e.preventDefault()});
+function buildMenu(){var ws=WS(),C=conf[ws],p=plan[ws]||{},W=1000,TOP=215,RH=190,H=TOP+5*RH+80;
+var cv=document.createElement('canvas');cv.width=W;cv.height=H;var x=cv.getContext('2d');
+var srcs={};stock.forEach(function(f){srcs[f.img]=1});
+var ld2=Object.keys(srcs).map(function(src){return new Promise(function(res){var im=new Image();im.onload=function(){res([src,im])};im.onerror=function(){res([src,null])};im.src=EMB[src]||src})});
+function rrect(X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()}
+return Promise.all(ld2).then(function(arr){var im={};arr.forEach(function(a){im[a[0]]=a[1]});
+  var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#fff3d1');g.addColorStop(1,'#ffe9bd');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle='#8a4a16';x.textAlign='center';x.font='bold 56px "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';x.fillText('早餐小管家',W/2,85);
+  x.font='bold 30px "PingFang TC","Noto Sans TC",sans-serif';x.fillStyle='#6b3f1d';x.fillText('一週早餐菜單　'+dl(ws,0).replace(/（.）/,'')+' ～ '+dl(ws,4).replace(/（.）/,''),W/2,140);
+  var LX=150,CW=(W-LX-20)/3;
+  CATS.forEach(function(c,i){x.fillStyle='#8a4a16';x.font='bold 26px "PingFang TC","Noto Sans TC",sans-serif';x.fillText(c.ic+' '+c.name,LX+CW*i+CW/2,TOP-22)});
+  for(var d=0;d<5;d++){var Y=TOP+d*RH;
+    x.fillStyle='#fffdf7';rrect(20,Y+6,W-40,RH-12,22);x.fill();x.strokeStyle='#f1ddb8';x.lineWidth=3;x.stroke();
+    x.fillStyle='#6b3f1d';x.textAlign='center';x.font='bold 26px "PingFang TC","Noto Sans TC",sans-serif';var lab=dl(ws,d).split('（');x.fillText(lab[0],20+(LX-20)/2,Y+RH/2-6);x.font='bold 22px sans-serif';x.fillText('（'+lab[1],20+(LX-20)/2,Y+RH/2+24);
+    CATS.forEach(function(c,ci){var X=LX+CW*ci+6,w=CW-12,ids=(p[d+'_'+c.id]||[]).map(food).filter(Boolean);
+      x.fillStyle='#fff8e6';rrect(X,Y+14,w,RH-28,16);x.fill();
+      if(!ids.length){x.fillStyle='#c9b48f';x.font='26px sans-serif';x.fillText('—',X+w/2,Y+RH/2+8);return}
+      var IS=66,IW=w/2;ids.slice(0,4).forEach(function(f,i){var cx=X+IW*(i%2)+IW/2,cy=Y+14+12+(Math.floor(i/2))*80;
+        var pic=im[f.img];if(pic)x.drawImage(pic,cx-IS/2,cy,IS,IS);
+        x.fillStyle='#6b3f1d';x.font='bold 19px "PingFang TC","Noto Sans TC",sans-serif';x.fillText(f.name,cx,cy+IS+16)});
+      if(ids.length>4){x.fillStyle='#6b3f1d';x.font='bold 18px sans-serif';x.fillText('…',X+w/2,Y+RH-22)}});
+  }
+  x.fillStyle='#6b3f1d';x.font='bold 24px "PingFang TC","Noto Sans TC",sans-serif';x.fillText(C?'✅ 本週已確認（已扣庫存）':'📝 規劃中（尚未扣庫存）',W/2,H-30);
+  return new Promise(function(res){cv.toBlob(res,'image/png')})});}
+render();
+</script></body></html>
