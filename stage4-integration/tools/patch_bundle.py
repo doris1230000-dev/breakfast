@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""第四階段整合：對原始 index.html（React 打包檔）做最小、可追蹤的字串修補。
+用法：python3 patch_bundle.py <原始index.html> <輸出index.html> [--preview]
+每個修補的 old 字串必須在原檔中「剛好出現一次」，否則中止（避免誤改）。
+"""
+import sys
+
+def esc(s):
+    # 原打包檔中的中文都是 \\uXXXX 形式
+    out = []
+    for c in s:
+        o = ord(c)
+        if o < 128:
+            out.append(c)
+        elif o > 0xFFFF:  # emoji 等需拆成 surrogate pair
+            o -= 0x10000
+            out.append('\\u%04X\\u%04X' % (0xD800 + (o >> 10), 0xDC00 + (o & 0x3FF)))
+        else:
+            out.append('\\u%04X' % o)
+    return ''.join(out)
+
+PATCHES = [
+    # 1) 冰霜山谷最東邊新增「前往第四階段」的門；新增第四區（氣球尋物挑戰）
+    ('zone',
+     '更多地區還在雲的後面。先把這四座地方的朋友找齊吧！"}]}]',
+     '更多地區還在雲的後面。先把這四座地方的朋友找齊吧！"},{id:"east",kind:"gate",x:.99,y:.58,to:"balloon",label:"前往氣球尋物挑戰"}]},'
+     '{id:"balloon",name:"第四階段：氣球尋物挑戰",line:"彩色氣球從天空飄下來",bg:s2("/game/zone-dawn.jpg"),spots:['
+     '{id:"west",kind:"gate",x:.05,y:.58,to:"frost",label:"回冰霜山谷"},'
+     '{id:"sign",kind:"sign",x:.18,y:.58,label:"仔細聽 Lauren 老師說的英文，點破裝著答案的氣球，夥伴就會發動攻擊！答錯也沒關係，可以再試一次。"},'
+     '{id:"f1",kind:"findit",x:.36,y:.58,label:"初級"},'
+     '{id:"f2",kind:"findit",x:.52,y:.58,label:"中級"},'
+     '{id:"f3",kind:"findit",x:.68,y:.58,label:"進階"},'
+     '{id:"f4",kind:"findit",x:.84,y:.58,label:"高級"}]}]'),
+    # 2) 地區門的魔王檢查：冰霜山谷沒有魔王，前往第四階段不被擋（沿用「到得了冰霜山谷」的原有進度）
+    ('gate',
+     '&&!v.bossDefeated?.[v.zone]){J(',
+     '&&!v.bossDefeated?.[v.zone]&&k.to!=="balloon"){J('),
+    # 3) 點地圖上的氣球關卡 → 開啟第四階段
+    ('spot',
+     'j(k.label);return}if(k.kind==="chest"){',
+     'j(k.label);return}if(k.kind==="findit"){at("tap"),window.BraveStage4&&window.BraveStage4.open(k.label);return}if(k.kind==="chest"){'),
+    # 4) 地圖圖示 / 名牌 / 按鈕文字
+    ('icon',
+     '(0,d.jsx)("i",{className:"signboard",children:k.kind==="sign"?"長老":',
+     '(0,d.jsx)("i",{className:"signboard"+(k.kind==="findit"?" s4-sign":""),children:k.kind==="findit"?"🎈":k.kind==="sign"?"長老":'),
+    ('nametag',
+     'a.kind==="sign"?"長老":a.kind==="boss"?"魔法龍王":Aa(a.to??"dawn").name}',
+     'a.kind==="findit"?"氣球・"+a.label:a.kind==="sign"?"長老":a.kind==="boss"?"魔法龍王":Aa(a.to??"dawn").name}'),
+    ('action',
+     'a.kind==="sign"?"聽故事":"前往":"往前走"}',
+     'a.kind==="findit"?"挑戰":a.kind==="sign"?"聽故事":"前往":"往前走"}'),
+    # 5) 第四區地圖背景加上氣球裝飾層
+    ('sky',
+     '(0,d.jsx)("img",{className:"world-bg",src:pi.bg,alt:"",style:{objectPosition:`${28+r.x*44}% 62%`}}),',
+     '(0,d.jsx)("img",{className:"world-bg",src:pi.bg,alt:"",style:{objectPosition:`${28+r.x*44}% 62%`}}),pi.id==="balloon"&&(0,d.jsx)("div",{className:"s4-sky","aria-hidden":!0}),'),
+    # 6) 對外介面：第四階段模組沿用正式存檔、怪獸資料、公式、獎勵彈窗、音效
+    ('api',
+     'function Rg(k){let v=ht.current;',
+     'window.__braveApi={get:()=>ht.current,set:k=>Bt(k),toast:k=>J(k),reward:(k,v)=>ui(k,v),sfx:k=>at(k),attack:()=>Ag(),unlock:()=>di(),muted:()=>!!wn,toMap:()=>gt("map"),screen:()=>Nr.current,'
+     'kt,Kt,k2,gg,Vc,pg,Pa,hg,img:wt,banks:{stage1:rg.map(t=>({id:t.id,en:t.en,zh:t.zh,img:eg(t.img)})),stage2:vn,stage3:c2}};'
+     'function Rg(k){let v=ht.current;'),
+    # 7) 英文第 1–3 階段每次作答 → 同步寫入個人化錯題紀錄（不改變原本流程）
+    ('wordlog',
+     'if(lg(v.q,k),k!==v.q.answer){',
+     'if(lg(v.q,k),window.__braveWordLog&&window.__braveWordLog(v.q,k,f2),k!==v.q.answer){'),
+]
+
+INJECT_HEAD = '<link rel="stylesheet" href="stage4/stage4.css">'
+INJECT_BODY = '<script src="stage4/stage4.js"></script>'
+PREVIEW_HEAD = '<script src="stage4/preview.js"></script>'
+
+
+def main():
+    src, dst = sys.argv[1], sys.argv[2]
+    preview = '--preview' in sys.argv
+    s = open(src, encoding='utf-8').read()
+    for name, old, new in PATCHES:
+        o, n = esc(old), esc(new)
+        c = s.count(o)
+        if c != 1:
+            sys.exit('patch %s: expected 1 match, found %d' % (name, c))
+        s = s.replace(o, n)
+        print('ok', name)
+    head = INJECT_HEAD + (PREVIEW_HEAD if preview else '')
+    assert s.count('</head>') == 1 and s.count('</body>') == 1
+    s = s.replace('</head>', head + '</head>').replace('</body>', INJECT_BODY + '</body>')
+    open(dst, 'w', encoding='utf-8').write(s)
+    print('written', dst, 'preview' if preview else 'release')
+
+
+if __name__ == '__main__':
+    main()
