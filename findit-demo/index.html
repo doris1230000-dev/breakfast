@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#2d7a3a">
+<title>勇者大冒險－FIND IT 戰鬥試玩版</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="rotate-tip">📱 請把手機轉成橫向遊玩</div>
+
+<div id="viewport">
+  <div id="stage">
+    <!-- ========== 戰鬥場景 ========== -->
+    <div id="battlefield">
+      <img class="bg" src="assets/bg_forest.svg" alt="">
+
+      <!-- 上方 HUD -->
+      <div id="hud">
+        <div class="hp-card ally">
+          <div class="hp-name">⭐ 小火龍 Pyro <span class="lv">Lv.5</span></div>
+          <div class="hp-bar"><div class="hp-fill" id="hero-hp-fill"></div></div>
+          <div class="hp-num"><span id="hero-hp">100</span> / 100</div>
+        </div>
+        <div class="hud-center">
+          <div class="round-pill">第 <b id="q-now">1</b> / <b id="q-total">5</b> 題</div>
+          <div class="combo-pill" id="combo-pill">COMBO <b id="combo-num">0</b></div>
+        </div>
+        <div class="hp-card enemy">
+          <div class="hp-name">👑 史萊姆大王 Slimo <span class="lv">Lv.6</span></div>
+          <div class="hp-bar"><div class="hp-fill" id="enemy-hp-fill"></div><div class="hp-ghost" id="enemy-hp-ghost"></div></div>
+          <div class="hp-num"><span id="enemy-hp">100</span> / 100</div>
+        </div>
+      </div>
+
+      <!-- 中央怪獸 -->
+      <div id="hero" class="monster hero idle"><div class="aura"></div><img src="assets/monsters/hero.svg" alt="我方怪獸"></div>
+      <div id="enemy" class="monster enemy idle"><img src="assets/monsters/enemy.svg" alt="敵方怪獸"></div>
+
+      <div id="fx-layer"></div>
+      <div id="banner" class="banner"></div>
+      <div id="combo-burst"></div>
+    </div>
+
+    <!-- ========== 下方任務面板 ========== -->
+    <div id="panel">
+      <div class="panel-head">
+        <div class="mission-title"><span class="mag">🔍</span> FIND IT!<small>聽 Lauren 說，找出正確的物品攻擊！</small></div>
+        <button id="btn-replay" class="btn-voice" aria-label="再聽一次">
+          <span class="spk">🔊</span><span>再聽一次</span>
+        </button>
+      </div>
+      <div id="choices"></div>
+    </div>
+
+    <!-- ========== 開始畫面 ========== -->
+    <div id="screen-start" class="overlay show">
+      <div class="title-card">
+        <div class="title-sub">勇者大冒險</div>
+        <div class="title-main">FIND IT!</div>
+        <div class="title-tag">眼明手快・尋物攻擊　戰鬥試玩版</div>
+        <div class="title-mons"><img src="assets/monsters/hero.svg" alt=""><span>VS</span><img src="assets/monsters/enemy.svg" alt=""></div>
+        <button id="btn-start" class="btn-big">⚔️ 開始戰鬥</button>
+        <div class="title-hint">按下開始後會播放 Lauren 的英文語音，請打開音量 🔈</div>
+      </div>
+    </div>
+
+    <!-- ========== 結算畫面 ========== -->
+    <div id="screen-result" class="overlay">
+      <div class="result-card">
+        <div class="result-ribbon">MISSION COMPLETE!</div>
+        <div class="result-title">任務完成！</div>
+        <div class="stars" id="stars"><span>★</span><span>★</span><span>★</span></div>
+        <div class="rewards">
+          <div class="reward"><div class="r-ico coin">🪙</div><div class="r-lbl">金幣</div><div class="r-val">+<b id="r-coin">0</b></div></div>
+          <div class="reward"><div class="r-ico exp">✨</div><div class="r-lbl">經驗值</div><div class="r-val">+<b id="r-exp">0</b></div></div>
+          <div class="reward"><div class="r-ico combo">🔥</div><div class="r-lbl">最高連擊</div><div class="r-val"><b id="r-combo">0</b></div></div>
+        </div>
+        <div class="exp-row"><span>小火龍 Pyro</span><div class="exp-bar"><div id="exp-fill"></div></div><span id="exp-lv">Lv.5</span></div>
+        <div class="result-note" id="result-note">（展示版：獎勵不會寫入正式遊戲進度）</div>
+        <button id="btn-again" class="btn-big">🔁 再玩一次</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/audio-config.js"></script>
+<script src="js/questions.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
