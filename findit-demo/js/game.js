@@ -123,7 +123,8 @@
   var hero = $('hero'), enemy = $('enemy'), choicesEl = $('choices'), field = $('battlefield'), fx = $('fx-layer');
   var S;
   function resetState() {
-    S = { q: 0, enemyHp: 100, heroHp: 100, combo: 0, maxCombo: 0, mistakes: 0, busy: true, praiseIdx: 0 };
+    clearBalloons();
+    S = { frozen: false, q: 0, enemyHp: 100, heroHp: 100, combo: 0, maxCombo: 0, mistakes: 0, busy: true, praiseIdx: 0 };
     hero.className = 'monster hero idle'; enemy.className = 'monster enemy idle';
     $('q-total').textContent = QUESTIONS.length;
     updateHud();
@@ -139,21 +140,64 @@
 
   function currentQ() { return QUESTIONS[S.q]; }
 
+  /* ---------------- 氣球：物品包在氣球裡，從天空飄落 ---------------- */
+  var COLORS = ['#ff6b6b', '#4dabff', '#ffc93c', '#7ed957', '#c77dff', '#ff8fc8'];
+  var balloons = [], rafId = 0, lastT = 0;
+  var FALL_TOP = -280, FALL_BOTTOM = 800; // 800 以下會躲到下方面板後面，再從上方重新出現
+
   function renderChoices() {
     var q = currentQ();
     var ids = shuffle([q.answer].concat(q.options));
+    var n = ids.length;
+    var speed = 70 + S.q * 7;                 // 越後面的題目飄得稍快
     choicesEl.innerHTML = '';
-    choicesEl.className = 'choices-' + ids.length;
+    balloons = [];
+    var lanes = shuffle(ids.map(function (_, i) { return i; }));
     ids.forEach(function (id, i) {
       var b = document.createElement('button');
-      b.className = 'choice';
+      b.className = 'balloon';
       b.dataset.id = id;
-      b.setAttribute('aria-label', '選項 ' + (i + 1)); // 不顯示答案文字
-      b.style.animationDelay = (i * 0.07) + 's';
-      b.innerHTML = '<img src="' + ITEM_PATH + id + '.svg" alt="">';
-      b.addEventListener('click', function () { onPick(b); });
+      b.setAttribute('aria-label', '氣球 ' + (i + 1)); // 不顯示答案文字
+      b.style.setProperty('--c', COLORS[i % COLORS.length]);
+      b.innerHTML = '<span class="skin"><img src="' + ITEM_PATH + id + '.svg" alt=""></span><span class="knot"></span><span class="string"></span>';
+      // 觸控用 pointerdown（移動中的目標更好點）；電視遙控器 OK 鍵走 click
+      b.addEventListener('pointerdown', function (e) { e.preventDefault(); onPick(b); });
+      b.addEventListener('click', function (e) { if (e.detail === 0) onPick(b); });
       choicesEl.appendChild(b);
+      var laneW = 1360 / n;
+      balloons.push({
+        el: b, id: id,
+        baseX: 120 + laneW * lanes[i] + laneW / 2 - 95 + (Math.random() - .5) * laneW * .25,
+        y: -220 + Math.random() * 120 - (i % 2) * 150,
+        v: speed * (0.85 + Math.random() * 0.3),
+        ph: Math.random() * 6.28, alive: true
+      });
     });
+    place(0);
+    if (!rafId) { lastT = performance.now(); rafId = requestAnimationFrame(tick); }
+  }
+  function place(dt) {
+    balloons.forEach(function (o) {
+      if (!o.alive) return;
+      if (dt) {
+        o.y += o.v * dt; o.ph += dt * 1.6;
+        if (o.y > FALL_BOTTOM) { o.y = FALL_TOP - Math.random() * 120; } // 沒點到也沒關係，會再飄下來
+      }
+      var x = o.baseX + Math.sin(o.ph) * 28;
+      o.el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + o.y.toFixed(1) + 'px) rotate(' + (Math.sin(o.ph) * 6).toFixed(1) + 'deg)';
+    });
+  }
+  function tick(t) {
+    var dt = Math.min(0.05, (t - lastT) / 1000); lastT = t;
+    if (!S.frozen) place(dt);
+    rafId = balloons.length ? requestAnimationFrame(tick) : 0;
+  }
+  function clearBalloons() { balloons = []; choicesEl.innerHTML = ''; }
+  function balloonOf(el) { for (var i = 0; i < balloons.length; i++) if (balloons[i].el === el) return balloons[i]; }
+  function popBalloon(btn) { // 氣球破掉的小特效
+    var c = centerOf(btn.querySelector('.skin'));
+    var b = document.createElement('div'); b.className = 'pop-ring'; b.style.left = c.x + 'px'; b.style.top = c.y + 'px';
+    stage.appendChild(b); setTimeout(function () { b.remove(); }, 500);
   }
 
   function speakQuestion() { return Voice.play(AUDIO.find[currentQ().answer]); }
@@ -173,22 +217,24 @@
   }
 
   function onPick(btn) {
-    if (S.busy || btn.classList.contains('wrong')) return;
+    if (S.busy || btn.classList.contains('wrong') || btn.classList.contains('popped')) return;
     Sfx.tap();
     if (btn.dataset.id === currentQ().answer) correct(btn); else wrong(btn);
   }
 
   function wrong(btn) {
     S.mistakes++; S.combo = 0; updateHud();
-    btn.classList.add('wrong', 'locked');
+    btn.classList.add('wrong');
+    var o = balloonOf(btn);
     Sfx.wrong();
+    // 答錯的氣球洩氣飄走，剩下的繼續飄，可以再選
+    setTimeout(function () { if (o) o.alive = false; btn.classList.add('gone'); }, 700);
     banner('TRY AGAIN!', true);
     setPose(enemy, 'taunt', 650);
     // 溫和：我方只受到小擦傷，HP 最低保持 30，絕不會輸掉
     S.heroHp = Math.max(30, S.heroHp - 6);
     setTimeout(function () { setPose(hero, 'hurt', 500); updateHud(); }, 250);
-    S.busy = true;
-    Voice.play(AUDIO.tryAgain).then(function () { S.busy = false; });
+    Voice.play(AUDIO.tryAgain);
   }
 
   function correct(btn) {
@@ -196,11 +242,12 @@
     Voice.stop();
     var q = currentQ();
     S.combo++; S.maxCombo = Math.max(S.maxCombo, S.combo);
-    Array.prototype.forEach.call(choicesEl.children, function (c) { c.classList.add('locked'); if (c !== btn) c.style.opacity = '.35'; });
+    S.frozen = true; // 氣球全部停住
+    Array.prototype.forEach.call(choicesEl.children, function (c) { if (c !== btn) c.classList.add('leave'); });
 
-    // 1) 正確物品發光 + GREAT JOB!
-    btn.classList.add('correct');
-    btn.querySelector('img').style.visibility = 'visible';
+    // 1) 氣球破掉 → 正確物品發光 + GREAT JOB!
+    popBalloon(btn);
+    btn.classList.add('popped', 'correct');
     Sfx.correct();
     banner('GREAT JOB!');
     wait(450).then(function () {
@@ -209,9 +256,11 @@
       return wait(500);
     }).then(function () {
       // 3) 物品飛向敵方怪獸
-      btn.querySelector('img').style.visibility = 'hidden';
+      var src = btn.querySelector('.skin');
       setPose(hero, 'attack', 520);
-      return flyItem(btn, q.answer);
+      var pr = flyItem(src, q.answer);
+      btn.style.visibility = 'hidden';
+      return pr;
     }).then(function () {
       // 4) 敵方受擊 + 傷害數字 + HP 減少
       var bonus = S.combo >= 2 ? (S.combo - 1) * 2 : 0; // 連擊加成（顯示用）
@@ -229,7 +278,7 @@
       var praise = AUDIO.praise[S.praiseIdx++ % AUDIO.praise.length];
       return Voice.play(S.combo >= 3 && S.q < QUESTIONS.length - 1 ? AUDIO.combo : praise);
     }).then(function () {
-      S.q++;
+      S.q++; S.frozen = false; clearBalloons();
       if (S.q >= QUESTIONS.length) return victory();
       startQuestion();
     });
