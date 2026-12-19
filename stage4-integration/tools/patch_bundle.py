@@ -101,11 +101,48 @@ def main():
         s = s.replace(o, n)
         print('ok', name)
     sky = '--sky' in sys.argv  # 第五階段天空之島（測試版才加入）
+    if sky:
+        for name, old, new in MONS_PATCHES:
+            o, n = esc(old), esc(new)
+            if s.count(o) != 1:
+                sys.exit('patch %s: expected 1 match, found %d' % (name, s.count(o)))
+            s = s.replace(o, n)
+            print('ok', name)
     head = INJECT_HEAD + (INJECT_HEAD5 if sky else '') + (PREVIEW_HEAD if preview else '')
     assert s.count('</head>') == 1 and s.count('</body>') == 1
     s = s.replace('</head>', head + '</head>').replace('</body>', INJECT_BODY + (INJECT_BODY5 if sky else '') + '</body>')
     open(dst, 'w', encoding='utf-8').write(s)
     print('written', dst, 'preview' if preview else 'release')
+
+
+# 第五階段：15 隻新怪獸（只在 --sky 測試版加入；數值照原規格）
+NEW_MONS = [
+ ('amber_beetle','琥珀甲蟲','岩石',120,22,'琥珀撞擊','晶石護盾','生活在古老礦脈中的晶體甲蟲，背上的琥珀甲殼能吸收岩石能量。'),
+ ('crescent_otter','月牙水獺','水',125,21,'月牙水刃','水流旋舞','擅長操縱水流的活潑水系怪獸，能將尾巴化為彎月形水刃。'),
+ ('windbell_lizard','風鈴蜥','風',110,24,'風鈴氣刃','旋風飛舞','能感應風向並操縱氣流的森林飛行怪獸，行動輕巧敏捷。'),
+ ('lava_pangolin','熔岩犰狳','火',155,24,'熔岩重擊','火山爆裂','棲息於火山地底的重裝怪獸，體內流動著高溫熔岩。'),
+ ('stardust_crab','星砂螃蟹','水',130,22,'珍珠鉗擊','星砂水彈','喜歡收集海底珍珠與星砂的海洋怪獸，能將寶石能量轉化為水流。'),
+ ('moss_sloth','苔蘚樹懶','草',150,19,'藤蔓纏繞','森林復甦','森林中最慵懶的守護者，身上的苔蘚能吸收植物能量並修復傷勢。'),
+ ('thunder_drum','雷鳴鼓獸','電',115,27,'雷鳴重擊','閃電鼓震','以雷電為能量來源的特殊怪獸，敲擊身體便能釋放強大電流。'),
+ ('crystal_snail','晶簇蝸牛','岩石',145,20,'晶簇飛射','水晶結界','背負天然晶體礦脈的慢速怪獸，能利用水晶吸收並反射能量。'),
+ ('dune_fennec','沙丘狐獴','風',105,25,'沙塵突襲','疾風閃避','居住在沙漠地區的敏捷怪獸，擁有敏銳聽覺與高速移動能力。'),
+ ('coral_deer','珊瑚鹿','水',135,23,'珊瑚尖刺','海潮治癒','棲息於深海珊瑚森林的優雅守護者，能操縱海水與珊瑚能量。'),
+ ('magnetic_mole','磁力鼴鼠','電',140,24,'磁力牽引','電磁重擊','擅長操縱磁力的地底怪獸，能吸引金屬並將磁力轉化為電能。'),
+ ('frost_ram','霜角山羊','風',145,23,'冰角衝撞','寒風護體','生活在高山寒風中的強壯怪獸，能將寒冷氣流凝結成冰晶。'),
+ ('mist_bat','毒霧蝙蝠','風',100,28,'毒霧氣流','暗夜突襲','出沒於幽暗洞穴的神秘飛行怪獸，能利用特殊氣流與霧氣干擾對手。'),
+ ('molten_salamander','熔金蠑螈','火',120,29,'熔金尾擊','烈焰爆發','體內蘊含熔融金屬能量的火系怪獸，能將熱能集中於尾巴釋放。'),
+ ('vine_spider','藤蔓蜘蛛','草',135,25,'藤蔓突刺','綠葉陷阱','擅長利用藤蔓與葉片設置陷阱的森林怪獸，能快速包圍敵人。'),
+]
+FX = {'火':'fx-fire','水':'fx-water','草':'fx-leaf','電':'fx-bolt','岩石':'fx-rock','風':'fx-wind'}
+_ids = [m[0] for m in NEW_MONS]
+MONS_PATCHES = [
+    ('mons-list', '"horndino","magicdragon"],hg=',
+     '"horndino","magicdragon",' + ','.join('"%s"' % i for i in _ids) + '],hg='),
+    ('mons-data', 'kt={fox:{',
+     'kt={' + ''.join('%s:{id:"%s",n:"%s",t:"%s",fx:"%s",hp:%d,atk:%d,s:["%s","%s"],d:"%s"},' % (m[0], m[0], m[1], m[2], FX[m[2]], m[3], m[4], m[5], m[6], m[7]) for m in NEW_MONS) + 'fox:{'),
+    ('mons-img', '__img(p){return __I[p]||p}',
+     '__img(p){return __I[p]||(/^\\/game\\/(' + '|'.join(_ids) + ')\\.png$/.test(p)?"stage5/mon/"+p.slice(6):p)}'),
+]
 
 
 if __name__ == '__main__':
