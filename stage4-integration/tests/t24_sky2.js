@@ -14,14 +14,14 @@ async function spellWord(p,wrongFirst){
   ok(await p.evaluate(()=>document.getElementById('s6').classList.contains('s6-open')),'預覽直接開啟第二層地圖');
   ok(await p.evaluate(()=>document.querySelectorAll('#s6-map .s5-dock-btn').length===4),'地圖下方有 4 個選單按鈕');
   const L=await p.evaluate(()=>BraveSky2.levels.map(l=>l.hp+':'+l.words));
-  ok(L.join()==='50:1,100:2,100:2,150:3,150:3,200:4,250:5','HP 與單字數 '+L.join());
+  ok(L.join()==='150:3,200:4,250:5,300:6,350:7,400:8,450:9','HP 與單字數 '+L.join());
   await p.screenshot({path:SP+'G_map.png'});
   ok(await p.evaluate(()=>{document.querySelectorAll('.s6-node')[1].click(); return !BraveSky2._state();}),'第 2 關鎖住');
   const used=[];
   for(let n=1;n<=7;n++){
     await p.evaluate(n=>document.querySelectorAll('.s6-node')[n-1].click(),n); await p.waitForTimeout(300);
     let words=0, lens=[];
-    for(let g=0;g<10;g++){
+    for(let g=0;g<14;g++){
       await p.waitForFunction(()=>document.getElementById('s6-result').classList.contains('s5-show')||BraveSky2._need(),null,{timeout:30000});
       if(await p.evaluate(()=>document.getElementById('s6-result').classList.contains('s5-show'))) break;
       const k=await p.evaluate(()=>BraveSky2._state().w.key); lens.push(k.length);
@@ -48,4 +48,4 @@ async function spellWord(p,wrongFirst){
   ok(errs.length===0,'沒有頁面錯誤 '+errs.join(';'));
   ok(bad.filter(u=>/audio|stage[456]/.test(u)).length===0,'沒有缺檔 '+bad.join(','));
   await b.close(); })();
-function BraveSky2_levels(n){return [1,2,2,3,3,4,5][n-1];}
+function BraveSky2_levels(n){return [3,4,5,6,7,8,9][n-1];}
