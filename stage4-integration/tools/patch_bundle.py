@@ -26,11 +26,15 @@ PATCHES = [
      '更多地區還在雲的後面。先把這四座地方的朋友找齊吧！"},{id:"east",kind:"gate",x:.99,y:.58,to:"balloon",label:"前往氣球尋物挑戰"}]},'
      '{id:"balloon",name:"第四階段：氣球尋物挑戰",line:"彩色氣球從天空飄下來",bg:s2("/game/zone-dawn.jpg"),spots:['
      '{id:"west",kind:"gate",x:.05,y:.58,to:"frost",label:"回冰霜山谷"},'
-     '{id:"sign",kind:"sign",x:.18,y:.58,label:"仔細聽 Lauren 老師說的英文，點破裝著答案的氣球，夥伴就會發動攻擊！答錯也沒關係，可以再試一次。"},'
-     '{id:"f1",kind:"findit",x:.36,y:.58,label:"初級"},'
-     '{id:"f2",kind:"findit",x:.52,y:.58,label:"中級"},'
-     '{id:"f3",kind:"findit",x:.68,y:.58,label:"進階"},'
-     '{id:"f4",kind:"findit",x:.84,y:.58,label:"高級"}]}]'),
+     '{id:"sign",kind:"sign",x:.13,y:.58,label:"仔細聽 Lauren 老師說的英文，點破裝著答案的氣球，夥伴就會發動攻擊！答錯也沒關係，可以再試一次。"},'
+     '{id:"f1",kind:"findit",x:.22,y:.58,label:"初級1"},'
+     '{id:"f2",kind:"findit",x:.31,y:.58,label:"初級2"},'
+     '{id:"f3",kind:"findit",x:.40,y:.58,label:"初級3"},'
+     '{id:"f4",kind:"findit",x:.49,y:.58,label:"中級1"},'
+     '{id:"f5",kind:"findit",x:.58,y:.58,label:"中級2"},'
+     '{id:"f6",kind:"findit",x:.67,y:.58,label:"中級3"},'
+     '{id:"f7",kind:"findit",x:.78,y:.58,label:"進階"},'
+     '{id:"f8",kind:"findit",x:.89,y:.58,label:"高級"}]}]'),
     # 2) 地區門的魔王檢查：冰霜山谷沒有魔王，前往第四階段不被擋（沿用「到得了冰霜山谷」的原有進度）
     ('gate',
      '&&!v.bossDefeated?.[v.zone]){J(',
@@ -63,6 +67,17 @@ PATCHES = [
     ('wordlog',
      'if(lg(v.q,k),k!==v.q.answer){',
      'if(lg(v.q,k),window.__braveWordLog&&window.__braveWordLog(v.q,k,f2),k!==v.q.answer){'),
+    # 10) 怪獸可以重複捕捉（魔法龍王仍不可捕捉）：捕捉按鈕條件與 rd() 不再排除「已擁有」
+    ('catchbtn',
+     'C=r.balls>0&&r.mons[w.foe]==null&&',
+     'C=r.balls>0&&w.foe!=="magicdragon"&&'),
+    ('catchrule',
+     'v.balls<=0||v.mons[k.foe]!=null||k.foe==="magicdragon"',
+     'v.balls<=0||k.foe==="magicdragon"'),
+    # 11) 每次捕捉成功 → 累積同種怪獸數量（滿 5 隻取得進化資格）
+    ('catchcount',
+     'at("catch"),na({...S,phase:"caught"',
+     'window.__braveCatch&&window.__braveCatch(S.foe),at("catch"),na({...S,phase:"caught"'),
 ]
 
 INJECT_HEAD = '<link rel="stylesheet" href="stage4/stage4.css">'
