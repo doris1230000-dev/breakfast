@@ -1,0 +1,27 @@
+// 只有拖到居民才算送貨；點一下不算；答錯後其他圖片馬上能拖、不重新洗牌
+const { chromium } = require('playwright');
+const SP='/tmp/claude-0/s/441944472482/scratchpad/';
+const ok=(c,m)=>console.log((c?'PASS ':'FAIL ')+m);
+(async()=>{ const b=await chromium.launch(); const p=await b.newPage({viewport:{width:1600,height:900}}); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+  await p.goto('http://localhost:8766/preview-sky/index.html'); await p.waitForTimeout(800); await p.evaluate(()=>localStorage.clear()); await p.reload(); await p.waitForTimeout(6000);
+  await p.evaluate(()=>document.querySelectorAll('.s5-node')[0].click()); await p.waitForTimeout(2000);
+  await p.waitForFunction(()=>!BraveSky._state().busy);
+  const box=sel=>p.evaluate(s=>{const r=document.querySelector(s).getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};},sel);
+  const key=()=>p.evaluate(()=>BraveSky._state().q.key);
+  const st=()=>p.evaluate(()=>{const S=BraveSky._state();return {i:S.i,busy:S.busy,hp:BraveShared.HP.get(5).hp,order:[...document.querySelectorAll('#s5-cards .s5-card')].map(c=>c.dataset.key).join()};});
+  const drag=async(k)=>{ const a=await box('#s5-cards .s5-card[data-key="'+k+'"]'), r=await box('#s5-resident'); await p.mouse.move(a.x,a.y); await p.mouse.down(); await p.mouse.move((a.x+r.x)/2,(a.y+r.y)/2,{steps:5}); await p.mouse.move(r.x,r.y,{steps:5}); await p.mouse.up(); };
+  let k=await key(), s0=await st();
+  const a=await box('#s5-cards .s5-card[data-key="'+k+'"]'); await p.mouse.click(a.x,a.y); await p.waitForTimeout(500);
+  let s1=await st(); ok(s1.i===s0.i && !s1.busy,'只點一下正確圖片：不算送貨');
+  await p.screenshot({path:SP+'G_tap.png'});
+  const wk=await p.evaluate(()=>{const S=BraveSky._state();return [...document.querySelectorAll('#s5-cards .s5-card')].find(c=>c.dataset.key!==S.q.key).dataset.key;});
+  await drag(wk); await p.waitForTimeout(250);
+  let s2=await st();
+  ok(s2.hp===s0.hp-10,'拖錯圖片給居民：扣 10 HP');
+  ok(!s2.busy && s2.order===s0.order,'答錯後馬上可以再選，圖片沒有重新洗牌');
+  ok(await p.evaluate(k=>document.querySelector('#s5-cards .s5-card[data-key="'+k+'"]').disabled,wk),'答錯的圖片變灰不能再選');
+  await p.screenshot({path:SP+'G_wrong.png'});
+  await drag(k); await p.waitForTimeout(300);
+  ok((await st()).i===s0.i+1,'拖正確圖片到居民身上：送貨成功');
+  ok(errs.length===0,'沒有頁面錯誤 '+errs.join(';'));
+  await b.close(); })();
