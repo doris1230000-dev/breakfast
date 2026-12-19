@@ -22,19 +22,20 @@ def esc(s):
 PATCHES = [
     # 1) 冰霜山谷最東邊新增「前往第四階段」的門；新增第四區（氣球尋物挑戰）
     ('zone',
-     '更多地區還在雲的後面。先把這四座地方的朋友找齊吧！"}]}]',
-     '更多地區還在雲的後面。先把這四座地方的朋友找齊吧！"},{id:"east",kind:"gate",x:.99,y:.58,to:"balloon",label:"前往氣球尋物挑戰"}]},'
-     '{id:"balloon",name:"第四階段：氣球尋物挑戰",line:"彩色氣球從天空飄下來",bg:s2("/game/zone-dawn.jpg"),spots:['
-     '{id:"west",kind:"gate",x:.05,y:.58,to:"frost",label:"回冰霜山谷"},'
-     '{id:"sign",kind:"sign",x:.13,y:.58,label:"仔細聽 Lauren 老師說的英文，點破裝著答案的氣球，夥伴就會發動攻擊！答錯也沒關係，可以再試一次。"},'
-     '{id:"f1",kind:"findit",x:.22,y:.58,label:"初級1"},'
-     '{id:"f2",kind:"findit",x:.31,y:.58,label:"初級2"},'
-     '{id:"f3",kind:"findit",x:.40,y:.58,label:"初級3"},'
-     '{id:"f4",kind:"findit",x:.49,y:.58,label:"中級1"},'
-     '{id:"f5",kind:"findit",x:.58,y:.58,label:"中級2"},'
-     '{id:"f6",kind:"findit",x:.67,y:.58,label:"中級3"},'
-     '{id:"f7",kind:"findit",x:.78,y:.58,label:"進階"},'
-     '{id:"f8",kind:"findit",x:.89,y:.58,label:"高級"}]}]'),
+     '{id:"sign",kind:"sign",x:.94,y:.58,label:"更多地區還在雲的後面。先把這四座地方的朋友找齊吧！"}]}]',
+     '{id:"f1",kind:"findit",x:.105,y:.58,label:"初級1"},'
+     '{id:"f2",kind:"findit",x:.215,y:.58,label:"初級2"},'
+     '{id:"f3",kind:"findit",x:.325,y:.58,label:"初級3"},'
+     '{id:"f4",kind:"findit",x:.435,y:.58,label:"中級1"},'
+     '{id:"f5",kind:"findit",x:.545,y:.58,label:"中級2"},'
+     '{id:"f6",kind:"findit",x:.655,y:.58,label:"中級3"},'
+     '{id:"f7",kind:"findit",x:.765,y:.58,label:"進階"},'
+     '{id:"f8",kind:"findit",x:.875,y:.58,label:"高級"},'
+     '{id:"sign",kind:"sign",x:.94,y:.58,label:"更多地區還在雲的後面。先把這四座地方的朋友找齊吧！"}]},'
+     # 舊版曾有獨立的 balloon 區：保留定義只為了讓停在那裡的舊存檔能正常讀取，並可走回冰霜山谷
+     '{id:"balloon",name:"冰霜山谷・氣球廣場",line:"彩色氣球從天空飄下來",bg:s2("/game/zone-title.jpg"),spots:['
+     '{id:"west",kind:"gate",x:.05,y:.58,to:"frost",label:"回冰霜山谷"}]}]'),
+    # 1b) 冰霜山谷就是第四階段：在地圖上加上氣球裝飾
     # 2) 地區門的魔王檢查：冰霜山谷沒有魔王，前往第四階段不被擋（沿用「到得了冰霜山谷」的原有進度）
     ('gate',
      '&&!v.bossDefeated?.[v.zone]){J(',
@@ -56,7 +57,7 @@ PATCHES = [
     # 5) 第四區地圖背景加上氣球裝飾層
     ('sky',
      '(0,d.jsx)("img",{className:"world-bg",src:pi.bg,alt:"",style:{objectPosition:`${28+r.x*44}% 62%`}}),',
-     '(0,d.jsx)("img",{className:"world-bg",src:pi.bg,alt:"",style:{objectPosition:`${28+r.x*44}% 62%`}}),pi.id==="balloon"&&(0,d.jsx)("div",{className:"s4-sky","aria-hidden":!0}),'),
+     '(0,d.jsx)("img",{className:"world-bg",src:pi.bg,alt:"",style:{objectPosition:`${28+r.x*44}% 62%`}}),(pi.id==="frost"||pi.id==="balloon")&&(0,d.jsx)("div",{className:"s4-sky","aria-hidden":!0}),'),
     # 6) 對外介面：第四階段模組沿用正式存檔、怪獸資料、公式、獎勵彈窗、音效
     ('api',
      'function Rg(k){let v=ht.current;',

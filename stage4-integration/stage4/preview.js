@@ -10,8 +10,8 @@
   if (!s || s.v !== 2 || !s.lead) {
     s = { v: 2, hero: 'boy', lead: 'fox', mons: { fox: 0 }, seen: { fox: 1 }, gold: 50, balls: 5, food: 2, correct: 0, wins: 0,
       crown: false, done: {}, coach: true, zoneWins: {}, items: {}, bossDefeated: { dawn: true, creek: true, castle: true },
-      zone: 'balloon', x: 0.2, y: 0.58, areas: {} };
-  } else { s.zone = 'balloon'; s.x = 0.2; }
+      zone: 'frost', x: 0.1, y: 0.58, areas: {} };
+  } else { s.zone = 'frost'; s.x = 0.1; }
   try { localStorage.setItem(K, JSON.stringify(s)); } catch (e) {}
   window.BRAVE_PREVIEW_ROUTE = h;
 })();
