@@ -42,10 +42,10 @@ PATCHES = [
     # 4) 地圖圖示 / 名牌 / 按鈕文字
     ('icon',
      '(0,d.jsx)("i",{className:"signboard",children:k.kind==="sign"?"長老":',
-     '(0,d.jsx)("i",{className:"signboard"+(k.kind==="findit"?" s4-sign":""),children:k.kind==="findit"?"🎈":k.kind==="sign"?"長老":'),
+     '(0,d.jsx)("i",{className:"signboard"+(k.kind==="findit"?" s4-sign":""),children:k.kind==="findit"?(window.BraveStage4&&window.BraveStage4.isLocked(k.label)?"🔒":"🎈"):k.kind==="sign"?"長老":'),
     ('nametag',
      'a.kind==="sign"?"長老":a.kind==="boss"?"魔法龍王":Aa(a.to??"dawn").name}',
-     'a.kind==="findit"?"氣球・"+a.label:a.kind==="sign"?"長老":a.kind==="boss"?"魔法龍王":Aa(a.to??"dawn").name}'),
+     'a.kind==="findit"?(window.BraveStage4?window.BraveStage4.tag(a.label):"氣球・"+a.label):a.kind==="sign"?"長老":a.kind==="boss"?"魔法龍王":Aa(a.to??"dawn").name}'),
     ('action',
      'a.kind==="sign"?"聽故事":"前往":"往前走"}',
      'a.kind==="findit"?"挑戰":a.kind==="sign"?"聽故事":"前往":"往前走"}'),
