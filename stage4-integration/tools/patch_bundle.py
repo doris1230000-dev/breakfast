@@ -22,17 +22,17 @@ def esc(s):
 PATCHES = [
     # 1) 冰霜山谷最東邊新增「前往第四階段」的門；新增第四區（氣球尋物挑戰）
     ('zone',
-     '{id:"sign",kind:"sign",x:.94,y:.58,label:"更多地區還在雲的後面。先把這四座地方的朋友找齊吧！"}]}]',
-     '{id:"f1",kind:"findit",x:.105,y:.58,label:"初級1"},'
-     '{id:"f2",kind:"findit",x:.215,y:.58,label:"初級2"},'
-     '{id:"f3",kind:"findit",x:.325,y:.58,label:"初級3"},'
-     '{id:"f4",kind:"findit",x:.435,y:.58,label:"中級1"},'
-     '{id:"f5",kind:"findit",x:.545,y:.58,label:"中級2"},'
-     '{id:"f6",kind:"findit",x:.655,y:.58,label:"中級3"},'
-     '{id:"f7",kind:"findit",x:.765,y:.58,label:"進階"},'
-     '{id:"f8",kind:"findit",x:.875,y:.58,label:"高級"},'
-     '{id:"sign",kind:"sign",x:.94,y:.58,label:"更多地區還在雲的後面。先把這四座地方的朋友找齊吧！"}]},'
-     # 舊版曾有獨立的 balloon 區：保留定義只為了讓停在那裡的舊存檔能正常讀取，並可走回冰霜山谷
+     # 冰霜山谷＝第四階段：移除原本的野生怪獸與長老，改放 8 個氣球關卡（保留回城堡的門與寶箱）
+     '{id:"w1",kind:"wild",x:.16,y:.58,label:""},{id:"w2",kind:"wild",x:.27,y:.58,label:""},{id:"w3",kind:"wild",x:.38,y:.58,label:""},{id:"chest",kind:"chest",x:.49,y:.58,label:"寶箱"},{id:"w4",kind:"wild",x:.6,y:.58,label:""},{id:"w5",kind:"wild",x:.71,y:.58,label:""},{id:"w6",kind:"wild",x:.82,y:.58,label:""},{id:"sign",kind:"sign",x:.94,y:.58,label:"更多地區還在雲的後面。先把這四座地方的朋友找齊吧！"}]}]',
+     '{id:"f1",kind:"findit",x:.15,y:.58,label:"初級1"},'
+     '{id:"f2",kind:"findit",x:.25,y:.58,label:"初級2"},'
+     '{id:"f3",kind:"findit",x:.35,y:.58,label:"初級3"},'
+     '{id:"f4",kind:"findit",x:.45,y:.58,label:"中級1"},'
+     '{id:"chest",kind:"chest",x:.53,y:.58,label:"寶箱"},'
+     '{id:"f5",kind:"findit",x:.61,y:.58,label:"中級2"},'
+     '{id:"f6",kind:"findit",x:.71,y:.58,label:"中級3"},'
+     '{id:"f7",kind:"findit",x:.81,y:.58,label:"進階"},'
+     '{id:"f8",kind:"findit",x:.92,y:.58,label:"高級"}]},'
      '{id:"balloon",name:"冰霜山谷・氣球廣場",line:"彩色氣球從天空飄下來",bg:s2("/game/zone-title.jpg"),spots:['
      '{id:"west",kind:"gate",x:.05,y:.58,to:"frost",label:"回冰霜山谷"}]}]'),
     # 1b) 冰霜山谷就是第四階段：在地圖上加上氣球裝飾
