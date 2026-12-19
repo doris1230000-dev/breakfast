@@ -1,0 +1,184 @@
+#!/usr/bin/env python3
+"""第四階段整合：對原始 index.html（React 打包檔）做最小、可追蹤的字串修補。
+用法：python3 patch_bundle.py <原始index.html> <輸出index.html> [--preview]
+每個修補的 old 字串必須在原檔中「剛好出現一次」，否則中止（避免誤改）。
+"""
+import sys
+
+def esc(s):
+    # 原打包檔中的中文都是 \\uXXXX 形式
+    out = []
+    for c in s:
+        o = ord(c)
+        if o < 128:
+            out.append(c)
+        elif o > 0xFFFF:  # emoji 等需拆成 surrogate pair
+            o -= 0x10000
+            out.append('\\u%04X\\u%04X' % (0xD800 + (o >> 10), 0xDC00 + (o & 0x3FF)))
+        else:
+            out.append('\\u%04X' % o)
+    return ''.join(out)
+
+PATCHES = [
+    # 商店：紅色藥水（購買交給 window.BravePotion，金幣扣款、道具另存）
+    ('potion',
+     '},v.key)),r.crown?',
+     '},v.key)),(0,d.jsxs)("button",{className:"shop-cell",type:"button",onClick:()=>{window.BravePotion&&window.BravePotion.buy()},children:[(0,d.jsx)("img",{className:"pack-ico",src:"stage4/img/potion_red.png",alt:""}),(0,d.jsx)("span",{className:"pack-name",children:"紅色藥水 +100HP"}),(0,d.jsx)("b",{className:"shop-price",children:"100 金幣"})]},"potion"),r.crown?'),
+    # 1) 冰霜山谷最東邊新增「前往第四階段」的門；新增第四區（氣球尋物挑戰）
+    ('zone',
+     # 冰霜山谷＝第四階段：移除原本的野生怪獸與長老，改放 8 個氣球關卡（保留回城堡的門與寶箱）
+     '{id:"w1",kind:"wild",x:.16,y:.58,label:""},{id:"w2",kind:"wild",x:.27,y:.58,label:""},{id:"w3",kind:"wild",x:.38,y:.58,label:""},{id:"chest",kind:"chest",x:.49,y:.58,label:"寶箱"},{id:"w4",kind:"wild",x:.6,y:.58,label:""},{id:"w5",kind:"wild",x:.71,y:.58,label:""},{id:"w6",kind:"wild",x:.82,y:.58,label:""},{id:"sign",kind:"sign",x:.94,y:.58,label:"更多地區還在雲的後面。先把這四座地方的朋友找齊吧！"}]}]',
+     '{id:"f1",kind:"findit",x:.15,y:.58,label:"初級1"},'
+     '{id:"f2",kind:"findit",x:.25,y:.58,label:"初級2"},'
+     '{id:"f3",kind:"findit",x:.35,y:.58,label:"初級3"},'
+     '{id:"f4",kind:"findit",x:.45,y:.58,label:"中級1"},'
+     '{id:"chest",kind:"chest",x:.53,y:.58,label:"寶箱"},'
+     '{id:"f5",kind:"findit",x:.61,y:.58,label:"中級2"},'
+     '{id:"f6",kind:"findit",x:.71,y:.58,label:"中級3"},'
+     '{id:"f7",kind:"findit",x:.81,y:.58,label:"進階"},'
+     '{id:"f8",kind:"findit",x:.9,y:.58,label:"高級"},'
+     '{id:"sky",kind:"skyisle",x:.98,y:.58,label:"天空之島"}]},'
+     '{id:"balloon",name:"冰霜山谷・氣球廣場",line:"彩色氣球從天空飄下來",bg:s2("/game/zone-title.jpg"),spots:['
+     '{id:"west",kind:"gate",x:.05,y:.58,to:"frost",label:"回冰霜山谷"}]}]'),
+    # 1b) 冰霜山谷就是第四階段：在地圖上加上氣球裝飾
+    # 2) 地區門的魔王檢查：冰霜山谷沒有魔王，前往第四階段不被擋（沿用「到得了冰霜山谷」的原有進度）
+    ('gate',
+     '&&!v.bossDefeated?.[v.zone]){J(',
+     '&&!v.bossDefeated?.[v.zone]&&k.to!=="balloon"){J('),
+    # 3) 點地圖上的氣球關卡 → 開啟第四階段
+    ('spot',
+     'j(k.label);return}if(k.kind==="chest"){',
+     'j(k.label);return}if(k.kind==="findit"){at("tap"),window.BraveStage4&&window.BraveStage4.open(k.label);return}if(k.kind==="skyisle"){at("tap"),window.BraveSky&&window.BraveSky.open();return}if(k.kind==="chest"){'),
+    # 4) 地圖圖示 / 名牌 / 按鈕文字
+    ('icon',
+     '(0,d.jsx)("i",{className:"signboard",children:k.kind==="sign"?"長老":',
+     '(0,d.jsx)("i",{className:"signboard"+(k.kind==="findit"?" s4-sign":""),children:k.kind==="skyisle"?"☁️":k.kind==="findit"?(window.BraveStage4&&window.BraveStage4.isLocked(k.label)?"🔒":"🎈"):k.kind==="sign"?"長老":'),
+    ('nametag',
+     'a.kind==="sign"?"長老":a.kind==="boss"?"魔法龍王":Aa(a.to??"dawn").name}',
+     'a.kind==="skyisle"?"天空之島":a.kind==="findit"?(window.BraveStage4?window.BraveStage4.tag(a.label):"氣球・"+a.label):a.kind==="sign"?"長老":a.kind==="boss"?"魔法龍王":Aa(a.to??"dawn").name}'),
+    ('action',
+     'a.kind==="sign"?"聽故事":"前往":"往前走"}',
+     'a.kind==="skyisle"?"前往":a.kind==="findit"?"挑戰":a.kind==="sign"?"聽故事":"前往":"往前走"}'),
+    # 5) 第四區地圖背景加上氣球裝飾層
+    ('sky',
+     '(0,d.jsx)("img",{className:"world-bg",src:pi.bg,alt:"",style:{objectPosition:`${28+r.x*44}% 62%`}}),',
+     '(0,d.jsx)("img",{className:"world-bg",src:pi.bg,alt:"",style:{objectPosition:`${28+r.x*44}% 62%`}}),(pi.id==="frost"||pi.id==="balloon")&&(0,d.jsx)("div",{className:"s4-sky","aria-hidden":!0}),'),
+    # 6) 對外介面：第四階段模組沿用正式存檔、怪獸資料、公式、獎勵彈窗、音效
+    ('api',
+     'function Rg(k){let v=ht.current;',
+     'window.__braveApi={get:()=>ht.current,set:k=>Bt(k),toast:k=>J(k),reward:(k,v)=>ui(k,v),sfx:k=>at(k),attack:()=>Ag(),unlock:()=>di(),muted:()=>!!wn,toMap:()=>gt("map"),screen:()=>Nr.current,'
+     'kt,Kt,k2,gg,Vc,pg,Pa,hg,img:wt,banks:{stage1:rg.map(t=>({id:t.id,en:t.en,zh:t.zh,img:eg(t.img)})),stage2:vn,stage3:c2}};'
+     'function Rg(k){let v=ht.current;'),
+    # 7) 英文第 1–3 階段每次作答 → 同步寫入個人化錯題紀錄（不改變原本流程）
+    ('wordlog',
+     'if(lg(v.q,k),k!==v.q.answer){',
+     'if(lg(v.q,k),window.__braveWordLog&&window.__braveWordLog(v.q,k,f2),k!==v.q.answer){'),
+    # 10) 怪獸可以重複捕捉（魔法龍王仍不可捕捉）：捕捉按鈕條件與 rd() 不再排除「已擁有」
+    ('catchbtn',
+     'C=r.balls>0&&r.mons[w.foe]==null&&',
+     'C=r.balls>0&&w.foe!=="magicdragon"&&'),
+    ('catchrule',
+     'v.balls<=0||v.mons[k.foe]!=null||k.foe==="magicdragon"',
+     'v.balls<=0||k.foe==="magicdragon"'),
+    # 11) 每次捕捉成功 → 累積同種怪獸數量（滿 5 隻取得進化資格）
+    ('catchcount',
+     'at("catch"),na({...S,phase:"caught"',
+     'window.__braveCatch&&window.__braveCatch(S.foe),at("catch"),na({...S,phase:"caught"'),
+]
+
+INJECT_HEAD = '<link rel="stylesheet" href="stage4/stage4.css">'
+INJECT_HEAD5 = '<link rel="stylesheet" href="stage5/stage5.css"><link rel="stylesheet" href="stage6/stage6.css">'
+INJECT_BODY = '<script src="stage4/stage4.js"></script>'
+INJECT_BODY5 = '<script src="stage5/stage5.js"></script><script src="stage6/stage6.js"></script>'
+PREVIEW_HEAD = '<script src="stage4/preview.js"></script>'
+
+
+def main():
+    src, dst = sys.argv[1], sys.argv[2]
+    preview = '--preview' in sys.argv
+    s = open(src, encoding='utf-8').read()
+    for name, old, new in PATCHES:
+        o, n = esc(old), esc(new)
+        c = s.count(o)
+        if c != 1:
+            sys.exit('patch %s: expected 1 match, found %d' % (name, c))
+        s = s.replace(o, n)
+        print('ok', name)
+    sky = '--sky' in sys.argv  # 第五階段天空之島（測試版才加入）
+    if sky:
+        for name, old, new in MONS_PATCHES:
+            o, n = esc(old), esc(new)
+            if s.count(o) != 1:
+                sys.exit('patch %s: expected 1 match, found %d' % (name, s.count(o)))
+            s = s.replace(o, n)
+            print('ok', name)
+    head = INJECT_HEAD + (INJECT_HEAD5 if sky else '') + (PREVIEW_HEAD if preview else '')
+    assert s.count('</head>') == 1 and s.count('</body>') == 1
+    s = s.replace('</head>', head + '</head>').replace('</body>', INJECT_BODY + (INJECT_BODY5 if sky else '') + '</body>')
+    open(dst, 'w', encoding='utf-8').write(s)
+    print('written', dst, 'preview' if preview else 'release')
+
+
+# 第五階段：15 隻新怪獸（只在 --sky 測試版加入；數值照原規格）
+NEW_MONS = [
+ ('amber_beetle','琥珀甲蟲','岩石',120,22,'琥珀撞擊','晶石護盾','生活在古老礦脈中的晶體甲蟲，背上的琥珀甲殼能吸收岩石能量。'),
+ ('crescent_otter','月牙水獺','水',125,21,'月牙水刃','水流旋舞','擅長操縱水流的活潑水系怪獸，能將尾巴化為彎月形水刃。'),
+ ('windbell_lizard','風鈴蜥','風',110,24,'風鈴氣刃','旋風飛舞','能感應風向並操縱氣流的森林飛行怪獸，行動輕巧敏捷。'),
+ ('lava_pangolin','熔岩犰狳','火',155,24,'熔岩重擊','火山爆裂','棲息於火山地底的重裝怪獸，體內流動著高溫熔岩。'),
+ ('stardust_crab','星砂螃蟹','水',130,22,'珍珠鉗擊','星砂水彈','喜歡收集海底珍珠與星砂的海洋怪獸，能將寶石能量轉化為水流。'),
+ ('moss_sloth','苔蘚樹懶','草',150,19,'藤蔓纏繞','森林復甦','森林中最慵懶的守護者，身上的苔蘚能吸收植物能量並修復傷勢。'),
+ ('thunder_drum','雷鳴鼓獸','電',115,27,'雷鳴重擊','閃電鼓震','以雷電為能量來源的特殊怪獸，敲擊身體便能釋放強大電流。'),
+ ('crystal_snail','晶簇蝸牛','岩石',145,20,'晶簇飛射','水晶結界','背負天然晶體礦脈的慢速怪獸，能利用水晶吸收並反射能量。'),
+ ('dune_fennec','沙丘狐獴','風',105,25,'沙塵突襲','疾風閃避','居住在沙漠地區的敏捷怪獸，擁有敏銳聽覺與高速移動能力。'),
+ ('coral_deer','珊瑚鹿','水',135,23,'珊瑚尖刺','海潮治癒','棲息於深海珊瑚森林的優雅守護者，能操縱海水與珊瑚能量。'),
+ ('magnetic_mole','磁力鼴鼠','電',140,24,'磁力牽引','電磁重擊','擅長操縱磁力的地底怪獸，能吸引金屬並將磁力轉化為電能。'),
+ ('frost_ram','霜角山羊','風',145,23,'冰角衝撞','寒風護體','生活在高山寒風中的強壯怪獸，能將寒冷氣流凝結成冰晶。'),
+ ('mist_bat','毒霧蝙蝠','風',100,28,'毒霧氣流','暗夜突襲','出沒於幽暗洞穴的神秘飛行怪獸，能利用特殊氣流與霧氣干擾對手。'),
+ ('molten_salamander','熔金蠑螈','火',120,29,'熔金尾擊','烈焰爆發','體內蘊含熔融金屬能量的火系怪獸，能將熱能集中於尾巴釋放。'),
+ ('vine_spider','藤蔓蜘蛛','草',135,25,'藤蔓突刺','綠葉陷阱','擅長利用藤蔓與葉片設置陷阱的森林怪獸，能快速包圍敵人。'),
+]
+FX = {'火':'fx-fire','水':'fx-water','草':'fx-leaf','電':'fx-bolt','岩石':'fx-rock','風':'fx-wind'}
+_ids = [m[0] for m in NEW_MONS]
+
+# 進化型態：同一種怪獸收集滿 5 隻 → 在「夥伴」畫面按進化（HP ×1.6、攻擊 ×1.35）
+ORIG = {'fox':('火',55,18),'turtle':('水',70,14),'rabbit':('草',52,18),'mouse':('電',50,20),'rock':('岩石',75,19),'bird':('風',58,17),
+        'dino':('草',60,16),'cyclops':('電',52,18),'jelly':('水',68,14),'fireimp':('火',55,20),'rockgiant':('岩石',80,14),
+        'frostghost':('風',50,19),'bee':('電',48,19),'octopus':('水',65,15),'icepenguin':('水',70,16),'horndino':('岩石',72,19)}
+EVOS = [
+ ('fox','烈焰九尾狐','九尾烈焰','鳳凰天焰','九條尾巴燃起金色火焰，守護夥伴的火焰王者。'),
+ ('turtle','水晶鎧龜','水晶泡沫','海嘯守護','背上長出藍水晶的鎧甲龜，能掀起大浪。'),
+ ('rabbit','花冠兔王','花瓣風暴','生命花園','戴上花冠的森林守護者，能讓花朵瞬間盛開。'),
+ ('mouse','雷星鼠','雷星衝刺','星雷風暴','拖著閃亮雷星的閃電鼠，速度快得像流星。'),
+ ('rock','水晶岩獸','水晶滾石','大地崩裂','背上長滿水晶和青苔的岩石巨獸。'),
+ ('bird','天雲聖鳥','雲海羽刃','蒼穹旋風','乘著雲海飛翔的聖鳥，羽毛像藍水晶一樣閃亮。'),
+ ('dino','翡翠恐龍','翡翠藤鞭','森林之怒','背上長出翡翠水晶的恐龍，吼聲讓森林都在搖動。'),
+ ('cyclops','雷霆獨眼王','雷霆光線','天雷審判','穿上金色盔甲的獨眼王，眼睛能射出雷霆。'),
+ ('jelly','水晶果凍王','水晶彈跳','泡泡結界','戴著水晶王冠的果凍王，身邊飄滿泡泡。'),
+ ('fireimp','熔岩火焰王','熔岩烈拳','火山爆炎','拳頭燃燒著熔岩的火焰戰士。'),
+ ('rockgiant','苔岩巨神','巨神重拳','大地堡壘','長滿青苔和水晶的巨神，力氣大得能移山。'),
+ ('frostghost','冰魂幽靈王','極寒氣旋','冰魂風暴','被藍白色冰焰包圍的幽靈王，生氣的樣子很可愛。'),
+ ('bee','雷翼蜂王','雷翼突刺','閃電蜂群','閃電翅膀的蜂王，能召喚一整群閃電蜂。'),
+ ('octopus','皇冠章魚王','皇冠觸擊','深海漩渦','戴著皇冠的章魚王，八隻觸手能捲起漩渦。'),
+ ('icepenguin','冰晶企鵝王','冰晶風暴','極地護盾','披著冰晶翅膀的企鵝王，守護著極地。'),
+ ('horndino','紫晶龍獸','紫晶雙角','晶岩大震擊','背上長滿紫水晶的龍獸，雙角能震裂大地。'),
+]
+EVO_IDS = [e[0] + '_evo' for e in EVOS]
+def _evo_entry(e):
+    t, hp, atk = ORIG[e[0]]
+    hp = int(round(hp * 1.6 / 5.0)) * 5; atk = int(round(atk * 1.35))
+    return '%s_evo:{id:"%s_evo",n:"%s",t:"%s",fx:"%s",hp:%d,atk:%d,s:["%s","%s"],d:"%s"},' % (e[0], e[0], e[1], t, FX[t], hp, atk, e[2], e[3], e[4])
+EVO_DATA = ''.join(_evo_entry(e) for e in EVOS)
+MONS_PATCHES = [
+    ('evolve-btn', 'children:"餵食"})]},k))',
+     'children:"餵食"}),window.BraveEvolve&&window.BraveEvolve.btn(k,d.jsx)]},k))'),
+    ('mons-list', '"horndino","magicdragon"],hg=',
+     '"horndino","magicdragon",' + ','.join('"%s"' % i for i in _ids + EVO_IDS) + '],hg='),
+    ('mons-data', 'kt={fox:{',
+     'kt={' + EVO_DATA + ''.join('%s:{id:"%s",n:"%s",t:"%s",fx:"%s",hp:%d,atk:%d,s:["%s","%s"],d:"%s"},' % (m[0], m[0], m[1], m[2], FX[m[2]], m[3], m[4], m[5], m[6], m[7]) for m in NEW_MONS) + 'fox:{'),
+    ('mons-img', '__img(p){return __I[p]||p}',
+     '__img(p){return __I[p]||(/^\\/game\\/(' + '|'.join(_ids + EVO_IDS) + ')\\.png$/.test(p)?"stage5/mon/"+p.slice(6):p)}'),
+]
+
+
+if __name__ == '__main__':
+    main()
