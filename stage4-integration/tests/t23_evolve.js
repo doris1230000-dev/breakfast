@@ -1,0 +1,41 @@
+// 進化：收服滿 5 隻 → 夥伴畫面出現進化按鈕 → 進化成新怪獸（等級保留、舊存檔不壞）
+const { chromium } = require('playwright');
+const SP='/tmp/claude-0/s/441944472482/scratchpad/';
+const ok=(c,m)=>console.log((c?'PASS ':'FAIL ')+m);
+(async()=>{ const b=await chromium.launch(); const p=await b.newPage({viewport:{width:1600,height:900}}); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+  await p.goto('http://localhost:8766/preview-sky/index.html'); await p.waitForTimeout(800); await p.evaluate(()=>localStorage.clear()); await p.reload(); await p.waitForTimeout(6000);
+  const kt=await p.evaluate(()=>__braveApi.kt);
+  const IDS='fox turtle rabbit mouse rock bird dino cyclops jelly fireimp rockgiant frostghost bee octopus icepenguin horndino'.split(' ');
+  ok(IDS.every(i=>kt[i+'_evo']&&kt[i+'_evo'].hp>kt[i].hp&&kt[i+'_evo'].atk>kt[i].atk&&kt[i+'_evo'].s.length===2),'16 隻進化型態資料齊全，數值都比原本高');
+  console.log(' ',IDS.map(i=>kt[i+'_evo'].n+' '+kt[i+'_evo'].hp+'/'+kt[i+'_evo'].atk).join(' | '));
+  const imgs=await p.evaluate(async ids=>{const r=[];for(const i of ids){const u=__braveApi.img('/game/'+i+'_evo.png');r.push((await fetch(u)).ok);}return r;},IDS);
+  ok(imgs.every(Boolean),'16 張進化圖都能載入');
+  // 準備：有 fox（Lv 經驗 45）、收服 3 隻 → 還沒資格
+  await p.evaluate(()=>{BraveSky.close(); const s=__braveApi.get(); __braveApi.set(Object.assign({},s,{mons:Object.assign({},s.mons,{fox:45,turtle:0})})); localStorage.setItem('bpmf-catches-v1',JSON.stringify({v:1,seeded:true,counts:{fox:3,turtle:7}}));});
+  await p.evaluate(()=>document.querySelector('.dock-btn[aria-label="夥伴"]').click()); await p.waitForTimeout(800);
+  ok(await p.evaluate(()=>!!document.querySelector('.s4-evo-prog')&&/3\/5/.test(document.body.innerText)),'未滿 5 隻：顯示收服進度 3/5');
+  await p.screenshot({path:SP+'E_team1.png'});
+  ok(await p.evaluate(()=>document.querySelectorAll('.s4-evo-btn').length)===1,'滿 5 隻的（泡泡龜 7 隻）才出現進化按鈕');
+  const lv0=await p.evaluate(()=>__braveApi.Kt(__braveApi.get().mons.turtle));
+  await p.evaluate(()=>{const s=__braveApi.get(); __braveApi.set(Object.assign({},s,{lead:'turtle',mons:Object.assign({},s.mons,{turtle:60})}));});
+  await p.waitForTimeout(300);
+  await p.evaluate(()=>document.querySelector('.s4-evo-btn').click()); await p.waitForTimeout(1200);
+  await p.screenshot({path:SP+'E_anim1.png'});
+  await p.waitForTimeout(2300); await p.screenshot({path:SP+'E_anim2.png'});
+  await p.waitForTimeout(800); await p.screenshot({path:SP+'E_anim3.png'});
+  const s=await p.evaluate(()=>({m:__braveApi.get().mons,lead:__braveApi.get().lead,c:JSON.parse(localStorage.getItem('bpmf-catches-v1')).counts,seen:__braveApi.get().seen.turtle_evo}));
+  ok(s.m.turtle_evo===60,'進化後等級／經驗保留（60 XP）');
+  ok(s.lead==='turtle_evo','出戰夥伴自動換成進化型態');
+  ok(s.m.turtle!=null && s.c.turtle===2,'7 隻進化後剩 2 隻，原本的泡泡龜還留著');
+  ok(s.seen===1,'圖鑑記錄新怪獸');
+  await p.waitForTimeout(4500);
+  ok(await p.evaluate(()=>!document.querySelector('.s4-evo-ov')),'進化動畫結束後自動關閉');
+  await p.screenshot({path:SP+'E_team2.png'});
+  await p.reload(); await p.waitForTimeout(6000);
+  ok(await p.evaluate(()=>__braveApi.get().mons.turtle_evo===60 && __braveApi.get().lead==='turtle_evo'),'重新整理後存檔仍在（沒有損壞）');
+  // 進化型態可當夥伴進入天空之島戰鬥
+  await p.evaluate(()=>BraveSky.open()); await p.waitForTimeout(500);
+  await p.evaluate(()=>document.querySelectorAll('.s5-node')[0].click()); await p.waitForTimeout(2200);
+  ok(await p.evaluate(()=>document.getElementById('s5-me-name').textContent.includes('水晶鎧龜')),'進化後的怪獸可以出戰（天空之島）');
+  ok(errs.length===0,'沒有頁面錯誤 '+errs.join(';'));
+  await b.close(); })();

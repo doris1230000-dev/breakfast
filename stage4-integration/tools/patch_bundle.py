@@ -139,13 +139,44 @@ NEW_MONS = [
 ]
 FX = {'火':'fx-fire','水':'fx-water','草':'fx-leaf','電':'fx-bolt','岩石':'fx-rock','風':'fx-wind'}
 _ids = [m[0] for m in NEW_MONS]
+
+# 進化型態：同一種怪獸收集滿 5 隻 → 在「夥伴」畫面按進化（HP ×1.6、攻擊 ×1.35）
+ORIG = {'fox':('火',55,18),'turtle':('水',70,14),'rabbit':('草',52,18),'mouse':('電',50,20),'rock':('岩石',75,19),'bird':('風',58,17),
+        'dino':('草',60,16),'cyclops':('電',52,18),'jelly':('水',68,14),'fireimp':('火',55,20),'rockgiant':('岩石',80,14),
+        'frostghost':('風',50,19),'bee':('電',48,19),'octopus':('水',65,15),'icepenguin':('水',70,16),'horndino':('岩石',72,19)}
+EVOS = [
+ ('fox','烈焰九尾狐','九尾烈焰','鳳凰天焰','九條尾巴燃起金色火焰，守護夥伴的火焰王者。'),
+ ('turtle','水晶鎧龜','水晶泡沫','海嘯守護','背上長出藍水晶的鎧甲龜，能掀起大浪。'),
+ ('rabbit','花冠兔王','花瓣風暴','生命花園','戴上花冠的森林守護者，能讓花朵瞬間盛開。'),
+ ('mouse','雷星鼠','雷星衝刺','星雷風暴','拖著閃亮雷星的閃電鼠，速度快得像流星。'),
+ ('rock','水晶岩獸','水晶滾石','大地崩裂','背上長滿水晶和青苔的岩石巨獸。'),
+ ('bird','天雲聖鳥','雲海羽刃','蒼穹旋風','乘著雲海飛翔的聖鳥，羽毛像藍水晶一樣閃亮。'),
+ ('dino','翡翠恐龍','翡翠藤鞭','森林之怒','背上長出翡翠水晶的恐龍，吼聲讓森林都在搖動。'),
+ ('cyclops','雷霆獨眼王','雷霆光線','天雷審判','穿上金色盔甲的獨眼王，眼睛能射出雷霆。'),
+ ('jelly','水晶果凍王','水晶彈跳','泡泡結界','戴著水晶王冠的果凍王，身邊飄滿泡泡。'),
+ ('fireimp','熔岩火焰王','熔岩烈拳','火山爆炎','拳頭燃燒著熔岩的火焰戰士。'),
+ ('rockgiant','苔岩巨神','巨神重拳','大地堡壘','長滿青苔和水晶的巨神，力氣大得能移山。'),
+ ('frostghost','冰魂幽靈王','極寒氣旋','冰魂風暴','被藍白色冰焰包圍的幽靈王，生氣的樣子很可愛。'),
+ ('bee','雷翼蜂王','雷翼突刺','閃電蜂群','閃電翅膀的蜂王，能召喚一整群閃電蜂。'),
+ ('octopus','皇冠章魚王','皇冠觸擊','深海漩渦','戴著皇冠的章魚王，八隻觸手能捲起漩渦。'),
+ ('icepenguin','冰晶企鵝王','冰晶風暴','極地護盾','披著冰晶翅膀的企鵝王，守護著極地。'),
+ ('horndino','紫晶龍獸','紫晶雙角','晶岩大震擊','背上長滿紫水晶的龍獸，雙角能震裂大地。'),
+]
+EVO_IDS = [e[0] + '_evo' for e in EVOS]
+def _evo_entry(e):
+    t, hp, atk = ORIG[e[0]]
+    hp = int(round(hp * 1.6 / 5.0)) * 5; atk = int(round(atk * 1.35))
+    return '%s_evo:{id:"%s_evo",n:"%s",t:"%s",fx:"%s",hp:%d,atk:%d,s:["%s","%s"],d:"%s"},' % (e[0], e[0], e[1], t, FX[t], hp, atk, e[2], e[3], e[4])
+EVO_DATA = ''.join(_evo_entry(e) for e in EVOS)
 MONS_PATCHES = [
+    ('evolve-btn', 'children:"餵食"})]},k))',
+     'children:"餵食"}),window.BraveEvolve&&window.BraveEvolve.btn(k,d.jsx)]},k))'),
     ('mons-list', '"horndino","magicdragon"],hg=',
-     '"horndino","magicdragon",' + ','.join('"%s"' % i for i in _ids) + '],hg='),
+     '"horndino","magicdragon",' + ','.join('"%s"' % i for i in _ids + EVO_IDS) + '],hg='),
     ('mons-data', 'kt={fox:{',
-     'kt={' + ''.join('%s:{id:"%s",n:"%s",t:"%s",fx:"%s",hp:%d,atk:%d,s:["%s","%s"],d:"%s"},' % (m[0], m[0], m[1], m[2], FX[m[2]], m[3], m[4], m[5], m[6], m[7]) for m in NEW_MONS) + 'fox:{'),
+     'kt={' + EVO_DATA + ''.join('%s:{id:"%s",n:"%s",t:"%s",fx:"%s",hp:%d,atk:%d,s:["%s","%s"],d:"%s"},' % (m[0], m[0], m[1], m[2], FX[m[2]], m[3], m[4], m[5], m[6], m[7]) for m in NEW_MONS) + 'fox:{'),
     ('mons-img', '__img(p){return __I[p]||p}',
-     '__img(p){return __I[p]||(/^\\/game\\/(' + '|'.join(_ids) + ')\\.png$/.test(p)?"stage5/mon/"+p.slice(6):p)}'),
+     '__img(p){return __I[p]||(/^\\/game\\/(' + '|'.join(_ids + EVO_IDS) + ')\\.png$/.test(p)?"stage5/mon/"+p.slice(6):p)}'),
 ]
 
 
