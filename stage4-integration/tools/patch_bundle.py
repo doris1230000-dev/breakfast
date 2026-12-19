@@ -32,7 +32,8 @@ PATCHES = [
      '{id:"f5",kind:"findit",x:.61,y:.58,label:"中級2"},'
      '{id:"f6",kind:"findit",x:.71,y:.58,label:"中級3"},'
      '{id:"f7",kind:"findit",x:.81,y:.58,label:"進階"},'
-     '{id:"f8",kind:"findit",x:.92,y:.58,label:"高級"}]},'
+     '{id:"f8",kind:"findit",x:.9,y:.58,label:"高級"},'
+     '{id:"sky",kind:"skyisle",x:.98,y:.58,label:"天空之島"}]},'
      '{id:"balloon",name:"冰霜山谷・氣球廣場",line:"彩色氣球從天空飄下來",bg:s2("/game/zone-title.jpg"),spots:['
      '{id:"west",kind:"gate",x:.05,y:.58,to:"frost",label:"回冰霜山谷"}]}]'),
     # 1b) 冰霜山谷就是第四階段：在地圖上加上氣球裝飾
@@ -43,17 +44,17 @@ PATCHES = [
     # 3) 點地圖上的氣球關卡 → 開啟第四階段
     ('spot',
      'j(k.label);return}if(k.kind==="chest"){',
-     'j(k.label);return}if(k.kind==="findit"){at("tap"),window.BraveStage4&&window.BraveStage4.open(k.label);return}if(k.kind==="chest"){'),
+     'j(k.label);return}if(k.kind==="findit"){at("tap"),window.BraveStage4&&window.BraveStage4.open(k.label);return}if(k.kind==="skyisle"){at("tap"),window.BraveSky&&window.BraveSky.open();return}if(k.kind==="chest"){'),
     # 4) 地圖圖示 / 名牌 / 按鈕文字
     ('icon',
      '(0,d.jsx)("i",{className:"signboard",children:k.kind==="sign"?"長老":',
-     '(0,d.jsx)("i",{className:"signboard"+(k.kind==="findit"?" s4-sign":""),children:k.kind==="findit"?(window.BraveStage4&&window.BraveStage4.isLocked(k.label)?"🔒":"🎈"):k.kind==="sign"?"長老":'),
+     '(0,d.jsx)("i",{className:"signboard"+(k.kind==="findit"?" s4-sign":""),children:k.kind==="skyisle"?"☁️":k.kind==="findit"?(window.BraveStage4&&window.BraveStage4.isLocked(k.label)?"🔒":"🎈"):k.kind==="sign"?"長老":'),
     ('nametag',
      'a.kind==="sign"?"長老":a.kind==="boss"?"魔法龍王":Aa(a.to??"dawn").name}',
-     'a.kind==="findit"?(window.BraveStage4?window.BraveStage4.tag(a.label):"氣球・"+a.label):a.kind==="sign"?"長老":a.kind==="boss"?"魔法龍王":Aa(a.to??"dawn").name}'),
+     'a.kind==="skyisle"?"天空之島":a.kind==="findit"?(window.BraveStage4?window.BraveStage4.tag(a.label):"氣球・"+a.label):a.kind==="sign"?"長老":a.kind==="boss"?"魔法龍王":Aa(a.to??"dawn").name}'),
     ('action',
      'a.kind==="sign"?"聽故事":"前往":"往前走"}',
-     'a.kind==="findit"?"挑戰":a.kind==="sign"?"聽故事":"前往":"往前走"}'),
+     'a.kind==="skyisle"?"前往":a.kind==="findit"?"挑戰":a.kind==="sign"?"聽故事":"前往":"往前走"}'),
     # 5) 第四區地圖背景加上氣球裝飾層
     ('sky',
      '(0,d.jsx)("img",{className:"world-bg",src:pi.bg,alt:"",style:{objectPosition:`${28+r.x*44}% 62%`}}),',
@@ -82,7 +83,9 @@ PATCHES = [
 ]
 
 INJECT_HEAD = '<link rel="stylesheet" href="stage4/stage4.css">'
+INJECT_HEAD5 = '<link rel="stylesheet" href="stage5/stage5.css">'
 INJECT_BODY = '<script src="stage4/stage4.js"></script>'
+INJECT_BODY5 = '<script src="stage5/stage5.js"></script>'
 PREVIEW_HEAD = '<script src="stage4/preview.js"></script>'
 
 
@@ -97,9 +100,10 @@ def main():
             sys.exit('patch %s: expected 1 match, found %d' % (name, c))
         s = s.replace(o, n)
         print('ok', name)
-    head = INJECT_HEAD + (PREVIEW_HEAD if preview else '')
+    sky = '--sky' in sys.argv  # 第五階段天空之島（測試版才加入）
+    head = INJECT_HEAD + (INJECT_HEAD5 if sky else '') + (PREVIEW_HEAD if preview else '')
     assert s.count('</head>') == 1 and s.count('</body>') == 1
-    s = s.replace('</head>', head + '</head>').replace('</body>', INJECT_BODY + '</body>')
+    s = s.replace('</head>', head + '</head>').replace('</body>', INJECT_BODY + (INJECT_BODY5 if sky else '') + '</body>')
     open(dst, 'w', encoding='utf-8').write(s)
     print('written', dst, 'preview' if preview else 'release')
 

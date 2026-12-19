@@ -3,8 +3,9 @@
  * 只寫入「預覽網站自己網域」的 localStorage，不會碰到正式網址的玩家存檔。 */
 (function () {
   var h = location.hash.replace('#', '');
-  if (h !== 'stage4-map' && h !== 'stage4-play') h = window.BRAVE_PREVIEW_DEFAULT || '';
-  if (h !== 'stage4-map' && h !== 'stage4-play') return;
+  var OK = { 'stage4-map': 1, 'stage4-play': 1, 'sky': 1 };
+  if (!OK[h]) h = window.BRAVE_PREVIEW_DEFAULT || '';
+  if (!OK[h]) return;
   var K = 'bpmf-hero-v2', s = null;
   try { s = JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) {}
   if (!s || s.v !== 2 || !s.lead) {
