@@ -20,6 +20,10 @@ def esc(s):
     return ''.join(out)
 
 PATCHES = [
+    # 商店：紅色藥水（購買交給 window.BravePotion，金幣扣款、道具另存）
+    ('potion',
+     '},v.key)),r.crown?',
+     '},v.key)),(0,d.jsxs)("button",{className:"shop-cell",type:"button",onClick:()=>{window.BravePotion&&window.BravePotion.buy()},children:[(0,d.jsx)("img",{className:"pack-ico",src:"stage4/img/potion_red.png",alt:""}),(0,d.jsx)("span",{className:"pack-name",children:"紅色藥水 +100HP"}),(0,d.jsx)("b",{className:"shop-price",children:"100 金幣"})]},"potion"),r.crown?'),
     # 1) 冰霜山谷最東邊新增「前往第四階段」的門；新增第四區（氣球尋物挑戰）
     ('zone',
      # 冰霜山谷＝第四階段：移除原本的野生怪獸與長老，改放 8 個氣球關卡（保留回城堡的門與寶箱）
