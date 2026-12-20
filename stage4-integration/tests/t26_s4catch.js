@@ -1,0 +1,20 @@
+const { chromium } = require('playwright');
+const SP='/tmp/claude-0/s/441944472482/scratchpad/';
+const ok=(c,m)=>console.log((c?'PASS ':'FAIL ')+m);
+(async()=>{ const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']}); const p=await b.newPage({viewport:{width:1600,height:900}}); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+  await p.goto('http://localhost:8766/preview-sky/index.html#stage4-play'); await p.waitForTimeout(800); await p.evaluate(()=>localStorage.clear()); await p.reload(); await p.waitForTimeout(6500);
+  await p.evaluate(()=>document.getElementById('s4-st-go').click());
+  for(let q=0;q<6;q++){ await p.waitForFunction(()=>{const S=BraveStage4._debug.state();return (S&&!S.busy&&document.querySelectorAll('#s4-choices .s4-balloon').length)||(S&&S.foeHp<=0);},null,{timeout:40000});
+    if(await p.evaluate(()=>BraveStage4._debug.state().foeHp<=0)) break;
+    await p.evaluate(()=>{const S=BraveStage4._debug.state(),k=S.qs[S.q].key;[...document.querySelectorAll('#s4-choices .s4-balloon')].find(x=>x.dataset.key===k).dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));});
+    await p.waitForFunction(qq=>{const S=BraveStage4._debug.state();return !S||S.q>qq||S.foeHp<=0;},q,{timeout:40000}); }
+  await p.waitForFunction(()=>document.getElementById('s4-result').classList.contains('s4-show'),null,{timeout:20000});
+  await p.waitForTimeout(500);
+  await p.evaluate(()=>{const v=__braveApi.get();__braveApi.set(Object.assign({},v,{balls:3}));});
+  await p.evaluate(()=>{const b=document.getElementById('s4-r-ball');b.disabled=false;b.click();});
+  await p.waitForTimeout(1200); await p.screenshot({path:SP+'I_catch.png'});
+  ok(await p.evaluate(()=>!!document.getElementById('s5-catch')),'第四階段捕捉有小動畫');
+  await p.waitForTimeout(6000);
+  ok(await p.evaluate(()=>!document.getElementById('s5-catch')&&/加入|抓到/.test(document.getElementById('s4-r-catch').textContent)),'動畫結束後顯示收服訊息');
+  ok(errs.length===0,'無錯誤 '+errs);
+  await b.close();})();
