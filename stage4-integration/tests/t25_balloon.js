@@ -1,0 +1,24 @@
+const { chromium } = require('playwright');
+const SP='/tmp/claude-0/s/441944472482/scratchpad/';
+const ok=(c,m)=>console.log((c?'PASS ':'FAIL ')+m);
+(async()=>{ const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']}); const p=await b.newPage({viewport:{width:1600,height:900}}); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+  await p.goto('http://localhost:8766/preview-play/index.html'); await p.waitForTimeout(800); await p.evaluate(()=>localStorage.clear()); await p.reload(); await p.waitForTimeout(6000);
+  await p.evaluate(()=>document.getElementById('s4-st-go').click());
+  await p.waitForFunction(()=>{const S=BraveStage4._debug.state();return S&&!S.busy&&document.querySelectorAll('#s4-choices .s4-balloon').length;},null,{timeout:30000});
+  await p.waitForTimeout(1500);
+  const n=await p.evaluate(()=>document.querySelectorAll('.s4-balloon').length); ok(n>=4&&n<=8,'氣球數 '+n);
+  const t1=await p.evaluate(()=>document.querySelector('.s4-balloon').style.transform); await p.waitForTimeout(1500);
+  const t2=await p.evaluate(()=>document.querySelector('.s4-balloon').style.transform); ok(t1===t2,'氣球不飄動');
+  await p.screenshot({path:SP+'H_balloon.png'});
+  // 答錯一顆
+  const hp0=await p.evaluate(()=>BraveStage4._debug.state().myHp);
+  await p.evaluate(()=>{const S=BraveStage4._debug.state(),k=S.qs[S.q].key;[...document.querySelectorAll('#s4-choices .s4-balloon')].find(x=>x.dataset.key!==k).dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));});
+  await p.waitForTimeout(1000);
+  const st=await p.evaluate(()=>({busy:BraveStage4._debug.state().busy,hp:BraveStage4._debug.state().myHp,card:getComputedStyle(document.getElementById('s4-answer')).display,left:document.querySelectorAll('#s4-choices .s4-balloon:not(.s4-gone)').length}));
+  console.log(JSON.stringify(st));
+  ok(st.hp<hp0,'答錯有扣血'); ok(st.card==='none','答錯不顯示答案圖卡'); ok(!st.busy,'答錯後立刻可再選'); ok(st.left===n-1,'錯的氣球消失、其他不動');
+  await p.screenshot({path:SP+'H_wrong.png'});
+  await p.evaluate(()=>{const S=BraveStage4._debug.state(),k=S.qs[S.q].key;[...document.querySelectorAll('#s4-choices .s4-balloon')].find(x=>x.dataset.key===k).dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));});
+  await p.waitForFunction(()=>BraveStage4._debug.state().q>=1,null,{timeout:20000}); ok(true,'選到對就進下一題');
+  ok(errs.length===0,'無錯誤 '+errs);
+  await b.close();})();
