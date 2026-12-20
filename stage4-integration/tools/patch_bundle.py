@@ -66,7 +66,7 @@ PATCHES = [
     # 6) 對外介面：第四階段模組沿用正式存檔、怪獸資料、公式、獎勵彈窗、音效
     ('api',
      'function Rg(k){let v=ht.current;',
-     'window.__braveApi={get:()=>ht.current,set:k=>Bt(k),toast:k=>J(k),reward:(k,v)=>ui(k,v),sfx:k=>at(k),attack:()=>Ag(),unlock:()=>di(),muted:()=>!!wn,toMap:()=>gt("map"),screen:()=>Nr.current,'
+     'window.__braveApi={get:()=>ht.current,set:k=>Bt(k),toast:k=>J(k),reward:(k,v)=>ui(k,v),sfx:k=>at(k),attack:()=>Ag(),unlock:()=>di(),muted:()=>!!wn,toMap:()=>gt("map"),screen:()=>Nr.current,goZone:k=>Rg(k),'
      'kt,Kt,k2,gg,Vc,pg,Pa,hg,img:wt,banks:{stage1:rg.map(t=>({id:t.id,en:t.en,zh:t.zh,img:eg(t.img)})),stage2:vn,stage3:c2}};'
      'function Rg(k){let v=ht.current;'),
     # 7) 英文第 1–3 階段每次作答 → 同步寫入個人化錯題紀錄（不改變原本流程）
@@ -87,9 +87,9 @@ PATCHES = [
 ]
 
 INJECT_HEAD = '<link rel="stylesheet" href="stage4/stage4.css">'
-INJECT_HEAD5 = '<link rel="stylesheet" href="stage5/stage5.css">'
+INJECT_HEAD5 = '<link rel="stylesheet" href="stage5/stage5.css"><link rel="stylesheet" href="stage6/stage6.css"><link rel="stylesheet" href="worldmap/worldmap.css"><link rel="stylesheet" href="wordcard/wordcard.css">'
 INJECT_BODY = '<script src="stage4/stage4.js"></script>'
-INJECT_BODY5 = '<script src="stage5/stage5.js"></script>'
+INJECT_BODY5 = '<script src="stage5/stage5.js"></script><script src="stage6/stage6.js"></script><script src="worldmap/worldmap.js"></script><script src="wordcard/wordcard.js"></script>'
 PREVIEW_HEAD = '<script src="stage4/preview.js"></script>'
 
 
@@ -162,6 +162,25 @@ EVOS = [
  ('icepenguin','冰晶企鵝王','冰晶風暴','極地護盾','披著冰晶翅膀的企鵝王，守護著極地。'),
  ('horndino','紫晶龍獸','紫晶雙角','晶岩大震擊','背上長滿紫水晶的龍獸，雙角能震裂大地。'),
 ]
+EVOS += [
+ ('amber_beetle','黃金晶甲王','晶甲衝撞','琥珀大地盾','全身長滿金色晶體的甲蟲王，堅硬的晶甲連岩石都能撞碎。'),
+ ('crescent_otter','滄海月影獺','月華水刃','潮汐之舞','駕馭巨大月牙水浪的水獺，笑嘻嘻地在浪花裡衝浪。'),
+ ('windbell_lizard','翠風龍姬','翠風龍息','暴風飛舞','身披翠綠水晶與緞帶的小龍，輕輕一揮就能捲起旋風。'),
+ ('lava_pangolin','熔岩鎧獸王','熔岩崩擊','火山之怒','背上長出黑曜石尖刺的熔岩巨獸，怒氣一來火山就爆發。'),
+ ('stardust_crab','皇冠星砂蟹','星砂鉗爆','珍珠潮湧','頭戴星砂寶冠的螃蟹王，巨大的鉗子能夾碎珍珠。'),
+ ('moss_sloth','森林古樹懶','古樹重爪','森林甦醒','長滿蘑菇和樹葉的古老樹懶，長長的爪子能喚醒整片森林。'),
+ ('thunder_drum','雷光鼓戰士','雷光震擊','閃電戰鼓','穿上雷電戰甲的鼓戰士，敲一下戰鼓就會雷聲大作。'),
+ ('crystal_snail','紫晶殼蝸王','晶柱爆裂','晶光結界','背著巨大紫水晶的蝸牛王，晶光閃爍時誰都碰不到牠。'),
+ ('dune_fennec','金輝狐王','金輝突襲','沙漠疾風','額頭有金色寶石的沙漠狐王，跑起來比風還快。'),
+ ('coral_deer','晶珊瑚神鹿','珊瑚極光','深海祝福','頭上長出粉紅珊瑚角的神鹿，能帶來海洋的祝福。'),
+ ('magnetic_mole','磁力重甲獸','磁暴重擊','磁場風暴','披著金屬重甲的磁力巨獸，紅藍磁鐵鼻子能吸起一切。'),
+ ('frost_ram','冰晶雪山羊王','冰晶衝角','極寒領域','全身覆蓋冰晶的山羊王，站過的地方都會結冰。'),
+ ('mist_bat','暗夜霧翼龍蝠','霧翼突襲','暗夜風暴','翅膀像彩色玻璃的龍蝠，在夜裡悄悄靠近對手。'),
+ ('molten_salamander','熔金烈焰蠑螈王','烈焰尾鞭','熔金爆發','全身燃燒著熔金火焰的蠑螈王，尾巴一甩火花四散。'),
+ ('vine_spider','翡翠晶蛛王','翡翠突刺','綠晶蛛網','背著巨大翠綠水晶的蜘蛛王，蛛網像藤蔓一樣把敵人包起來。'),
+]
+for _m in NEW_MONS:
+    ORIG[_m[0]] = (_m[2], _m[3], _m[4])
 EVO_IDS = [e[0] + '_evo' for e in EVOS]
 def _evo_entry(e):
     t, hp, atk = ORIG[e[0]]
