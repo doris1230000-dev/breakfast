@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');const SP='/tmp/claude-0/s/441944472482/scratchpad/shots/';
 let pass=0,fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);c?pass++:fail++};
 (async()=>{const b=await chromium.launch();
-  for(const [d,map,nodes,layer] of [['preview-sky','#s5-map','#s5-nodes',1],['preview-sky2','#s6-map','#s6-nodes',2],['preview-sky3','#s7-map','#s7-nodes',3]]){
+  for(const [d,map,nodes,layer] of [['preview-sky','#s5-map','#s5-nodes',1],['preview-sky2','#s6-map','#s6-nodes',2],['preview-sky3','#s7-map','#s7-nodes',3],['preview-sky4','#s8-map','#s8-nodes',4]]){
     const p=await b.newPage({viewport:{width:1600,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
     await p.goto('http://localhost:8766/'+d+'/index.html');await p.waitForTimeout(500);await p.evaluate(()=>localStorage.clear());await p.reload();
     await p.waitForSelector(map+'.s5-on',{timeout:40000});await p.waitForTimeout(800);
