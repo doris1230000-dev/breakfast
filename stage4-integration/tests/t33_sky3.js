@@ -14,12 +14,17 @@ let pass=0,fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);c?pass++:f
   await p.screenshot({path:SP+'s7_map.png'});
   ok(await p.evaluate(()=>{document.querySelectorAll('.s7-node')[1].click();return !BraveSky3._state()}),'第 2 關鎖住');
   await p.evaluate(()=>document.querySelectorAll('.s7-node')[0].click());await p.waitForTimeout(1800);
+  ok(audio.some(s=>/sky3\/flip_intro_zh\.mp3/.test(s)),'第 1 關開始：中文語音說明玩法（翻出兩張一樣的單字卡）');
+  ok(/一樣的單字卡/.test(await p.evaluate(()=>document.getElementById('s7-msg').textContent)),'畫面文字也說明玩法');
+  await p.waitForSelector('.s7-card.s7-peek',{timeout:12000});await p.waitForTimeout(300);await p.screenshot({path:SP+'s7_peek.png'});
+  ok(await p.evaluate(()=>{const c=[...document.querySelectorAll('.s7-card')];return c.length===6&&c.every(e=>e.classList.contains('s7-up'))&&BraveSky3._state().busy}),'先翻到正面讓玩家看（此時還不能翻牌）');
+  await p.waitForFunction(()=>{const S=BraveSky3._state();return S&&S.cards.length&&!S.busy},null,{timeout:20000});await p.waitForTimeout(200);audio.length=0;
   const st=await p.evaluate(()=>{const S=BraveSky3._state();return {n:S.cards.length,keys:S.cards.map(c=>c.w.key),front:[...document.querySelectorAll('.s7-card')].map(e=>!!e.querySelector('.s7-front img')&&!!e.querySelector('.s7-front b').textContent)}});
   const cnt={};st.keys.forEach(k=>cnt[k]=(cnt[k]||0)+1);
   ok(st.n===6,'初級：6 張卡片');
   ok(Object.keys(cnt).length===3&&Object.values(cnt).every(v=>v===2),'3 個單字，每個單字剛好 2 張：'+JSON.stringify(cnt));
   ok(st.front.every(x=>x),'每張卡片正面都有圖片＋英文');
-  ok(await p.evaluate(()=>[...document.querySelectorAll('.s7-card')].every(e=>!e.classList.contains('s7-up'))),'開始時全部背面朝上');
+  ok(await p.evaluate(()=>[...document.querySelectorAll('.s7-card')].every(e=>!e.classList.contains('s7-up'))),'看完後全部翻回背面，才開始玩');
   await p.screenshot({path:SP+'s7_back.png'});
   // 翻錯一次
   const k=st.keys, i0=0, j=k.findIndex((x,i)=>i>0&&x!==k[0]);
@@ -70,14 +75,14 @@ let pass=0,fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);c?pass++:f
   ok(maxRound===2&&await p.evaluate(()=>BraveSky3._prog.isCleared(3)),'第 3 關（HP 200）：配完一輪後進入第二輪，打倒怪獸');
   // HP 0 → 治療中心
   await p.evaluate(()=>{document.getElementById('s7-r-map').click();});await p.waitForTimeout(400);
-  await p.evaluate(()=>document.querySelectorAll('.s7-node')[0].click());await p.waitForTimeout(1800);
+  await p.evaluate(()=>document.querySelectorAll('.s7-node')[0].click());await p.waitForTimeout(1800);await p.waitForFunction(()=>{const S=BraveSky3._state();return S&&S.cards.length&&!S.busy},null,{timeout:20000});
   await p.evaluate(()=>{const H=BraveShared.HP;const h=H.get(7).hp;H.damage(7,h-10)});
   const k2=await p.evaluate(()=>BraveSky3._state().cards.map(c=>c.w.key));const jj=k2.findIndex(x=>x!==k2[0]);
   await p.evaluate(i=>BraveSky3._flip(i),0);await p.waitForTimeout(120);await p.evaluate(i=>BraveSky3._flip(i),jj);await p.waitForTimeout(3200);
   ok(await p.evaluate(()=>!!document.querySelector('#s7-result .s5-rest')),'夥伴 HP 0 → 沿用治療中心＋換夥伴重新挑戰');
   await p.screenshot({path:SP+'s7_rest.png'});
   // 鍵盤：方向鍵
-  await p.evaluate(()=>document.querySelector('#s7-result .s5-pick-mon').click());await p.waitForTimeout(1800);
+  await p.evaluate(()=>document.querySelector('#s7-result .s5-pick-mon').click());await p.waitForTimeout(1800);await p.waitForFunction(()=>{const S=BraveSky3._state();return S&&S.cards.length&&!S.busy},null,{timeout:20000});
   await p.evaluate(()=>BraveSky3._state().cards[0].el.focus());await p.keyboard.press('ArrowRight');await p.keyboard.press('ArrowDown');
   ok(await p.evaluate(()=>BraveSky3._state().cards.map(c=>c.el).indexOf(document.activeElement))===4,'遙控器方向鍵可在卡片間移動（右、下）');
   await p.keyboard.press('Enter');await p.waitForTimeout(300);
