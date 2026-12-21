@@ -7,11 +7,12 @@ let pass=0,fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);c?pass++:f
   const errs=[];p.on('pageerror',e=>errs.push(e.message));
   await p.goto('http://localhost:8766/preview-cards/index.html#cards');
   await p.waitForSelector('#wc-menu.wc-open',{timeout:30000});
-  // 1. 隨機輪替：連抽 5 輪（35 次）
-  const r=await p.evaluate(()=>{const D=BraveWordCard._debug;D.reset();const seq=[];for(let i=0;i<35;i++)seq.push(D.drawNext().id);return seq});
+  // 1. 隨機輪替：連抽 5 輪（N 個字 × 5）
+  const N=await p.evaluate(()=>BraveWordCard._debug.enabledIds().length);
+  const r=await p.evaluate(n=>{const D=BraveWordCard._debug;D.reset();const seq=[];for(let i=0;i<n*5;i++)seq.push(D.drawNext().id);return seq},N);
   let cyc=true,noRepeat=true;
-  for(let c=0;c<5;c++){const g=r.slice(c*7,c*7+7);if(new Set(g).size!==7)cyc=false;if(c>0&&r[c*7]===r[c*7-1])noRepeat=false;}
-  ok(cyc,'每輪 7 個字各出現一次：'+r.join(','));
+  for(let c=0;c<5;c++){const g=r.slice(c*N,c*N+N);if(new Set(g).size!==N)cyc=false;if(c>0&&r[c*N]===r[c*N-1])noRepeat=false;}
+  ok(cyc,'每輪 '+N+' 個字各出現一次：'+r.join(','));
   ok(noRepeat,'換輪時開頭不等於上一輪最後一張');
   const many=await p.evaluate(()=>{const D=BraveWordCard._debug;let bad=0,last=null;D.reset();for(let i=0;i<700;i++){const id=D.drawNext().id;if(id===last)bad++;last=id}return bad});
   ok(many===0,'連抽 700 次無任何連續重複（'+many+'）');

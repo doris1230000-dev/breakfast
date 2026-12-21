@@ -6,10 +6,10 @@ const ok=(c,m)=>console.log((c?'PASS ':'FAIL ')+m);
   p.on('response',r=>{ if(r.status()>=400) bad.push(r.url()); });
   await p.goto('http://localhost:8766/preview-sky/index.html'); await p.waitForTimeout(800); await p.evaluate(()=>localStorage.clear()); await p.reload(); await p.waitForTimeout(6000);
   const L=await p.evaluate(()=>BraveSky.levels.map(l=>l.qs.map(q=>q.text)));
-  ok(L.flat().every(t=>/^Can you (bring|get) me a [a-z]+\?$/.test(t)),'所有題目都是 Can you bring/get me a …');
+  ok(L.flat().every(t=>/^Can you (bring|get) me (a [a-z]+( [a-z]+)?|an [aeiou][a-z]*)\?$/.test(t)),'所有題目都是 Can you bring/get me a …');
   const list=await p.evaluate(()=>BraveSky.audioList().map(x=>x.file));
   const miss=await p.evaluate(async l=>{const m=[];for(const f of l){const r=await fetch(f);if(!r.ok)m.push(f);}return m;},list);
-  ok(list.length===14 && miss.length===0,'需要的語音 '+list.length+' 個全部存在 '+miss.join(','));
+  ok(list.length===18 && miss.length===0,'需要的語音 '+list.length+' 個全部存在 '+miss.join(','));
   const rounds=[];
   for(let n=1;n<=7;n++){
     await p.evaluate(n=>document.querySelectorAll('.s5-node')[n-1].click(),n); await p.waitForTimeout(400);
