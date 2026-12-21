@@ -3,7 +3,7 @@
 用法：python3 patch_bundle.py <原始index.html> <輸出index.html> [--preview]
 每個修補的 old 字串必須在原檔中「剛好出現一次」，否則中止（避免誤改）。
 """
-import sys
+import os, sys
 
 def esc(s):
     # 原打包檔中的中文都是 \\uXXXX 形式
@@ -23,7 +23,7 @@ PATCHES = [
     # 商店：紅色藥水（購買交給 window.BravePotion，金幣扣款、道具另存）
     ('potion',
      '},v.key)),r.crown?',
-     '},v.key)),(0,d.jsxs)("button",{className:"shop-cell",type:"button",onClick:()=>{window.BravePotion&&window.BravePotion.buy()},children:[(0,d.jsx)("img",{className:"pack-ico",src:"stage4/img/potion_red.png",alt:""}),(0,d.jsx)("span",{className:"pack-name",children:"紅色藥水 +100HP"}),(0,d.jsx)("b",{className:"shop-price",children:"100 金幣"})]},"potion"),r.crown?'),
+     '},v.key)),(0,d.jsxs)("button",{className:"shop-cell",type:"button",onClick:()=>{window.BravePotion&&window.BravePotion.buy()},children:[(0,d.jsx)("img",{className:"pack-ico",src:"stage4/img/potion_red.webp",alt:""}),(0,d.jsx)("span",{className:"pack-name",children:"紅色藥水 +100HP"}),(0,d.jsx)("b",{className:"shop-price",children:"100 金幣"})]},"potion"),r.crown?'),
     # 1) 冰霜山谷最東邊新增「前往第四階段」的門；新增第四區（氣球尋物挑戰）
     ('zone',
      # 冰霜山谷＝第四階段：移除原本的野生怪獸與長老，改放 8 個氣球關卡（保留回城堡的門與寶箱）
@@ -115,6 +115,10 @@ def main():
     head = INJECT_HEAD + (INJECT_HEAD5 if sky else '') + (PREVIEW_HEAD if preview else '')
     assert s.count('</head>') == 1 and s.count('</body>') == 1
     s = s.replace('</head>', head + '</head>').replace('</body>', INJECT_BODY + (INJECT_BODY5 if sky else '') + '</body>')
+    if '--no-webp' not in sys.argv:  # 原遊戲內嵌圖片轉 WebP（檔案小很多，畫面一樣）
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import webp_assets
+        s = webp_assets.bundle(s)
     open(dst, 'w', encoding='utf-8').write(s)
     print('written', dst, 'preview' if preview else 'release')
 
@@ -195,7 +199,7 @@ MONS_PATCHES = [
     ('mons-data', 'kt={fox:{',
      'kt={' + EVO_DATA + ''.join('%s:{id:"%s",n:"%s",t:"%s",fx:"%s",hp:%d,atk:%d,s:["%s","%s"],d:"%s"},' % (m[0], m[0], m[1], m[2], FX[m[2]], m[3], m[4], m[5], m[6], m[7]) for m in NEW_MONS) + 'fox:{'),
     ('mons-img', '__img(p){return __I[p]||p}',
-     '__img(p){return __I[p]||(/^\\/game\\/(' + '|'.join(_ids + EVO_IDS) + ')\\.png$/.test(p)?"stage5/mon/"+p.slice(6):p)}'),
+     '__img(p){return __I[p]||(/^\\/game\\/(' + '|'.join(_ids + EVO_IDS) + ')\\.png$/.test(p)?"stage5/mon/"+p.slice(6,-4)+".webp":p)}'),
 ]
 
 

@@ -8,7 +8,7 @@ let pass=0,fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);c?pass++:f
   // 商店買 2 瓶（新圖示）
   await p.evaluate(()=>{BraveStage4.close&&BraveStage4.close();const s=__braveApi.get();__braveApi.set(Object.assign({},s,{gold:300}))});await p.waitForTimeout(300);
   await p.evaluate(()=>document.querySelector('.dock-btn[aria-label="商店"]').click());await p.waitForTimeout(800);
-  ok(!!(await p.$('.shop-cell img[src="stage4/img/potion_red.png"]')),'商店有紅色藥水');
+  ok(!!(await p.$('.shop-cell img[src="stage4/img/potion_red.webp"]')),'商店有紅色藥水');
   await p.screenshot({path:SP+'shop_potion.png'});
   for(let i=0;i<2;i++){await p.evaluate(()=>[...document.querySelectorAll('.shop-cell')].find(c=>c.textContent.includes('紅色藥水')).click());await p.waitForTimeout(300);}
   ok(await p.evaluate(()=>BravePotion.count()===2&&__braveApi.get().gold===100),'買 2 瓶：藥水 2、金幣 300→100');

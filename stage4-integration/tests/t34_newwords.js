@@ -19,7 +19,7 @@ const NEW=['lion','giraffe','egg','chickenleg','bicycle'],OLD=['apple','banana',
   // 音檔都在
   const files=['audio/english/words/lion.mp3','audio/english/words/giraffe.mp3','audio/english/words/egg.mp3','audio/english/words/chickenleg.mp3','audio/english/words/bicycle.mp3','audio/lauren/sky/bring_an.mp3','audio/lauren/sky/get_an.mp3',
     'audio/wordcard/egg_en.mp3','audio/wordcard/egg_zh.mp3','audio/wordcard/chickenleg_en.mp3','audio/wordcard/chickenleg_zh.mp3','audio/wordcard/bicycle_en.mp3','audio/wordcard/bicycle_zh.mp3',
-    'words/img/lion.png','words/img/giraffe.png','words/img/egg.png','words/img/chickenleg.png','words/img/bicycle.png'];
+    'words/img/lion.webp','words/img/giraffe.webp','words/img/egg.webp','words/img/chickenleg.webp','words/img/bicycle.webp'];
   const st=await p.evaluate(async fs=>{const r={};for(const f of fs){r[f]=(await fetch(f)).status}return r},files);
   ok(Object.values(st).every(s=>s===200),'新音檔與圖片都存在（'+files.length+' 個）');
   // 第三層

@@ -26,7 +26,7 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));
   const waitReady=async()=>{for(let i=0;i<40;i++){const s=await st4();if(s&&!s.busy&&await p.$('#s4-choices .s4-balloon'))return s;await W(250)}return st4()};
   await p.$eval('#s8-nodes .s8-node',e=>e.click());
   await p.waitForSelector('#s4.s4-open.s4-ext',{timeout:8000});let s=await waitReady();
-  ok(await p.$eval('#s4-bg',e=>/sky4-battle\.jpg/.test(e.src)&&e.naturalWidth===1600),'第 1 關：用第四階段的戰鬥畫面，背景是預先刷淡壓暗的第四層地圖');
+  ok((await p.waitForFunction(()=>{const e=document.getElementById('s4-bg');return e&&e.complete&&e.naturalWidth>0},null,{timeout:5000}).catch(()=>0),await p.$eval('#s4-bg',e=>/sky4-battle\.webp/.test(e.src)&&e.naturalWidth===1600)),'第 1 關：用第四階段的戰鬥畫面，背景是預先刷淡壓暗的第四層地圖');
   ok(await p.$eval('#s4-bg',e=>getComputedStyle(e).filter==='none'),'背景不用即時模糊濾鏡（電視比較不會卡）');
   ok(await p.$$eval('#s8-play,#s8-targets,.s8-q',e=>e.length)===0,'舊的第四層戰鬥畫面已移除');
   ok(await p.$eval('#s4-foe-name',e=>e.textContent)==='磁力鼴鼠'&&s.foeMax===150&&s.n===3,'野生 磁力鼴鼠 HP 150、共 3 題');
