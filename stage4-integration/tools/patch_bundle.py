@@ -87,9 +87,9 @@ PATCHES = [
 ]
 
 INJECT_HEAD = '<link rel="stylesheet" href="stage4/stage4.css">'
-INJECT_HEAD5 = '<link rel="stylesheet" href="stage5/stage5.css"><link rel="stylesheet" href="stage6/stage6.css"><link rel="stylesheet" href="worldmap/worldmap.css"><link rel="stylesheet" href="wordcard/wordcard.css">'
+INJECT_HEAD5 = '<link rel="stylesheet" href="stage5/stage5.css"><link rel="stylesheet" href="stage6/stage6.css"><link rel="stylesheet" href="stage7/stage7.css"><link rel="stylesheet" href="worldmap/worldmap.css"><link rel="stylesheet" href="wordcard/wordcard.css">'
 INJECT_BODY = '<script src="stage4/stage4.js"></script>'
-INJECT_BODY5 = '<script src="stage5/stage5.js"></script><script src="stage6/stage6.js"></script><script src="worldmap/worldmap.js"></script><script src="wordcard/wordcard.js"></script>'
+INJECT_BODY5 = '<script src="stage5/stage5.js"></script><script src="stage6/stage6.js"></script><script src="stage7/stage7.js"></script><script src="worldmap/worldmap.js"></script><script src="wordcard/wordcard.js"></script>'
 PREVIEW_HEAD = '<script src="stage4/preview.js"></script>'
 
 
