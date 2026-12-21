@@ -26,14 +26,17 @@ let pass=0,fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);c?pass++:f
   ok(dbl.b1===true&&dbl.n===10,'字卡顯示中再次觸發→不重複開卡（第二次直接進原關卡）'+JSON.stringify(dbl));
   const cards=await p.evaluate(()=>document.querySelectorAll('#wc-root.wc-open').length);
   ok(cards===1,'畫面上只有 1 張字卡');
-  // 4. 略過：直接出發 → cb 被呼叫、計入已看過
+  // 4. 語音唸完出現 Go → 按 Go：字卡關閉、計入已看過
+  await p.waitForSelector('#wc-go',{state:'visible',timeout:20000});
   await p.click('#wc-go');await p.waitForTimeout(200);
   const after=await p.evaluate(()=>({busy:BraveWordCard._debug.busy(),st:BraveWordCard._debug.state()}));
-  ok(!after.busy&&after.st.pos===1,'略過後字卡關閉且仍算看過（pos=1）');
-  // 5. 自動出發：不點按鈕，播完自動進關卡
-  const t0=Date.now();
-  const auto=await p.evaluate(()=>new Promise(res=>{const t=Date.now();BraveWordCard.gate(()=>res(Date.now()-t))}));
-  ok(auto>3500&&auto<14000,'不操作 → 播完自動進入關卡（'+auto+' ms）');
+  ok(!after.busy&&after.st.pos===1,'按 Go 後字卡關閉且算看過（pos=1）');
+  // 5. 不會自動出發：播完只出現 Go，要按 Go 才進關卡
+  await p.evaluate(()=>{window.__entered=0;BraveWordCard.gate(()=>{window.__entered=1})});
+  await p.waitForSelector('#wc-go',{state:'visible',timeout:20000});await p.waitForTimeout(4000);
+  ok(await p.evaluate(()=>window.__entered)===0,'不操作 → 語音播完只出現 Go，不會自動進入關卡');
+  await p.click('#wc-go');await p.waitForTimeout(200);
+  ok(await p.evaluate(()=>window.__entered)===1,'按 Go → 進入關卡');
   const logs=await p.evaluate(()=>BraveWordCard._debug.lastLog());
   ok(logs&&logs.join()==='ok,ok,ok','三段語音依序播完：'+logs);
   // 6. 開關
@@ -42,10 +45,10 @@ let pass=0,fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);c?pass++:f
   ok(off.n===1&&!off.busy,'開關關閉 → 不出現字卡直接進關卡');
   await p.evaluate(()=>BraveWordCard.setEnabled(true));
   // 7. 音檔缺失不卡關
-  const miss=await p.evaluate(()=>new Promise(res=>{const w=BraveWordCard.bank[0];const keep=[w.enAudio,w.zhAudio];w.enAudio='audio/wordcard/none.mp3';w.zhAudio='audio/wordcard/none2.mp3';const t=Date.now();BraveWordCard.show({word:'table'}).then(()=>{w.enAudio=keep[0];w.zhAudio=keep[1];res({ms:Date.now()-t,log:BraveWordCard._debug.lastLog()})});
+  const miss=await p.evaluate(()=>new Promise(res=>{const w=BraveWordCard.bank[0];const keep=[w.enAudio,w.zhAudio];w.enAudio='audio/wordcard/none.mp3';w.zhAudio='audio/wordcard/none2.mp3';const t=Date.now();const iv=setInterval(()=>{if(document.getElementById('wc-root').classList.contains('wc-go-ready')){clearInterval(iv);window.__goMs=Date.now()-t;document.getElementById('wc-go').click()}},100);BraveWordCard.show({word:'table'}).then(()=>{w.enAudio=keep[0];w.zhAudio=keep[1];res({ms:Date.now()-t,log:BraveWordCard._debug.lastLog()})});
     BraveWordCard.show;}));
   console.log('missing-audio',JSON.stringify(miss));
-  ok(miss.ms<14000,'音檔缺失（404）時不卡住，照常自動出發（'+miss.ms+' ms）');
+  ok(miss.ms<14000,'音檔缺失（404）時不卡住，照常出現 Go（'+miss.ms+' ms）');
   const keysAfter=await p.evaluate(()=>JSON.stringify(__braveApi.get()));
   ok(keysBefore===keysAfter,'遊戲存檔（進度／金幣／圖鑑）完全沒被字卡改動');
   ok(errs.length===0,'沒有 JS 錯誤 '+errs.join('|'));
