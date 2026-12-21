@@ -21,27 +21,41 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));
   const g0=await p.evaluate(()=>__braveApi.get().gold);await p.$eval('#s8-nodes .sc-chest',e=>e.click());await W(1200);
   ok(await p.evaluate(()=>__braveApi.get().gold)===g0+50,'地圖寶箱可打開 +50 金幣');
   ok(await p.evaluate(()=>[...document.querySelectorAll('#s8-nodes .s8-node')].slice(1).every(n=>n.classList.contains('s8-locked'))),'第 2～7 關一開始鎖住');
-  // ---- 第 1 關 ----
+  // ---- 第 1 關：戰鬥型態與介面同森林第四階段 ----
+  const st4=()=>p.evaluate(()=>{const S=BraveStage4._debug.state();return S&&{foeHp:S.foeHp,foeMax:S.foeMax,q:S.q,n:S.qs.length,key:S.qs[S.q]&&S.qs[S.q].key,busy:S.busy}});
+  const waitReady=async()=>{for(let i=0;i<40;i++){const s=await st4();if(s&&!s.busy&&await p.$('#s4-choices .s4-balloon'))return s;await W(250)}return st4()};
   await p.$eval('#s8-nodes .s8-node',e=>e.click());
-  await p.waitForSelector('.s8-balloon',{state:'attached',timeout:8000});await W(400);
-  const q=await p.evaluate(()=>{const S=BraveSky4._state();return {n:S.targets.length,t:S.q.t.key,keys:S.targets.map(o=>o.w.key),imgs:S.targets.every(o=>o.el.querySelector('.s8-item img').src.length>10)}});
-  ok(q.n===4&&new Set(q.keys).size===4&&q.keys.includes(q.t)&&q.imgs,'第 1 關：4 顆氣球、各一個不同物品圖片，其中一個是答案（'+q.keys+'）');
-  ok(await p.evaluate(t=>window.__played.some(s=>s==='audio/lauren/find_'+t+'.mp3'),q.t),'播放 Lauren「Find the '+q.t+'」');
+  await p.waitForSelector('#s4.s4-open.s4-ext',{timeout:8000});let s=await waitReady();
+  ok(await p.$eval('#s4-bg',e=>/sky4-map/.test(e.src)),'第 1 關：用第四階段的戰鬥畫面，背景是第四層地圖');
+  ok(await p.$eval('#s4-bg',e=>/blur/.test(getComputedStyle(e).filter)&&/brightness\(0\.6/.test(getComputedStyle(e).filter)),'背景刷淡＋壓暗（'+await p.$eval('#s4-bg',e=>getComputedStyle(e).filter)+'）');
+  ok(await p.$eval('#s4-foe-name',e=>e.textContent)==='磁力鼴鼠'&&s.foeMax===150&&s.n===3,'野生 磁力鼴鼠 HP 150、共 3 題');
+  ok(await p.$$eval('#s4-hud,#s4-panel,#s4-btn-hint,#s4-btn-replay,#s4-combo-pill,#s4-potion',e=>e.length)===6,'介面同森林第四階段：上方血量卡、題數、COMBO、藥水、提示、再聽一次');
+  ok(await p.$$eval('#s4-choices .s4-balloon',e=>e.length)===4,'4 顆氣球');
+  const ws=await p.$eval('#s4-wordshow',e=>e.textContent);
+  ok(ws.replace(/\s/g,'').toLowerCase()===('Findthe'+s.key).toLowerCase().replace(/_/g,''),'題目顯示單字字母：'+ws);
+  ok(await p.evaluate(t=>window.__played.includes('audio/lauren/find_'+t+'.mp3'),s.key),'播放 Lauren「Find the '+s.key+'」');
   await p.screenshot({path:SP+'s8t_balloons.png'});
-  // 答錯
   const hp0=await p.evaluate(()=>BraveShared.HP.get(8).hp);
   await p.evaluate(()=>window.__played=[]);
-  await p.evaluate(()=>BraveSky4._answer(false));await W(2300);
-  const st=await p.evaluate(()=>{const S=BraveSky4._state();return {gone:S.targets.filter(o=>o.gone).length,foe:S.foeHp,busy:S.busy,hp:BraveShared.HP.get(8).hp}});
-  ok(st.gone===1&&st.hp===hp0-10&&st.foe===150,'答錯：該氣球破掉、怪獸反擊夥伴 -10（'+hp0+'→'+st.hp+'），怪獸不扣血');
-  ok(await p.evaluate(t=>window.__played.includes('audio/lauren/find_'+t+'.mp3'),q.t)&&!st.busy,'答錯後重新播放「Find the '+q.t+'」，可以再選');
-  // 答對三次 → 勝利
-  for(let i=0;i<3;i++){await p.evaluate(()=>BraveSky4._answer(true));await W(i<2?2500:400);
-    if(i===0){ok(await p.evaluate(()=>BraveSky4._state().foeHp)===100,'答對：氣球破掉、夥伴攻擊 -50（150→100）');}}
-  await p.waitForSelector('#s8-result.s5-show',{timeout:8000});
-  ok(await p.$('#s8-r-ball')!==null,'第 1 關勝利：結果畫面有「丟衝擊球捕捉」');
-  ok(await p.evaluate(()=>BraveSky4._prog.isCleared(1)),'第 1 關完成記錄');
+  await p.evaluate(()=>BraveSky4._answer(false));await W(2000);
+  let s2=await st4();
+  ok(await p.evaluate(()=>BraveShared.HP.get(8).hp)===hp0-10&&s2.foeHp===150,'答錯：夥伴 -10（第四層自己的體力），怪獸不扣血');
+  ok(await p.evaluate(t=>window.__played.includes('audio/lauren/find_'+t+'.mp3'),s.key),'答錯後重新聽一次');
+  await p.evaluate(()=>BraveSky4._answer(true));await W(3500);
+  s2=await st4();ok(s2.foeHp<150,'答對：氣球破掉、夥伴攻擊（150→'+s2.foeHp+'）');
+  for(let i=0;i<8&&!(await p.isVisible('#s4-result.s4-show'));i++){await waitReady();await p.evaluate(()=>BraveSky4._answer(true));await W(3500)}
+  await p.waitForSelector('#s4-result.s4-show',{timeout:10000});await W(300);
+  ok(await p.evaluate(()=>BraveSky4._prog.isCleared(1)),'第 1 關完成記錄（bpmf-sky4-v1）');
+  ok(await p.$eval('#s4-r-catch',e=>e.textContent.includes('第 2 關開通')),'結果畫面：第四層第 2 關開通了');
+  ok(await p.$eval('#s4-r-again',e=>e.textContent.includes('下一關')),'結果畫面有「下一關」');
+  ok(await p.evaluate(()=>(__braveApi.get().zoneWins||{}).sky4===1),'過關獎勵記在 sky4');
+  ok(await p.isVisible('#s4-r-ball'),'過關後可以丟衝擊球捕捉');
   await p.screenshot({path:SP+'s8t_win1.png'});
+  const balls=await p.evaluate(()=>__braveApi.get().balls);
+  if(balls>0){await p.click('#s4-r-ball');await W(2500);ok(await p.evaluate(()=>__braveApi.get().mons.magnetic_mole!=null),'捕捉成功：磁力鼴鼠加入隊伍');}
+  else ok(true,'（沒有衝擊球，略過捕捉）');
+  await p.$eval('#s4-r-map',e=>e.click());await W(800);
+  ok(await p.isVisible('#s8-map')&&!(await p.$eval('#s4',e=>e.classList.contains('s4-open'))),'回地圖 → 回到第四層地圖');
   // ---- 魔王關 ----
   await p.evaluate(()=>{const d=BraveSky4._prog.load();[1,2,3,4,5,6].forEach(n=>d.cleared[n]=true);BraveSky4._prog.save(d);window.__played=[]});
   await p.evaluate(()=>BraveSky4._begin(7));await W(1300);
@@ -49,21 +63,24 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));
   ok(await p.$eval('#s8-intro .s8-bubble',e=>e.textContent.includes('我是天空龍')&&e.textContent.includes('爆米花')),'天空龍說：我是天空龍！來搶我的爆米花！');
   ok(await p.evaluate(()=>window.__played.includes('audio/sky4/dragon_intro_zh.mp3')),'播放天空龍語音');
   await p.screenshot({path:SP+'s8t_intro.png'});
-  await p.waitForSelector('.s8-crystal',{state:'attached',timeout:15000});await W(500);
-  const bq=await p.evaluate(()=>{const S=BraveSky4._state();return {n:S.targets.length,gems:S.targets.map(o=>o.el.querySelector('.s8-gem').src.split('/').pop()),hp:S.foeHp,max:S.foeMax,items:S.targets.every(o=>o.el.querySelector('.s8-item img'))}});
-  ok(bq.n===4&&new Set(bq.gems).size===4&&bq.items,'魔王關：4 顆不同顏色水晶、各有物品圖片（'+bq.gems+'）');
-  ok(bq.max===800,'天空龍血量 800（一般關 150～250）');
+  await p.waitForSelector('#s4-choices .s4-crystal',{timeout:15000});s=await waitReady();
+  const gems=await p.$$eval('#s4-choices .s4-crystal .s4-skin',e=>e.map(x=>(x.style.backgroundImage.match(/crystal_(\w+)/)||[])[1]));
+  ok(gems.length===4&&new Set(gems).size===4&&await p.$$eval('#s4-choices .s4-crystal .s4-skin img',e=>e.length)===4,'魔王關：氣球改成 4 顆不同水晶、各有物品圖片（'+gems+'）');
+  ok(s.foeMax===800&&s.n===16,'天空龍血量 800、共 16 題');
+  ok(await p.$eval('#s4-foe-name',e=>e.textContent.includes('天空龍')),'對手是大魔王天空龍');
   const bhp0=await p.evaluate(()=>BraveShared.HP.get(8).hp);
-  await p.evaluate(()=>BraveSky4._answer(false));await W(2300);
-  ok(await p.evaluate(h=>BraveShared.HP.get(8).hp===h-15&&BraveSky4._state().targets.filter(o=>o.gone).length===1,bhp0),'射錯水晶：水晶碎裂、天空龍反擊 -15、再聽一次');
-  await p.evaluate(()=>BraveSky4._answer(true));await W(500);
-  await p.screenshot({path:SP+'s8t_shatter.png'});await W(1900);
-  ok(await p.evaluate(()=>BraveSky4._state().foeHp)===750,'射中正確水晶：水晶碎裂、天空龍 -50（800→750）');
+  await p.evaluate(()=>BraveSky4._answer(false));await W(150);
+  ok(await p.$$eval('.s4-shard',e=>e.length)>0,'射錯：水晶碎裂');
+  await W(2000);
+  ok(await p.evaluate(h=>BraveShared.HP.get(8).hp===h-15,bhp0),'射錯：天空龍反擊 -15，再聽一次');
+  await waitReady();await p.evaluate(()=>BraveSky4._answer(true));await W(150);
+  ok(await p.$$eval('.s4-shard',e=>e.length)>0,'射中正確水晶：水晶碎裂');
+  await W(3500);s=await st4();ok(s.foeHp<800,'天空龍扣血（800→'+s.foeHp+'）');
   // 快速打倒
-  await p.evaluate(()=>{BraveSky4._state().foeHp=50});
-  const before=await p.evaluate(()=>({g:__braveApi.get().gold,b:__braveApi.get().balls,pt:BravePotion.count()}));
-  await p.evaluate(()=>{window.__played=[];BraveSky4._answer(true)});
-  await p.waitForSelector('.s8-chest',{state:'attached',timeout:10000});await W(2800);
+  await waitReady();
+  await p.evaluate(()=>{const st=BraveStage4._debug.state();st.qs=st.qs.slice(0,st.q+1);st.foeHp=20;window.__played=[]});
+  await p.evaluate(()=>BraveSky4._answer(true));
+  await p.waitForSelector('.s8-chest',{state:'visible',timeout:20000});await W(2800);
   ok(await p.$$eval('.s8-chest',e=>e.length)===3,'打倒天空龍：出現 3 個寶箱');
   ok(await p.evaluate(()=>window.__played.includes('audio/sky4/pick_chest_zh.mp3')&&window.__played.includes('audio/sky4/pick_chest_en.mp3')),'語音：來抽寶箱！ Pick a treasure chest!');
   await p.screenshot({path:SP+'s8t_draw.png'});
@@ -75,18 +92,19 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));
   ok(await p.$$eval('.s8-ch-p',e=>e.every(x=>x.textContent.length>0)),'其他兩個寶箱的內容也打開給玩家看');
   const texts=await p.evaluate(()=>BraveSky4._state().drawPrizes.map(x=>x.text).sort().join('|'));
   ok(texts==='1000 金幣|200 金幣 ＋ 3 顆衝擊球|5 瓶紅色藥水 ＋ 3 顆衝擊球','三個寶箱的禮物：'+texts);
-  await p.screenshot({path:SP+'s8t_drawn.png'});
-  await p.click('#s8-draw-ok');await W(400);
-  ok(await p.$eval('#s8-result',e=>e.textContent.includes('寶箱禮物')&&e.textContent.includes('第四層全部完成')),'結果畫面顯示寶箱禮物、第四層全部完成');
-  ok(await p.$('#s8-r-ball')===null,'天空龍不能用衝擊球捕捉');
+  await p.click('#s8-draw-ok');await W(600);
+  ok(await p.isVisible('#s4-result.s4-show'),'按「太好了」→ 回到戰鬥結果畫面');
+  ok(await p.$eval('#s4-result',e=>e.textContent.includes('寶箱禮物')&&e.textContent.includes('第四層全部完成')),'結果畫面顯示寶箱禮物、第四層全部完成');
+  ok(!(await p.isVisible('#s4-r-ball')),'天空龍不能用衝擊球捕捉');
+  await p.screenshot({path:SP+'s8t_bossres.png'});
   // 再打一次：不再抽寶箱
-  await p.evaluate(()=>BraveSky4._begin(7));await p.click('#s8-skip').catch(()=>{});
-  await p.waitForSelector('.s8-crystal',{state:'attached',timeout:15000});await W(300);
-  await p.evaluate(()=>{BraveSky4._state().foeHp=50;BraveSky4._answer(true)});
-  await p.waitForSelector('#s8-result.s5-show',{timeout:10000});await W(300);
-  ok(await p.$$eval('.s8-chest',e=>e.length)===0,'再次打倒天空龍：只有一般關卡獎勵，不再抽寶箱（避免無限刷 1000 金幣）');
-  // 地圖狀態
-  await p.click('#s8-r-map');await W(500);
+  await p.$eval('#s4-r-again',e=>e.click());await W(800);await p.click('#s8-skip').catch(()=>{});
+  await p.waitForSelector('#s4-choices .s4-crystal',{timeout:15000});await waitReady();
+  await p.evaluate(()=>{const st=BraveStage4._debug.state();st.qs=st.qs.slice(0,st.q+1);st.foeHp=20});
+  await p.evaluate(()=>BraveSky4._answer(true));
+  await p.waitForSelector('#s4-result.s4-show',{timeout:20000});await W(300);
+  ok(!(await p.isVisible('.s8-chest')),'再次打倒天空龍：只有一般關卡獎勵，不再抽寶箱（避免無限刷 1000 金幣）');
+  await p.$eval('#s4-r-map',e=>e.click());await W(600);
   ok(await p.$eval('#s8-next',e=>e.classList.contains('s8-show')),'全部完成後，宇宙世界入口亮起（點了提示準備中）');
   // ---- 第三層入口 ----
   await p.evaluate(()=>{BraveSky4.close();const d=BraveSky3._prog.load();[1,2,3,4,5,6,7].forEach(n=>d.cleared[n]=true);BraveSky3._prog.save(d);BraveSky3.open()});await W(600);
