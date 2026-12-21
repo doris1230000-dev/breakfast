@@ -92,6 +92,21 @@ INJECT_BODY = '<script src="stage4/stage4.js"></script>'
 INJECT_BODY5 = '<script src="words/newwords.js"></script><script src="skychest/skychest.js"></script><script src="stage5/stage5.js"></script><script src="stage6/stage6.js"></script><script src="stage7/stage7.js"></script><script src="stage8/stage8.js"></script><script src="worldmap/worldmap.js"></script><script src="wordcard/wordcard.js"></script>'
 PREVIEW_HEAD = '<script src="stage4/preview.js"></script>'
 
+# 家長測試專區（網址 /parent/）：地圖關卡全開放。
+# 跟正式遊戲同一個網域，所以存檔一律加上前綴 brave-parent:，絕不會讀寫到孩子的正式存檔。
+PARENT_TOP = ('<script>(function(){var P="brave-parent:",S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,k=S.key,c=S.clear;'
+    'function L(t){try{return t===window.localStorage}catch(e){return false}}'
+    'S.getItem=function(x){return g.call(this,L(this)?P+x:x)};'
+    'S.setItem=function(x,v){return s.call(this,L(this)?P+x:x,v)};'
+    'S.removeItem=function(x){return r.call(this,L(this)?P+x:x)};'
+    'S.clear=function(){if(!L(this))return c.call(this);for(var i=this.length-1;i>=0;i--){var n=k.call(this,i);if(n&&n.indexOf(P)===0)r.call(this,n)}};'
+    'window.BRAVE_PARENT_ZONE=1})()</script>'
+    '<base href="../">')
+PARENT_HEAD = ('<script>window.BRAVE_PREVIEW_DEFAULT="stage4-map";window.BRAVE_UNLOCK_ALL=1</script>'
+    '<style>#brave-parent-tag{position:fixed;left:50%;top:0;transform:translateX(-50%);z-index:9999;pointer-events:none;'
+    'background:#7a3cc8e6;color:#fff;font:700 12px/1 sans-serif;padding:4px 10px;border-radius:0 0 10px 10px;letter-spacing:1px}</style>')
+PARENT_BODY = '<div id="brave-parent-tag">家長測試專區｜全關卡開放｜存檔與正式遊戲分開</div>'
+
 
 def main():
     src, dst = sys.argv[1], sys.argv[2]
@@ -112,9 +127,14 @@ def main():
                 sys.exit('patch %s: expected 1 match, found %d' % (name, s.count(o)))
             s = s.replace(o, n)
             print('ok', name)
-    head = INJECT_HEAD + (INJECT_HEAD5 if sky else '') + (PREVIEW_HEAD if preview else '')
+    parent = '--parent' in sys.argv  # 家長測試專區：輸出到 parent/index.html
+    if parent:
+        preview = True
+        assert s.count('<head><meta charset="utf-8">') == 1 and s.count('<title>勇者學習大冒險</title>') == 1
+        s = s.replace('<head><meta charset="utf-8">', '<head><meta charset="utf-8">' + PARENT_TOP).replace('<title>勇者學習大冒險</title>', '<title>勇者學習大冒險｜家長測試專區</title>')
+    head = INJECT_HEAD + (INJECT_HEAD5 if sky else '') + (PARENT_HEAD if parent else '') + (PREVIEW_HEAD if preview else '')
     assert s.count('</head>') == 1 and s.count('</body>') == 1
-    s = s.replace('</head>', head + '</head>').replace('</body>', INJECT_BODY + (INJECT_BODY5 if sky else '') + '</body>')
+    s = s.replace('</head>', head + '</head>').replace('</body>', INJECT_BODY + (INJECT_BODY5 if sky else '') + (PARENT_BODY if parent else '') + '</body>')
     if '--no-webp' not in sys.argv:  # 原遊戲內嵌圖片轉 WebP（檔案小很多，畫面一樣）
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import webp_assets
