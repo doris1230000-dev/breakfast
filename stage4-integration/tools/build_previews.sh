@@ -14,8 +14,10 @@ for m in stage4 stage5 stage6 stage7 stage8 stage9 skychest words wordcard; do r
 for d in preview-*; do [ -L $d/audio ] || cp -ru integrated/audio/. $d/audio/; done
 # 測試網址「關卡全開放」專用：送宇宙怪獸（正式版不會載入）
 cp trial/gift.js preview-all/stage9/gift.js
+# 注音打方塊試玩（正式版不會載入）
+mkdir -p preview-all/bpmf; cp -r trial/bpmf/. preview-all/bpmf/
 python3 - <<'PY'
 p='preview-all/index.html';s=open(p,encoding='utf-8').read();k='<script src="stage4/preview.js"></script>'
-assert s.count(k)==1;open(p,'w',encoding='utf-8').write(s.replace(k,k+'<script src="stage9/gift.js"></script>'))
+assert s.count(k)==1;open(p,'w',encoding='utf-8').write(s.replace(k,k+'<script src="stage9/gift.js"></script><link rel="stylesheet" href="bpmf/bpmf.css"><script defer src="bpmf/bpmf.js"></script>'))
 PY
 echo built
