@@ -47,8 +47,9 @@ h2.cat{margin:18px 4px 8px;font-size:19px}
 .day h3{margin:0 0 8px;font-size:18px}
 .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .slot{border:3px dashed #e9cf9a;border-radius:16px;min-height:96px;padding:5px;background:#fffaf0;display:flex;flex-direction:column;gap:4px}
-.slot.c-starch{border-color:#e8b93a;background:#fff8dc}.slot.c-protein{border-color:#f0906a;background:#fff0ea}.slot.c-fruit{border-color:#7cc35a;background:#f1fae8}
+.slot.c-starch{border-color:#e8b93a;background:#fff8dc}.slot.c-protein{border-color:#e5574a;background:#fdeae6}.slot.c-fruit{border-color:#7cc35a;background:#f1fae8}
 .slot.fit{border-style:solid;box-shadow:0 0 0 3px #fff,0 0 0 6px #ff9f2e}
+.gbox{border:3px solid;border-radius:18px;padding:4px 8px 8px;margin-bottom:10px}.gb-starch{background:#fff8dc;border-color:#e8b93a}.gb-protein{background:#fdeae6;border-color:#e5574a}.gb-fruit,.gb-other{background:#f1fae8;border-color:#7cc35a}
 .gh{font-size:14px;font-weight:800;color:#8a4a16;margin:8px 2px 4px}
 .slot .lb{font-size:12px;font-weight:800;text-align:center}
 .chip{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border-radius:12px;padding:4px 3px;border:1px solid var(--line);font-size:12px;font-weight:700;min-width:0}
@@ -113,6 +114,7 @@ var WS=function(){return ui.ws};
 function cname(id){return ALLC.filter(function(c){return c.id===id})[0].name}
 function acc(cat,slot){var k=CATS.filter(function(c){return c.id===slot})[0];return cat===slot||!!(k.acc&&k.acc.indexOf(cat)>=0)}
 function slotFor(cat){return CATS.filter(function(k){return k.id===cat||(k.acc&&k.acc.indexOf(cat)>=0)})[0]}
+var FICON={'豬肉':'🐷','雞肉':'🐔'};function fn(f){return(FICON[f.name]?FICON[f.name]+' ':'')+esc(f.name)}
 function food(id){return stock.filter(function(f){return f.id===id})[0]}
 function reserved(id){var t=0;Object.keys(plan).forEach(function(w){if(conf[w])return;var p=plan[w]||{};Object.keys(p).forEach(function(k){p[k].forEach(function(x){if(x===id)t++})})});return t}
 function avail(id){var f=food(id);return f?f.qty-reserved(id):0}
@@ -135,7 +137,7 @@ function rHome(){return'<div class="hero"><img class="chef" src="assets/ui/chef.
 '<button class="menu m3" data-a="go" data-p="stats"><img src="assets/ui/trophy.png" alt=""><span><b>早餐統計結果</b><small>查看紀錄・使用次數</small></span><i>›</i></button>'+
 '<button class="menu m4" data-a="go" data-p="shop"><img src="assets/ui/shop_icon.png" alt=""><span><b>我的早餐店</b><small>布置你的夢想小店</small></span><i>›</i></button><button class="menu m5" data-a="go" data-p="store"><img src="assets/ui/star_icon.png" alt="" style="object-fit:contain"><span><b>星星商店</b><small>用星星買裝飾品</small></span><i>›</i></button>'+
 '<div class="card"><b>💾 資料備份</b><p class="small" style="margin:4px 0 10px">資料只存在這支手機的瀏覽器裡，不會自動同步到其他裝置。換裝置請用匯出／匯入。</p><div class="row"><button class="btn-w" data-a="export">匯出 JSON</button><button class="btn-w" data-a="import">匯入 JSON</button></div><input type="file" id="imp" accept=".json,application/json" hidden></div>'+(memOnly?'<p class="small">⚠ 目前無法使用瀏覽器儲存，重新整理後資料會消失。</p>':'')}
-function fcard(f){return'<div class="fd'+(f.qty<=0?' zero':'')+'">'+img(f,'ph')+'<b>'+esc(f.name)+'</b><span class="pill">'+cname(f.cat)+'</span><div class="q"><button data-a="dec" data-id="'+f.id+'" aria-label="減少">－</button><span>'+f.qty+' '+esc(f.unit)+'</span><button data-a="inc" data-id="'+f.id+'" aria-label="增加">＋</button></div>'+(f.qty<=0?'<div class="zt">用完了・不會出現在規劃清單</div>':'')+'<div class="mini"><button data-a="edit" data-id="'+f.id+'">✏️ 編輯</button><button data-a="del" data-id="'+f.id+'">🗑 刪除</button></div></div>'}
+function fcard(f){return'<div class="fd'+(f.qty<=0?' zero':'')+'">'+img(f,'ph')+'<b>'+fn(f)+'</b><span class="pill">'+cname(f.cat)+'</span><div class="q"><button data-a="dec" data-id="'+f.id+'" aria-label="減少">－</button><span>'+f.qty+' '+esc(f.unit)+'</span><button data-a="inc" data-id="'+f.id+'" aria-label="增加">＋</button></div>'+(f.qty<=0?'<div class="zt">用完了・不會出現在規劃清單</div>':'')+'<div class="mini"><button data-a="edit" data-id="'+f.id+'">✏️ 編輯</button><button data-a="del" data-id="'+f.id+'">🗑 刪除</button></div></div>'}
 function rStock(){var h=hdr('管理食材庫存')+'<button class="btn-or" style="width:100%;font-size:18px" data-a="add">＋ 新增食材</button>';
 ALLC.forEach(function(c){var l=stock.filter(function(f){return f.cat===c.id});h+='<h2 class="cat">'+c.ic+' '+c.name+'</h2><div class="grid">'+(l.length?l.map(fcard).join(''):'<p class="small">還沒有食材</p>')+'</div>'});return h}
 function lockedWeek(){return!!conf[WS()]}
@@ -143,14 +145,14 @@ function rPlan(){var ws=WS(),L=lockedWeek(),h=hdr('規劃一週早餐');
 h+='<div class="wk"><button data-a="wk" data-n="-7" aria-label="上一週">◀</button><input type="date" id="dp" value="'+ws+'" aria-label="選擇開始日期"><button data-a="wk" data-n="7" aria-label="下一週">▶</button></div><div style="margin-top:8px"><button class="btn-w" style="width:100%" data-a="today">回到本週</button></div><div class="range">'+dl(ws,0).replace(/（.）/,'')+' ～ '+dl(ws,4).replace(/（.）/,'')+'</div>';
 h+='<div style="text-align:center;margin-bottom:10px">'+(L?'<span class="badge ok">✅ 本週已確認，庫存已扣除</span>':'<span class="badge no">📝 規劃中・尚未扣庫存</span>')+'</div>';
 h+=missionHtml(ws);
-for(var d=0;d<5;d++){h+='<div class="day"><h3>'+dl(ws,d)+'</h3><div class="slots">';CATS.forEach(function(c){var it=slot(ws,d,c.id);h+='<div class="slot c-'+c.id+fitCls(c.id)+'" data-a="slot" data-d="'+d+'" data-c="'+c.id+'"><div class="lb">'+c.ic+' '+c.name+'</div>'+it.map(function(id,i){var f=food(id);return f?'<div class="chip">'+img(f,'')+'<span>'+esc(f.name)+'</span>'+(L?'':'<button data-a="rm" data-d="'+d+'" data-c="'+c.id+'" data-i="'+i+'" aria-label="移除">✕</button>')+'</div>':''}).join('')+'</div>'});h+='</div></div>'}
+for(var d=0;d<5;d++){h+='<div class="day"><h3>'+dl(ws,d)+'</h3><div class="slots">';CATS.forEach(function(c){var it=slot(ws,d,c.id);h+='<div class="slot c-'+c.id+fitCls(c.id)+'" data-a="slot" data-d="'+d+'" data-c="'+c.id+'"><div class="lb">'+c.ic+' '+c.name+'</div>'+it.map(function(id,i){var f=food(id);return f?'<div class="chip">'+img(f,'')+'<span>'+fn(f)+'</span>'+(L?'':'<button data-a="rm" data-d="'+d+'" data-c="'+c.id+'" data-i="'+i+'" aria-label="移除">✕</button>')+'</div>':''}).join('')+'</div>'});h+='</div></div>'}
 h+='<div class="row">'+(L?'<button class="btn-rd" data-a="unconf">↩ 取消確認並回補庫存</button>':'<button class="btn-gr" data-a="confirm">✅ 確認本週早餐</button><button class="btn-w" data-a="clear">清空本週</button>')+'</div><button class="btn-w" style="width:100%;margin-top:10px" data-a="go" data-p="stats">📊 看統計</button><button class="btn-w" style="width:100%;margin-top:8px" data-a="menuimg">🖼 儲存本週菜單圖</button><div class="pad"></div>';
 if(!L)h+='<div class="tray" id="tray"><div class="tray-in">'+trayHtml()+'</div></div>';return h}
 function trayHtml(){var l=stock.filter(function(f){return avail(f.id)>0}),s=sel&&food(sel);
 var h='<div class="hint">'+(s?'已選「'+esc(s.name)+'」→ 亮橘色的格子可以放（再點一次取消）':'點選食材再點格子，或按住食材拖到格子')+'</div>';
 if(!l.length)return h+'<p class="small">目前可用的食材都已經排完了。</p>';
 return h+ALLC.map(function(c){var it=l.filter(function(f){return f.cat===c.id});if(!it.length)return'';
-return'<div class="gh">'+c.ic+' '+c.name+'</div><div class="pk">'+it.map(function(f){return'<div class="fc'+(sel===f.id?' sel':'')+'" data-fid="'+f.id+'">'+img(f,'')+esc(f.name)+'<em>剩 '+avail(f.id)+esc(f.unit)+'</em></div>'}).join('')+'</div>'}).join('')}
+return'<div class="gbox gb-'+c.id+'"><div class="gh">'+c.ic+' '+c.name+'</div><div class="pk">'+it.map(function(f){return'<div class="fc'+(sel===f.id?' sel':'')+'" data-fid="'+f.id+'">'+img(f,'')+fn(f)+'<em>剩 '+avail(f.id)+esc(f.unit)+'</em></div>'}).join('')+'</div></div>'}).join('')}
 function fitCls(c){var f=sel&&food(sel);return f&&acc(f.cat,c)?' fit':''}
 function refreshTray(){var t=document.querySelector('#tray .tray-in');if(t)t.innerHTML=trayHtml();document.querySelectorAll('.slot').forEach(function(e){e.classList.toggle('fit',!!sel&&!!fitCls(e.dataset.c))})}
 function place(id,d,c){if(lockedWeek()||!food(id))return;var f=food(id);if(avail(id)<=0){toast('「'+f.name+'」這週可用的庫存已經排完了');return}if(!acc(f.cat,c)){var el=document.querySelector('.slot[data-d="'+d+'"][data-c="'+c+'"]');if(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}toast('🙅 '+f.name+'是「'+cname(f.cat)+'」，請放到「'+slotFor(f.cat).name+'」格子');return}wp(WS())[d+'_'+c]=slot(WS(),d,c).concat([id]);sv(K.p,plan);render();awardCheck()}
