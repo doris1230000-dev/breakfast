@@ -9,7 +9,7 @@ const ok=(c,m)=>console.log((c?'PASS ':'FAIL ')+m);
   ok(L.flat().every(t=>/^Can you (bring|get) me (a [a-z]+( [a-z]+)?|an [aeiou][a-z]*)\?$/.test(t)),'所有題目都是 Can you bring/get me a …');
   const list=await p.evaluate(()=>BraveSky.audioList().map(x=>x.file));
   const miss=await p.evaluate(async l=>{const m=[];for(const f of l){const r=await fetch(f);if(!r.ok)m.push(f);}return m;},list);
-  ok(list.length===18 && miss.length===0,'需要的語音 '+list.length+' 個全部存在 '+miss.join(','));
+  ok(list.length===21 && miss.length===0,'需要的語音 '+list.length+' 個全部存在 '+miss.join(','));
   const rounds=[];
   for(let n=1;n<=7;n++){
     await p.evaluate(n=>document.querySelectorAll('.s5-node')[n-1].click(),n); await p.waitForTimeout(400);

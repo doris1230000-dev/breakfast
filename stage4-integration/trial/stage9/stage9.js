@@ -1,4 +1,4 @@
-/* 宇宙世界第一～四層試玩版（每層七關、2 個寶箱；存檔 bpmf-space1-v1～space4-v1；只在測試網址載入，正式版沒有）
+/* 宇宙世界第一～四層（每層七關、2 個寶箱；存檔 bpmf-space1-v1～space4-v1；打倒天空龍後開放）
  * 第一層 打地鼠｜第二層 太空船裝貨（依聽到的順序點貨物）｜第三層 星球跳跳（聽一個英文跳一顆星球，跳三顆就攻擊）｜第四層 三種混合，第 7 關魔王「宇宙龍」
  * 答對 → 攻擊怪獸；答錯 → 怪獸反擊、再唸一次；連錯兩次正確答案會發光
  * 單字、圖片、Lauren 語音都用遊戲現有的（audio/lauren/find_*.mp3）；HP 用 BraveHP(9)；學習紀錄 src: stage9
@@ -54,7 +54,7 @@
   var root, stage, S = null, isOpen = false;
   function build() {
     if (root) return;
-    root = document.createElement('div'); root.id = 's9'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', '宇宙世界：打地鼠試玩');
+    root = document.createElement('div'); root.id = 's9'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', '宇宙世界');
     var holes = ''; for (var i = 0; i < 6; i++) holes += '<button class="s9-hole" type="button" data-i="' + i + '" aria-label="地鼠洞 ' + (i + 1) + '"><img src="' + DIR + 'hole.webp" alt=""><div class="s9-win"><div class="s9-mole"><div class="s9-sign"><img alt=""></div><img class="s9-body" src="' + DIR + 'mole.webp" alt="">' + DAZED + '</div></div><img class="s9-front" src="' + DIR + 'front.webp" alt=""><span class="s9-haha">哈哈！</span></button>';
     root.innerHTML = '<div id="s9-stage"><div id="s9-map" class="s5-screen"><img class="s5-bg" id="s9-bg" alt=""><div id="s9-nodes"></div><button class="s9-next" id="s9-next" type="button"></button><button class="wm-inmap" id="s9-wm" type="button" aria-label="大地圖">🗺️ 大地圖</button>' +
       '<div class="s5-dock" role="toolbar" aria-label="功能列">' + DOCK.map(function (d) { return '<button class="s5-dock-btn" type="button" data-label="' + d[0] + '" aria-label="' + d[0] + '"><img src="' + img(d[1]) + '" alt=""></button>'; }).join('') + '</div>' +
@@ -359,7 +359,7 @@
   })();
   window.BraveMole = { layer: function () { return LAYER; }, open: open, close: close, words: wordList, _state: function () { return S; } };
 
-  // 試玩入口：地圖上方按鈕；第四層地圖的「宇宙世界」也可以進來
+  // 正式入口：天空之島第四層地圖的「宇宙世界」、大地圖選單；測試網址（關卡全開放）另有地圖上方按鈕
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#s8-next') && window.BraveSky4.allDone()) { e.preventDefault(); e.stopPropagation(); open(1); } }, true);
-  (function entry() { if (!document.body || !A() || !A().get() || !SH()) return setTimeout(entry, 200); var b = document.createElement('button'); b.id = 's9-enter'; b.type = 'button'; b.textContent = '🚀 宇宙世界試玩'; b.addEventListener('click', function () { open(1); }); document.body.appendChild(b); })();
+  (function entry() { if (!document.body || !A() || !A().get() || !SH()) return setTimeout(entry, 200); if (!window.BRAVE_UNLOCK_ALL) return; var b = document.createElement('button'); b.id = 's9-enter'; b.type = 'button'; b.textContent = '🚀 宇宙世界試玩'; b.addEventListener('click', function () { open(1); }); document.body.appendChild(b); })();
 })();

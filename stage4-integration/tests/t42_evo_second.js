@@ -6,10 +6,10 @@ let pass=0,fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);c?pass++:f
   await p.goto('http://localhost:8766/preview-sky/index.html'); await p.waitForTimeout(800); await p.evaluate(()=>localStorage.clear()); await p.reload(); await p.waitForTimeout(6000);
   const IDS=await p.evaluate(()=>BraveEvolve.bases);
   const kt=await p.evaluate(()=>__braveApi.kt);
-  ok(IDS.length===31&&IDS.every(i=>kt[i+'_evo2']&&kt[i+'_evo2'].hp>kt[i+'_evo'].hp&&kt[i+'_evo2'].atk>kt[i+'_evo'].atk&&kt[i+'_evo2'].s.length===2&&kt[i+'_evo2'].n&&kt[i+'_evo2'].t===kt[i].t),'31 隻第二次進化資料齊全：屬性相同、數值比第一次進化高');
-  ok(new Set(IDS.map(i=>kt[i+'_evo2'].n)).size===31,'31 個名字都不重複');
+  ok(IDS.length===40&&IDS.every(i=>kt[i+'_evo2']&&kt[i+'_evo2'].hp>kt[i+'_evo'].hp&&kt[i+'_evo2'].atk>kt[i+'_evo'].atk&&kt[i+'_evo2'].s.length===2&&kt[i+'_evo2'].n&&kt[i+'_evo2'].t===kt[i].t),'40 隻第二次進化資料齊全：屬性相同、數值比第一次進化高');
+  ok(new Set(IDS.map(i=>kt[i+'_evo2'].n)).size===40,'40 個名字都不重複');
   const imgs=await p.evaluate(async ids=>{const r=[];for(const i of ids){const u=__braveApi.img('/game/'+i+'_evo2.png');const res=await fetch(u);r.push(res.ok&&/webp/.test(u));}return r;},IDS);
-  ok(imgs.every(Boolean),'31 張第二次進化圖都能載入（WebP）');
+  ok(imgs.every(Boolean),'40 張第二次進化圖都能載入（WebP）');
   ok(await p.evaluate(ids=>ids.every(i=>BraveEvolve.next(i)===i+'_evo'&&BraveEvolve.next(i+'_evo')===i+'_evo2'&&!BraveEvolve.next(i+'_evo2')),IDS),'進化路線：基本型 → 第一次進化 → 第二次進化（第二次進化後不再進化）');
   // 從頭走一次：收服 10 隻狐狸 → 進化兩次 → 2 隻九尾狐 → 第二次進化
   await p.evaluate(()=>{BraveSky.close(); const s=__braveApi.get(); __braveApi.set(Object.assign({},s,{lead:'fox',mons:{fox:80},seen:Object.assign({},s.seen,{fox:1})})); localStorage.setItem('bpmf-catches-v1',JSON.stringify({v:1,seeded:true,counts:{fox:10}}));});

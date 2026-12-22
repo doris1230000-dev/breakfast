@@ -127,13 +127,18 @@ def main():
                 sys.exit('patch %s: expected 1 match, found %d' % (name, s.count(o)))
             s = s.replace(o, n)
             print('ok', name)
-    if '--space' in sys.argv:  # 宇宙世界 9 隻新怪獸（目前只加進測試網址）
+    if '--space' in sys.argv:  # 宇宙世界 9 隻新怪獸
         for name, old, new in SPACE_PATCHES:
             o, n = esc(old), esc(new)
             if s.count(o) != 1:
                 sys.exit('patch %s: expected 1 match, found %d' % (name, s.count(o)))
             s = s.replace(o, n)
             print('ok', name)
+        global INJECT_HEAD5, INJECT_BODY5
+        k5 = '<link rel="stylesheet" href="stage8/stage8.css">'; b5 = '<script src="stage8/stage8.js"></script>'
+        assert k5 in INJECT_HEAD5 and b5 in INJECT_BODY5
+        INJECT_HEAD5 = INJECT_HEAD5.replace(k5, k5 + '<link rel="stylesheet" href="stage9/stage9.css">')
+        INJECT_BODY5 = INJECT_BODY5.replace(b5, b5 + '<script src="stage9/stage9.js"></script>')
     parent = '--parent' in sys.argv  # 家長測試專區：輸出到 parent/index.html
     if parent:
         preview = True

@@ -74,7 +74,7 @@
 #s9 .wm-inmap{top:26px}
 .wm-item.wm-space{background:linear-gradient(#a06ae0,#6a3ab8);box-shadow:0 6px 0 #43207e}
 .wm-item.wm-space.wm-lock{background:linear-gradient(#b8b8b8,#8a8a8a);box-shadow:0 6px 0 #5a5a5a}
-#wm .wm-space{font-size:25px;white-space:nowrap}
+#wm .wm-space{flex:1 1 0;min-width:0;padding:10px 6px;font-size:25px;white-space:nowrap}#wm .wm-space small{font-size:18px}#wm .wm-space.wm-lock{font-size:22px}
 
 /* 太空船裝貨 */
 #s9-ship{position:absolute;left:325px;top:196px;width:950px;height:640px;z-index:5}
