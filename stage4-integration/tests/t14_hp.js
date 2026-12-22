@@ -42,6 +42,6 @@ async function pick(p,right,times){ return p.evaluate(([r,t])=>{const S=BraveSta
   await p.evaluate(()=>BraveStage4.open('高級')); await p.waitForTimeout(300); await p.evaluate(()=>document.getElementById('s4-st-go').click());
   for(let i=0;i<20;i++){ await ready(p); if(await p.evaluate(()=>document.getElementById('s4-result').classList.contains('s4-show'))) break; const q=await p.evaluate(()=>BraveStage4._debug.state().q); await pick(p,true,1); await p.waitForFunction(q=>{const S=BraveStage4._debug.state(); return S.q>q||document.getElementById('s4-result').classList.contains('s4-show')},q,{timeout:60000}); }
   await p.waitForTimeout(1500); await p.screenshot({path:SP+'H_world.png'});
-  ok(await p.evaluate(()=>BraveStage4.world.has('sky')),'第四階段完成 → 天空浮島王國解鎖');
-  await p.evaluate(()=>document.getElementById('s4-world-go').click()); await p.waitForTimeout(300); await p.screenshot({path:SP+'H_map.png'});
+  // 新規則：高級之後是森林龍魔王關，打敗森林龍才解鎖天空之島（詳見 t44_forest_dragon.js）
+  ok(await p.evaluate(()=>!BraveStage4.world.has('sky')&&!BraveStage4.isLocked('森林龍')),'打贏高級 → 開通森林龍（天空之島要打敗森林龍才解鎖）');
   console.log(errs.join('\n')||'no page errors'); await b.close(); })();
