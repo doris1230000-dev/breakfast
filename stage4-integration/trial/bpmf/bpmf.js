@@ -51,11 +51,12 @@
   };
   // 聽起來太像的不會同時出現
   var ALIKE = [['ㄓ', 'ㄗ'], ['ㄔ', 'ㄘ'], ['ㄕ', 'ㄙ'], ['ㄋ', 'ㄌ'], ['ㄌ', 'ㄖ'], ['ㄈ', 'ㄏ'], ['ㄢ', 'ㄤ'], ['ㄣ', 'ㄥ'], ['ㄛ', 'ㄜ'], ['ㄧㄢ', 'ㄧㄤ'], ['ㄧㄝ', 'ㄩㄝ']];
-  // 完成後三選一（怪獸：遊戲裡原有的基本型；宇宙怪獸只會在宇宙世界的寶箱抽到）
+  // 完成後三選一：四種獎品每次隨機放三種（怪獸：遊戲裡原有的基本型；宇宙怪獸只會在宇宙世界的寶箱抽到）
   var PRIZES = [
     { id: 'gold_food', gold: 200, food: 10, text: '200 金幣 ＋ 10 份怪獸食物' },
     { id: 'monster', mon: 1, text: '隨機 1 隻怪獸' },
-    { id: 'balls', balls: 5, text: '5 顆衝擊球' }
+    { id: 'balls', balls: 5, text: '5 顆衝擊球' },
+    { id: 'potion', potion: 5, text: '5 瓶紅色藥水' }
   ];
   var COSMIC = ['star_baby', 'nebula_owl', 'bubble_fish', 'clock_beast', 'origami_bird', 'lantern_beast', 'dice_beast', 'umbrella_beast', 'peacock_beast'];
 
@@ -197,6 +198,7 @@
   function pool(id) { var kt = A().kt, l = window.BraveEvolve ? window.BraveEvolve.bases : []; return l.filter(function (m) { return kt[m] && (/^space/.test(id) || COSMIC.indexOf(m) < 0); }); }
   function icons(p, mon) {
     if (p.mon) return mon ? '<img class="bp-mon" src="' + SH().img('/game/' + mon + '.png') + '" alt="">' : '<em>❓</em>';
+    if (p.potion) return '<img src="stage4/img/potion_red.webp" alt="">';
     return (p.gold ? COIN + '<em>🍖</em>' : '<img src="' + SH().img('/game/ball-shock.png') + '" alt="">');
   }
   function give(p) {
@@ -206,6 +208,7 @@
       n.mons = Object.assign({}, v.mons); if (first) n.mons[mon] = 0; n.seen = Object.assign({}, v.seen); n.seen[mon] = 1;
     }
     var d = load(); d.opened[S.id] = { prize: p.id, mon: mon || undefined, at: Date.now() }; d.recent = S.list.map(function (x) { return x.zh; }).concat(d.recent).slice(0, 8); save(d);
+    if (p.potion) SH().HP.addItem('potion_red', p.potion);
     a.set(n); if (mon && window.__braveCatch) window.__braveCatch(mon);
     return { mon: mon, text: mon ? a.kt[mon].n + (first ? ' 加入了你的隊伍！' : ' 又來了一隻！') : p.text };
   }
@@ -216,6 +219,7 @@
       var ov = document.createElement('div'), rows = '', a = A(); ov.className = 'reward-overlay bp-popup'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', '打開寶箱！');
       if (p.gold) rows += row(COIN, p.gold, '金幣'); if (p.food) rows += row('<em>🍖</em>', p.food, '怪獸食物');
       if (p.balls) rows += row('<img src="' + SH().img('/game/ball-shock.png') + '" alt="">', p.balls, '衝擊球');
+      if (p.potion) rows += row('<img src="stage4/img/potion_red.webp" alt="">', p.potion, '紅色藥水');
       if (r.mon) rows = '<img class="bp-popmon" src="' + SH().img('/game/' + r.mon + '.png') + '" alt=""><div class="reward-row"><span class="reward-text"><b>' + a.kt[r.mon].n + '</b><br>' + r.text.slice(a.kt[r.mon].n.length + 1) + '</span></div>';
       ov.innerHTML = '<div class="reward-card"><div class="reward-title">打開寶箱！</div>' + rows + '<button type="button" class="reward-btn">太棒了！</button></div>';
       document.body.appendChild(ov); var b = ov.querySelector('.reward-btn'), t0 = Date.now(), shut = false;
@@ -223,7 +227,7 @@
     });
   }
   function prize() {
-    var me = S, ps = SH().shuffle(PRIZES.slice()), box = $('bp-result'); S.prizes = ps;
+    var me = S, ps = SH().shuffle(PRIZES.slice()).slice(0, 3), box = $('bp-result'); S.prizes = ps;
     box.innerHTML = '<div class="s5-card-big"><div class="s5-ribbon">🎁 來抽寶箱！</div><div class="bp-ptitle" id="bp-ptitle">注音都拼對了！選一個寶箱打開吧！</div><div class="bp-picks">' + ps.map(function (p, i) {
       return '<button class="bp-pick" type="button" aria-label="寶箱 ' + (i + 1) + '"><img class="bp-pbox" src="' + DIR + 'chest.webp" alt=""><div class="bp-pin"></div><b></b></button>';
     }).join('') + '</div><button class="s5-btn s5-go" id="bp-ok" type="button">太好了！</button></div>';
