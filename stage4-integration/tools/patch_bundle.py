@@ -284,10 +284,24 @@ SPACE_MONS = [
  ('umbrella_beast','星環雨傘獸','水',130,23,'星環旋轉','彩傘護盾','頭頂彩色透明小傘，身邊圍繞著旋轉的光環。'),
  ('peacock_beast','星羽孔雀獸','風',145,26,'星羽開屏','星河之舞','展開星河尾羽的小孔雀，每片尾羽都有不同顏色的星球。'),
 ]
+for _m in SPACE_MONS:
+    ORIG[_m[0]] = (_m[2], _m[3], _m[4])
+# 宇宙怪獸進化（收服 5 隻；使用者提供的進化圖目前只有這一階）
+SPACE_EVOS = [
+ ('star_baby','星環耀星王','星環飛射','金星風暴','被金色星環圍繞的耀星王，轉一圈就灑下滿天星星。'),
+ ('nebula_owl','星冠梟皇','星冠羽刃','星雲之眼','戴著藍寶石星冠的貓頭鷹皇，翅膀像星雲一樣閃亮。'),
+ ('bubble_fish','銀河幻鰭魚王','幻鰭水流','銀河泡泡','尾鰭像銀河一樣飄動的魚王，身上掛著金色星星。'),
+ ('clock_beast','時空星鐘王','星鐘重擊','時光暫停','穿上星星鎧甲的鬧鐘王，鈴鐺一響時間就變慢。'),
+ ('origami_bird','星晶摺翼鳥王','晶翼飛刃','星空摺舞','翅膀像藍水晶的摺紙鳥王，飛過的地方會留下星光。'),
+ ('lantern_beast','星河燈靈王','星河燈火','銀河治癒','被星河絲帶圍繞的燈靈王，溫暖的光能照亮整片宇宙。'),
+ ('dice_beast','幻星機甲骰王','機甲翻滾','幸運星爆','變成星星機甲的骰子王，螢幕上的笑臉會帶來好運。'),
+ ('umbrella_beast','星海傘靈后','星海水旋','彩傘結界','撐著星海大傘的傘靈后，裙襬像水母一樣輕輕飄動。'),
+ ('peacock_beast','星羽孔雀皇','星羽光輪','銀河開屏','展開華麗星河尾羽的孔雀皇，頭上戴著星球花冠。'),
+]
 SPACE_PATCHES = [
-    ('space-list', '"horndino","magicdragon",', '"horndino","magicdragon",' + ''.join('"%s",' % m[0] for m in SPACE_MONS)),
-    ('space-data', 'kt={fox_evo:{', 'kt={' + ''.join('%s:{id:"%s",n:"%s",t:"%s",fx:"%s",hp:%d,atk:%d,s:["%s","%s"],d:"%s"},' % (m[0], m[0], m[1], m[2], FX[m[2]], m[3], m[4], m[5], m[6], m[7]) for m in SPACE_MONS) + 'fox_evo:{'),
-    ('space-img', '__img(p){return __I[p]||(', '__img(p){return __I[p]||(/^\\/game\\/(' + '|'.join(m[0] for m in SPACE_MONS) + ')\\.png$/.test(p)?"stage9/mon/"+p.slice(6,-4)+".webp":'),
+    ('space-list', '"horndino","magicdragon",', '"horndino","magicdragon",' + ''.join('"%s",' % i for i in [m[0] for m in SPACE_MONS] + [e[0] + '_evo' for e in SPACE_EVOS])),
+    ('space-data', 'kt={fox_evo:{', 'kt={' + ''.join('%s:{id:"%s",n:"%s",t:"%s",fx:"%s",hp:%d,atk:%d,s:["%s","%s"],d:"%s"},' % (m[0], m[0], m[1], m[2], FX[m[2]], m[3], m[4], m[5], m[6], m[7]) for m in SPACE_MONS) + ''.join(_evo_entry(e) for e in SPACE_EVOS) + 'fox_evo:{'),
+    ('space-img', '__img(p){return __I[p]||(', '__img(p){return __I[p]||(/^\\/game\\/(' + '|'.join(m[0] for m in SPACE_MONS) + ')(_evo)?\\.png$/.test(p)?"stage9/mon/"+p.slice(6,-4)+".webp":'),
 ]
 
 

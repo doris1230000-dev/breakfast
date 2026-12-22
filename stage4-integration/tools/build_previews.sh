@@ -15,6 +15,6 @@ for m in stage4 stage5 stage6 stage7 stage8 skychest words wordcard; do rm -rf "
 rm -rf /home/user/brave/preview-all/stage9; cp -r trial/stage9 preview-all/stage9
 python3 - <<'PY'
 p='preview-all/index.html';s=open(p,encoding='utf-8').read();k='<script src="stage8/stage8.js"></script>'
-assert s.count(k)==1;open(p,'w',encoding='utf-8').write(s.replace(k,k+'<link rel="stylesheet" href="stage9/stage9.css"><script src="stage9/stage9.js"></script>'))
+assert s.count(k)==1;open(p,'w',encoding='utf-8').write(s.replace(k,k+'<link rel="stylesheet" href="stage9/stage9.css"><script src="stage9/stage9.js"></script>').replace('<script src="stage4/preview.js"></script>','<script src="stage4/preview.js"></script><script src="stage9/gift.js"></script>'))
 PY
 echo built

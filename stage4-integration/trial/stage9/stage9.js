@@ -14,6 +14,8 @@
   // 宇宙世界各層的 3 隻新怪獸（規則同天空之島：第 1／3／5 關依序、第 7 關三隻隨機、其他關舊怪獸與前面各層的怪獸隨機）
   var LAYER = 1, SPACE_NEW = { 1: ['thunder_drum', 'molten_salamander', 'vine_spider'], 2: ['star_baby', 'nebula_owl', 'bubble_fish'], 3: ['clock_beast', 'origami_bird', 'lantern_beast'], 4: ['dice_beast', 'umbrella_beast', 'peacock_beast'] };
   for (var sl in SPACE_NEW) window.BraveSky.skyNew[4 + +sl] = SPACE_NEW[sl]; // 接在天空之島 1～4 層後面
+  // 第二～四層的 9 隻加入可進化名單（收服 5 隻）
+  [2, 3, 4].forEach(function (L) { SPACE_NEW[L].forEach(function (id) { var b = window.BraveEvolve && window.BraveEvolve.bases; if (b && b.indexOf(id) < 0) b.push(id); }); });
   function foeFor(n) { return window.BraveSky.foeFor(4 + LAYER, n); }
   function prog() { var d = null; try { d = JSON.parse(localStorage.getItem(PROG_KEY) || 'null'); } catch (e) {} return d && d.stars ? d : { v: 1, stars: {} }; }
   function isLocked(n) { return !window.BRAVE_UNLOCK_ALL && n > 1 && !prog().stars[n - 1]; } // 測試網址：七關全開放
