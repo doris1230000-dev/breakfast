@@ -11,13 +11,10 @@
   // 地圖圖片上星星列的位置（1600×900）
   var NODES = [[100, 371], [298, 424], [485, 369], [687, 321], [871, 409], [1057, 376], [1245, 427]];
   var DOCK = [['設定', '/assets/ui/buttons/07_settings.png'], ['背包', '/assets/ui/buttons/08_backpack.png'], ['夥伴', '/assets/ui/buttons/09_companion.png'], ['商店', '/assets/ui/buttons/10_shop.png']];
-  // 宇宙世界第一層的怪獸：1-1／1-3／1-5 固定；1-2／1-4／1-6 各 3 隻輪流；1-7 全部 12 隻。還沒收服的優先出現
-  var FOES = { 1: ['thunder_drum'], 2: ['star_baby', 'nebula_owl', 'bubble_fish'], 3: ['molten_salamander'], 4: ['clock_beast', 'origami_bird', 'lantern_beast'], 5: ['vine_spider'], 6: ['dice_beast', 'umbrella_beast', 'peacock_beast'] };
-  FOES[7] = [].concat(FOES[1], FOES[2], FOES[3], FOES[4], FOES[5], FOES[6]);
-  function foeFor(n) {
-    var a = A(), m = a.get().mons || {}, all = FOES[n].filter(function (id) { return a.kt[id]; }), nw = all.filter(function (id) { return m[id] == null; }), l = nw.length ? nw : all;
-    return l[Math.floor(Math.random() * l.length)] || 'fox';
-  }
+  // 宇宙世界各層的 3 隻新怪獸（規則同天空之島：第 1／3／5 關依序、第 7 關三隻隨機、其他關舊怪獸與前面各層的怪獸隨機）
+  var LAYER = 1, SPACE_NEW = { 1: ['thunder_drum', 'molten_salamander', 'vine_spider'], 2: ['star_baby', 'nebula_owl', 'bubble_fish'], 3: ['clock_beast', 'origami_bird', 'lantern_beast'], 4: ['dice_beast', 'umbrella_beast', 'peacock_beast'] };
+  for (var sl in SPACE_NEW) window.BraveSky.skyNew[4 + +sl] = SPACE_NEW[sl]; // 接在天空之島 1～4 層後面
+  function foeFor(n) { return window.BraveSky.foeFor(4 + LAYER, n); }
   function prog() { var d = null; try { d = JSON.parse(localStorage.getItem(PROG_KEY) || 'null'); } catch (e) {} return d && d.stars ? d : { v: 1, stars: {} }; }
   function isLocked(n) { return !window.BRAVE_UNLOCK_ALL && n > 1 && !prog().stars[n - 1]; } // 測試網址：七關全開放
   var OLD = ['ball', 'bed', 'book', 'car', 'chair', 'cup', 'ear', 'fish', 'fork', 'juice', 'milk', 'nose', 'plate', 'rabbit', 'shoes', 'socks', 'spoon', 'table', 'water'];
