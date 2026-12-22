@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>汽水小隊</title>
-<meta name="claude:search" content="汽水小隊 is an original bubble-trapping platform action game set in a Taiwanese night market. One or two players on one keyboard move soda-bottle heroes, trap runaway food in fizz bubbles, then bump the bubbles to pop them across ten stages with a boss. Illustrated night scene with lanterns and awnings. Also: bubble platformer, co-op arcade game, 泡泡遊戲, 雙人闖關.">
+<meta name="claude:search" content="汽水小隊 is an original bubble-trapping platform action game set in a Taiwanese night market. Made for phones with a drag joystick and big buttons, or two players on one keyboard; you move soda-bottle heroes, trap runaway food in fizz bubbles, then bump the bubbles to pop them across ten stages with a boss. Illustrated night scene with lanterns and awnings. Also: bubble platformer, co-op arcade game, 泡泡遊戲, 雙人闖關.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap">
 <style>
@@ -17,7 +17,7 @@ body{margin:0;background:var(--night);color:var(--cream);font:500 16px/1.5 "Noto
 #awn{height:16px;background:repeating-linear-gradient(90deg,var(--red) 0 26px,var(--cream) 26px 52px);border-bottom:3px solid #0004}
 #stage{position:relative}
 canvas{display:block}
-#menu{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px;background:#150d3399;text-align:center;overflow:auto}
+#menu{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:10px;padding:10px;background:#150d3399;text-align:center;overflow:auto}
 #menu[hidden]{display:none}
 h1{margin:0;font-weight:900;font-size:clamp(32px,8vw,52px);line-height:1.05;text-shadow:0 4px 0 #7a1527}
 p{margin:0;max-width:34em;font-size:15px}
@@ -29,11 +29,18 @@ button:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
 #lv button{padding:0;background:#3a2a78}
 #lv button:disabled{opacity:.35;cursor:default}
 #hud button{min-height:44px;padding:0 10px;background:#0003;font-size:14px}
-#pad{display:none;width:100%;max-width:680px;padding:10px 14px;justify-content:space-between;touch-action:none}
-#pad div{display:flex;gap:8px;align-items:center}
-#pad button{width:clamp(50px,15vw,68px);height:62px;padding:0;background:#3a2a78;touch-action:none}
-#pad .go{background:var(--mint);border-radius:50%}
-@media(pointer:coarse){#pad{display:flex}.kb{display:none}}
+#pad{display:none;position:relative;width:100%;max-width:680px;touch-action:none;-webkit-touch-callout:none}
+#stick{position:absolute;left:22px;bottom:24px;width:132px;height:132px;border-radius:50%;background:#3a2a78;pointer-events:none}
+#stick svg{position:absolute;inset:0;width:100%;height:100%;fill:#b9a8ff}
+#knob{position:absolute;left:38px;top:38px;width:56px;height:56px;border-radius:50%;background:var(--cream);box-shadow:0 4px 0 #0005}
+#pad button{position:absolute;padding:0;border-radius:50%;touch-action:none;display:grid;place-items:center;box-shadow:0 5px 0 #0005}
+#pad button.on{transform:translateY(4px);box-shadow:none;filter:brightness(1.2)}
+#pad svg{fill:currentColor}
+#bs{right:18px;bottom:22px;width:96px;height:96px}
+#bj{right:104px;bottom:108px;width:80px;height:80px;background:#e08a2c}
+.th{display:none}
+@media(pointer:coarse){#pad{display:block;flex:1;min-height:216px;max-height:300px}.kb{display:none}.th{display:block}body{touch-action:none}#lv{flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;max-width:100%;flex:none;touch-action:pan-x}#lv button{flex:none}#menu{touch-action:pan-y}}
+@media(pointer:coarse) and (orientation:landscape){#pad{position:fixed;inset:0;max-width:none;max-height:none;min-height:0;pointer-events:none}#pad button{pointer-events:auto}#stick{left:max(14px,env(safe-area-inset-left))}#bs{right:max(14px,env(safe-area-inset-right));width:84px;height:84px}#bj{right:max(18px,env(safe-area-inset-right));bottom:122px;width:76px;height:76px}#hud button{min-height:44px}#awn{height:8px}#hud{padding-block:0}#menu{z-index:2}}
 @media(max-width:480px){#hud{font-size:13px;gap:4px 8px}p{font-size:13px}#menu{gap:6px}}
 </style>
 </head>
@@ -43,13 +50,17 @@ button:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
 <div id="awn"></div>
 <div id="stage"><canvas id="c"></canvas>
 <div id="menu"><h1 id="mt">汽水小隊</h1><p id="mp"></p><div class="row" id="mb"></div><div class="row" id="lv"></div>
-<p class="kb" id="mk">1P：A D 移動、W 跳、S 下跳、F 或空白鍵吐泡泡<br>2P：方向鍵移動與跳、句號或 Enter 吐泡泡（單人時兩組都能用）</p></div></div>
+<p class="kb" id="mk">1P：A D 移動、W 跳、S 下跳、F 或空白鍵吐泡泡<br>2P：方向鍵移動與跳、句號或 Enter 吐泡泡（單人時用方向鍵加空白鍵也可以）</p>
+<p class="th">左手按住畫面拖曳：左右移動、往上跳、往下穿過平台<br>右手：箭頭鍵跳、泡泡鍵吐泡泡（按住可連吐）</p></div></div>
 </main>
-<div id="pad"><div><button data-k="l">左</button><button data-k="r">右</button><button data-k="d">下</button></div><div><button data-k="j">跳</button><button data-k="s" class="go">泡泡</button></div></div>
+<div id="pad"><div id="stick"><svg viewBox="0 0 132 132"><path d="M8 66l16-13v26zM124 66l-16-13v26zM66 8l13 16H53zM66 124l13-16H53z"/></svg><div id="knob"></div></div>
+<button id="bj" data-k="b" aria-label="跳"><svg width="40" height="40" viewBox="0 0 40 40"><path d="M20 4l15 17h-9v14H14V21H5z"/></svg></button>
+<button id="bs" data-k="s" class="go" aria-label="吐泡泡"><svg width="54" height="54" viewBox="0 0 54 54"><circle cx="22" cy="30" r="17"/><circle cx="43" cy="16" r="8"/><circle cx="29" cy="7" r="4"/><circle cx="16" cy="24" r="4" fill="#5fe0c8"/></svg></button></div>
 <script>
 {
 const $=i=>document.getElementById(i), W=640,H=448,T=32,FLOOR=13,L=16,R=W-16,TAU=Math.PI*2;
 const c=$('c'),g=c.getContext('2d'),rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const phone=matchMedia('(pointer: coarse)').matches;
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- 關卡：p = [列, 起始格, 結束格]；e = [種類, 格, 列] ---------- */
@@ -110,14 +121,22 @@ function gain(p,n){p.score+=n;if(p.score>=p.next){p.next+=40000;p.lives++;text('
 
 /* ---------- 輸入 ---------- */
 const K={},TP={};
+let stick=null;
+const knob=(x,y)=>{$('knob').style.transform=`translate(${x}px,${y}px)`};
+/* 滑動搖桿：左半邊任何位置按下即為中心，拖曳超過範圍時中心會跟著手指 */
+addEventListener('pointerdown',e=>{if(mode!='play'||e.pointerType=='mouse'||stick||e.clientX>innerWidth*.55||e.target.closest('button'))return;e.preventDefault();audio();stick={id:e.pointerId,x:e.clientX,y:e.clientY}});
+addEventListener('pointermove',e=>{if(!stick||e.pointerId!=stick.id)return;let x=e.clientX-stick.x,y=e.clientY-stick.y;const d=Math.hypot(x,y),m=38;if(d>m){stick.x+=x*(1-m/d);stick.y+=y*(1-m/d);x*=m/d;y*=m/d}
+ TP.l=x<-9;TP.r=x>9;TP.j=y<-24;TP.d=y>27;knob(x,y)});
+for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(stick&&e.pointerId==stick.id){stick=null;TP.l=TP.r=TP.j=TP.d=0;knob(0,0)}});
+addEventListener('contextmenu',e=>e.pointerType=='touch'&&e.preventDefault());
 const key=(p,k)=>{const a={l:'KeyA',r:'KeyD',j:'KeyW',d:'KeyS',s:'KeyF',s2:'Space'},b={l:'ArrowLeft',r:'ArrowRight',j:'ArrowUp',d:'ArrowDown',s:'Period',s2:'Enter'};
- const q=m=>K[m[k]]||(k=='s'&&K[m.s2]);return p.i?q(b):q(a)||TP[k]||(!two&&q(b))};
+ const q=m=>K[m[k]]||(k=='s'&&K[m.s2]);return p.i?q(b):q(a)||TP[k]||(k=='j'&&TP.b)||(!two&&q(b))};
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(mode=='play'){if(/^(Arrow|Space|Enter)/.test(e.code))e.preventDefault();K[e.code]=1}
  if(!e.repeat){if(e.code=='KeyP'||e.code=='Escape')pause();if(e.code=='KeyM')mute()}});
 addEventListener('keyup',e=>{K[e.code]=0});
-const release=()=>{for(const k in K)K[k]=0;for(const k in TP)TP[k]=0};
+const release=()=>{for(const k in K)K[k]=0;for(const k in TP)TP[k]=0;stick=null;knob(0,0)};
 addEventListener('blur',()=>{release();if(mode=='play')pause()});
-document.querySelectorAll('#pad button').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();audio();TP[k]=1});for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,()=>TP[k]=0);b.addEventListener('contextmenu',e=>e.preventDefault())});
+document.querySelectorAll('#pad button').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();audio();TP[k]=1;b.classList.add('on')});for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,()=>{TP[k]=0;b.classList.remove('on')});b.addEventListener('contextmenu',e=>e.preventDefault())});
 
 /* ---------- 泡泡 ---------- */
 function burst(b,p,n=[0]){if(b.gone)return;b.gone=true;spark(b.x,b.y,b.e?14:7,b.e?'#fff1d6':COL[b.p].b);
@@ -190,7 +209,7 @@ function tick(){t++;if(shake)shake--;
 function hud(){const s=p=>p?(p.i+1)+'P '+p.score+'　剩 '+p.lives+' 瓶':'';$('s1').textContent=s(P[0]);$('s2').textContent=two?s(P[1]):'最高 '+save.best;$('sl').textContent=P.length?(lv+1)+' / '+LV.length:''}
 function menu(title,msg,btns,levels){$('mt').textContent=title;$('mp').textContent=msg;$('mb').replaceChildren(...btns.map(([s,f],i)=>{const b=document.createElement('button');b.textContent=s;if(!i)b.className='go';b.onclick=f;return b}));
  $('lv').replaceChildren(...(levels?LV.map((l,i)=>{const b=document.createElement('button');b.textContent=i+1;b.title=l.n;b.setAttribute('aria-label','第 '+(i+1)+' 關 '+l.n);b.disabled=i>=save.open;b.onclick=()=>start(i,two?2:1);return b}):[]));$('menu').hidden=false;$('mb').firstChild.focus({preventScroll:true});hud()}
-function home(){mode='menu';release();P=[];two=false;lv=0;map=[];E=[];B=[];I=[];S=[];F=[];D=[];demo();menu('汽水小隊','吐泡泡困住逃跑的食材，再撞破泡泡收服牠們。泡泡靠在一起時會連爆，分數翻倍！',[['單人開始',()=>start(0,1)],['雙人合作',()=>start(0,2)]],true)}
+function home(){mode='menu';release();P=[];two=false;lv=0;map=[];E=[];B=[];I=[];S=[];F=[];D=[];demo();menu('汽水小隊','吐泡泡困住逃跑的食材，再撞破泡泡收服牠們。泡泡靠在一起時會連爆，分數翻倍！',[['開始玩',()=>start(0,1)],...(phone?[]:[['雙人合作',()=>start(0,2)]])],true)}
 function demo(){map=Array.from({length:14},(_,r)=>Array(20).fill(r==FLOOR));LV[0].p.forEach(([r,a,b])=>{for(let x=a;x<=b;x++)map[r][x]=true});paint()}
 function pause(){if(mode=='play'){mode='pause';release();menu('暫停','第 '+(lv+1)+' 關 '+LV[lv].n,[['繼續',()=>{audio();mode='play';$('menu').hidden=true}],['重玩本關',()=>load(lv)],['回主選單',home]])}else if(mode=='pause'){mode='play';$('menu').hidden=true}}
 function over(win){mode='over';release();store();const s=P.map(p=>(p.i+1)+'P '+p.score+' 分').join('、');if(win)SFX.pow();
@@ -251,7 +270,7 @@ function draw(){g.setTransform(1,0,0,1,0,0);g.drawImage(bg,0,0);const k=shake&&!
  if(mode=='menu'){hero({i:0,x:70,y:416,dir:1,g:1,vx:0,walk:0});hero({i:1,x:570,y:416,dir:-1,g:1,vx:0,walk:0});foe({k:'chili',dir:1,a:now/200},112,114,0);foe({k:'rice',dir:-1,a:now/200},528,114,0);bub({x:160,y:390,r:20,p:0,a:now/500,life:900,e:{k:'garlic',dir:1,a:1}});bub({x:486,y:384,r:20,p:1,a:now/480,life:900,e:{k:'corn',dir:-1,a:1}})}}
 
 /* ---------- 尺寸與主迴圈 ---------- */
-function fit(){const pad=$('pad').offsetHeight,top=$('hud').offsetHeight+16,w=Math.floor(Math.min(innerWidth,(innerHeight-pad-top-4)*W/H,1100)),h=Math.floor(w*H/W),d=Math.min(devicePixelRatio||1,2);$('box').style.width=w+'px';c.style.width=w+'px';c.style.height=h+'px';c.width=w*d;c.height=h*d;sc=c.width/W;paint()}
+function fit(){const pad=phone&&innerHeight>=innerWidth?216:0,top=$('hud').offsetHeight+$('awn').offsetHeight,w=Math.floor(Math.min(innerWidth,(innerHeight-pad-top-4)*W/H,1100)),h=Math.floor(w*H/W),d=Math.min(devicePixelRatio||1,2);$('box').style.width=w+'px';c.style.width=w+'px';c.style.height=h+'px';c.width=w*d;c.height=h*d;sc=c.width/W;paint()}
 addEventListener('resize',fit);
 let last=0,acc=0,now=0;
 function loop(n){requestAnimationFrame(loop);acc+=Math.min(100,n-last);last=now=n;while(acc>=16.66){acc-=16.66;if(mode=='play')tick()}music();draw()}
