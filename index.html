@@ -233,6 +233,22 @@ var SHOP=[
 {id:'plant_desk',cat:'small',name:'桌上小盆栽',price:5,zone:'floor',w:.06,ar:1.05,desc:'白色盆子上有一顆小星星的綠色盆栽。'},
 {id:'toast_deco',cat:'small',name:'吐司造型擺飾',price:6,zone:'floor',w:.055,ar:1.12,desc:'抱著愛心的吐司，笑起來好可愛。'},
 {id:'bear_manager',cat:'small',name:'小熊店長公仔',price:8,zone:'floor',w:.065,ar:1.22,desc:'繫著紅蝴蝶結的小熊店長，陪你一起顧店。'},
+/* 第二批裝飾品(1.8) */
+{id:'sofa_wood',cat:'furniture',name:'雙人木製沙發椅',price:8,zone:'floor',w:.17,ar:.66,desc:'鋪著黃色格紋坐墊的雙人沙發，還有一顆星星抱枕。'},
+{id:'counter_cash',cat:'furniture',name:'迷你收銀櫃台',price:10,zone:'floor',w:.17,ar:.75,desc:'有星星收銀機和綠色植物的小櫃台，準備幫客人結帳。'},
+{id:'stool_yellow',cat:'furniture',name:'黃色高腳吧台椅',price:5,zone:'floor',w:.065,ar:1.25,desc:'坐墊圓圓軟軟的黃色高腳椅。'},
+{id:'curtain_check',cat:'walldec',name:'奶油格紋窗簾',price:5,zone:'wall',w:.14,ar:.72,desc:'綁著蝴蝶結的奶油格紋窗簾，窗外是藍天和綠樹。'},
+{id:'lamp_retro',cat:'walldec',name:'復古吊燈',price:6,zone:'wall',ceil:1,w:.09,ar:.98,desc:'黃色格紋燈罩的吊燈，把小店照得暖暖的。'},
+{id:'art_croissant',cat:'walldec',name:'麵包主題掛畫',price:4,zone:'wall',w:.1,ar:.76,desc:'畫著可頌和小愛心的木框掛畫。'},
+{id:'xmas_wreath',cat:'xmas',name:'聖誕花圈',price:5,zone:'wall',w:.08,ar:.91,desc:'綁著紅色蝴蝶結、掛滿小球的聖誕花圈。'},
+{id:'xmas_globe',cat:'xmas',name:'夢幻雪花水晶球',price:7,zone:'floor',w:.06,ar:1.08,desc:'水晶球裡有一間下著雪的薑餅屋。'},
+{id:'xmas_cane',cat:'xmas',name:'糖果拐杖裝飾',price:4,zone:'floor',w:.06,ar:1.05,desc:'兩支紅白糖果拐杖，綁著大大的蝴蝶結。'},
+{id:'sign_menu',cat:'sign',name:'木製懸掛菜單牌',price:9,zone:'wall',w:.15,ar:.57,desc:'畫著叉子和湯匙的木製懸掛菜單牌。'},
+{id:'sign_arrow',cat:'sign',name:'造型方向指示牌',price:6,zone:'floor',w:.1,ar:.82,desc:'有星星的箭頭指示牌，告訴客人往這邊走。'},
+{id:'sign_flags',cat:'sign',name:'彩色三角旗招牌串',price:5,zone:'wall',w:.19,ar:.47,desc:'紅色和格紋的小旗子串，讓小店像在辦派對。'},
+{id:'jar_cookie',cat:'small',name:'餅乾玻璃罐',price:4,zone:'floor',w:.05,ar:1.12,desc:'裝滿小熊餅乾的玻璃罐。'},
+{id:'cup_smile',cat:'small',name:'微笑咖啡杯擺飾',price:3,zone:'floor',w:.055,ar:.83,desc:'有愛心拉花、笑咪咪的咖啡杯。'},
+{id:'basket_bread',cat:'small',name:'麵包藤編籃',price:5,zone:'floor',w:.075,ar:.78,desc:'裝著可頌和法國麵包的藤編籃。'},
 /* 舊版(1.4/1.5)商品：不再販售，但已購買者的倉庫與店面配置完整保留 */
 {id:'table_round',legacy:1,cat:'furniture',name:'可愛圓形餐桌',price:30,zone:'floor',w:.14,ar:.66,desc:'舊版商品。'},
 {id:'chair_star',legacy:1,cat:'furniture',name:'星星造型木椅',price:20,zone:'floor',w:.075,ar:1.17,desc:'舊版商品。'},
@@ -263,7 +279,7 @@ function getP(u){return deco.placed.filter(function(p){return p.uid===u})[0]}
 function earn(n,why){deco.stars+=n;deco.log.unshift({d:iso(new Date()),t:new Date().toISOString(),k:'earn',n:n,why:why});deco.log=deco.log.slice(0,500)}
 function zOf(p,d){return(d.flat?400:d.zone==='wall'?300:1000+Math.round(p.y*1000))+(p.z||0)*30}
 function scl(d,y){return d.zone==='wall'?1:.72+.5*(y-.68)/.255}
-function lim(d,x,y){var hw=d.w*.4;if(d.zone==='wall'){var hh=d.w*d.ar*1.777/2;return[Math.max(.225+hw,Math.min(.795-hw,x)),Math.max(.245+hh,Math.min(.515-hh,y))]}
+function lim(d,x,y){var hw=d.w*.4;if(d.zone==='wall'){var hh=d.w*d.ar*1.777/2;return[Math.max(.225+hw,Math.min(.795-hw,x)),Math.max((d.ceil?.215:.245)+hh,Math.min(.515-hh,y))]}
 y=Math.max(.68,Math.min(.935,y));hw=d.w*scl(d,y)*.4;var xl=y<.78?.22-(y-.66)/.12*.21:.01,xr=y<.76?.80+(y-.66)/.10*.19:.99;return[Math.max(xl+hw,Math.min(xr-hw,x)),y]}
 function setPos(p,d,x,y){var l=lim(d,x,y);p.x=l[0];p.y=l[1]}
 function tfm(d,p){return(d.zone==='wall'?'translate(-50%,-50%)':'translate(-50%,-100%)')+' rotate('+p.r+'deg) scale('+scl(d,p.y).toFixed(3)+')'}
