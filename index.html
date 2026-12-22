@@ -48,6 +48,8 @@ h2.cat{margin:18px 4px 8px;font-size:19px}
 .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .slot{border:3px dashed #e9cf9a;border-radius:16px;min-height:96px;padding:5px;background:#fffaf0;display:flex;flex-direction:column;gap:4px}
 .slot.on,.slot.sel{border-color:var(--gr);background:#eefbe2}
+.slot.fit{border-color:#f6a23c;background:#fff1d6;box-shadow:0 0 0 3px #f6a23c55}
+.gh{font-size:14px;font-weight:800;color:#8a4a16;margin:8px 2px 4px}
 .slot .lb{font-size:12px;font-weight:800;text-align:center}
 .chip{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border-radius:12px;padding:4px 3px;border:1px solid var(--line);font-size:12px;font-weight:700;min-width:0}
 .chip img{width:100%;max-width:48px;aspect-ratio:1;object-fit:contain;flex:none}.chip span{display:block;width:100%;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center;line-height:1.3}
@@ -141,14 +143,16 @@ function rPlan(){var ws=WS(),L=lockedWeek(),h=hdr('規劃一週早餐');
 h+='<div class="wk"><button data-a="wk" data-n="-7" aria-label="上一週">◀</button><input type="date" id="dp" value="'+ws+'" aria-label="選擇開始日期"><button data-a="wk" data-n="7" aria-label="下一週">▶</button></div><div style="margin-top:8px"><button class="btn-w" style="width:100%" data-a="today">回到本週</button></div><div class="range">'+dl(ws,0).replace(/（.）/,'')+' ～ '+dl(ws,4).replace(/（.）/,'')+'</div>';
 h+='<div style="text-align:center;margin-bottom:10px">'+(L?'<span class="badge ok">✅ 本週已確認，庫存已扣除</span>':'<span class="badge no">📝 規劃中・尚未扣庫存</span>')+'</div>';
 h+=missionHtml(ws);
-for(var d=0;d<5;d++){h+='<div class="day"><h3>'+dl(ws,d)+'</h3><div class="slots">';CATS.forEach(function(c){var it=slot(ws,d,c.id);h+='<div class="slot" data-a="slot" data-d="'+d+'" data-c="'+c.id+'"><div class="lb">'+c.ic+' '+c.name+'</div>'+it.map(function(id,i){var f=food(id);return f?'<div class="chip">'+img(f,'')+'<span>'+esc(f.name)+'</span>'+(L?'':'<button data-a="rm" data-d="'+d+'" data-c="'+c.id+'" data-i="'+i+'" aria-label="移除">✕</button>')+'</div>':''}).join('')+'</div>'});h+='</div></div>'}
+for(var d=0;d<5;d++){h+='<div class="day"><h3>'+dl(ws,d)+'</h3><div class="slots">';CATS.forEach(function(c){var it=slot(ws,d,c.id);h+='<div class="slot'+fitCls(c.id)+'" data-a="slot" data-d="'+d+'" data-c="'+c.id+'"><div class="lb">'+c.ic+' '+c.name+'</div>'+it.map(function(id,i){var f=food(id);return f?'<div class="chip">'+img(f,'')+'<span>'+esc(f.name)+'</span>'+(L?'':'<button data-a="rm" data-d="'+d+'" data-c="'+c.id+'" data-i="'+i+'" aria-label="移除">✕</button>')+'</div>':''}).join('')+'</div>'});h+='</div></div>'}
 h+='<div class="row">'+(L?'<button class="btn-rd" data-a="unconf">↩ 取消確認並回補庫存</button>':'<button class="btn-gr" data-a="confirm">✅ 確認本週早餐</button><button class="btn-w" data-a="clear">清空本週</button>')+'</div><button class="btn-w" style="width:100%;margin-top:10px" data-a="go" data-p="stats">📊 看統計</button><button class="btn-w" style="width:100%;margin-top:8px" data-a="menuimg">🖼 儲存本週菜單圖</button><div class="pad"></div>';
 if(!L)h+='<div class="tray" id="tray"><div class="tray-in">'+trayHtml()+'</div></div>';return h}
 function trayHtml(){var l=stock.filter(function(f){return avail(f.id)>0}),s=sel&&food(sel);
-var h='<div class="hint">'+(s?'已選「'+esc(s.name)+'」→ 點上面的格子放入（再點一次取消）':'點選食材再點格子，或按住食材拖到格子')+'</div>';
+var h='<div class="hint">'+(s?'已選「'+esc(s.name)+'」→ 亮橘色的格子可以放（再點一次取消）':'點選食材再點格子，或按住食材拖到格子')+'</div>';
 if(!l.length)return h+'<p class="small">目前可用的食材都已經排完了。</p>';
-return h+'<div class="pk">'+l.map(function(f){return'<div class="fc'+(sel===f.id?' sel':'')+'" data-fid="'+f.id+'">'+img(f,'')+esc(f.name)+'<em>剩 '+avail(f.id)+esc(f.unit)+'</em></div>'}).join('')+'</div>'}
-function refreshTray(){var t=document.querySelector('#tray .tray-in');if(t)t.innerHTML=trayHtml();document.querySelectorAll('.slot').forEach(function(e){e.classList.toggle('sel',!!sel)})}
+return h+ALLC.map(function(c){var it=l.filter(function(f){return f.cat===c.id});if(!it.length)return'';
+return'<div class="gh">'+c.ic+' '+c.name+'</div><div class="pk">'+it.map(function(f){return'<div class="fc'+(sel===f.id?' sel':'')+'" data-fid="'+f.id+'">'+img(f,'')+esc(f.name)+'<em>剩 '+avail(f.id)+esc(f.unit)+'</em></div>'}).join('')+'</div>'}).join('')}
+function fitCls(c){var f=sel&&food(sel);return f&&acc(f.cat,c)?' fit':''}
+function refreshTray(){var t=document.querySelector('#tray .tray-in');if(t)t.innerHTML=trayHtml();document.querySelectorAll('.slot').forEach(function(e){e.classList.toggle('sel',!!sel);e.classList.toggle('fit',!!sel&&!!fitCls(e.dataset.c))})}
 function place(id,d,c){if(lockedWeek()||!food(id))return;var f=food(id);if(avail(id)<=0){toast('「'+f.name+'」這週可用的庫存已經排完了');return}if(!acc(f.cat,c)){var el=document.querySelector('.slot[data-d="'+d+'"][data-c="'+c+'"]');if(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}toast('🙅 '+f.name+'是「'+cname(f.cat)+'」，請放到「'+slotFor(f.cat).name+'」格子');return}wp(WS())[d+'_'+c]=slot(WS(),d,c).concat([id]);sv(K.p,plan);render();awardCheck()}
 function rStats(){var ws=WS(),u=usage(ws),h=hdr('早餐統計結果'),C=conf[ws];
 h+='<div class="wk"><button data-a="swk" data-n="-7">◀</button><div class="range" style="flex:1;margin:0">'+dl(ws,0).replace(/（.）/,'')+' ～ '+dl(ws,4).replace(/（.）/,'')+'</div><button data-a="swk" data-n="7">▶</button></div><div style="text-align:center;margin:8px 0">'+(C?'<span class="badge ok">✅ 已確認（已扣庫存）</span>':'<span class="badge no">📝 尚未確認（未扣庫存）</span>')+'</div>';
