@@ -11,7 +11,13 @@
   // 地圖圖片上星星列的位置（1600×900）
   var NODES = [[100, 371], [298, 424], [485, 369], [687, 321], [871, 409], [1057, 376], [1245, 427]];
   var DOCK = [['設定', '/assets/ui/buttons/07_settings.png'], ['背包', '/assets/ui/buttons/08_backpack.png'], ['夥伴', '/assets/ui/buttons/09_companion.png'], ['商店', '/assets/ui/buttons/10_shop.png']];
-  window.BraveSky.skyNew[5] = ['thunder_drum', 'molten_salamander', 'vine_spider']; // 宇宙世界第一層的 3 隻新怪獸
+  // 宇宙世界第一層的怪獸：1-1／1-3／1-5 固定；1-2／1-4／1-6 各 3 隻輪流；1-7 全部 12 隻。還沒收服的優先出現
+  var FOES = { 1: ['thunder_drum'], 2: ['star_baby', 'nebula_owl', 'bubble_fish'], 3: ['molten_salamander'], 4: ['clock_beast', 'origami_bird', 'lantern_beast'], 5: ['vine_spider'], 6: ['dice_beast', 'umbrella_beast', 'peacock_beast'] };
+  FOES[7] = [].concat(FOES[1], FOES[2], FOES[3], FOES[4], FOES[5], FOES[6]);
+  function foeFor(n) {
+    var a = A(), m = a.get().mons || {}, all = FOES[n].filter(function (id) { return a.kt[id]; }), nw = all.filter(function (id) { return m[id] == null; }), l = nw.length ? nw : all;
+    return l[Math.floor(Math.random() * l.length)] || 'fox';
+  }
   function prog() { var d = null; try { d = JSON.parse(localStorage.getItem(PROG_KEY) || 'null'); } catch (e) {} return d && d.stars ? d : { v: 1, stars: {} }; }
   function isLocked(n) { return !window.BRAVE_UNLOCK_ALL && n > 1 && !prog().stars[n - 1]; } // 測試網址：七關全開放
   var OLD = ['ball', 'bed', 'book', 'car', 'chair', 'cup', 'ear', 'fish', 'fork', 'juice', 'milk', 'nose', 'plate', 'rabbit', 'shoes', 'socks', 'spoon', 'table', 'water'];
@@ -94,7 +100,7 @@
   function gated(l) { var wc = window.BraveWordCard; if (wc && wc.gate) wc.gate(function () { begin(l); }); else begin(l); }
   function begin(l) {
     var a = A(), s = a.get(); if (SH().HP.get(STAGE).hp <= 0) SH().HP.restart(STAGE);
-    var keys = S && S.keys, foe = window.BraveSky.foeFor(5, l.n); // 1-1／1-3／1-5 新怪獸依序，1-7 三隻隨機，其他關舊怪獸隨機
+    var keys = S && S.keys, foe = foeFor(l.n);
     screen('s9-play');
     S = { l: l, foe: foe, foeHp: l.hp, list: [], w: null, wv: 0, hits: 0, wrongs: 0, wrongNow: 0, miss: 0, combo: 0, maxCombo: 0, busy: true, results: {}, keys: keys, last: -1 };
     var seen = Object.assign({}, s.seen); seen[foe] = 1; a.set(Object.assign({}, s, { seen: seen }));

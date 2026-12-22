@@ -127,6 +127,13 @@ def main():
                 sys.exit('patch %s: expected 1 match, found %d' % (name, s.count(o)))
             s = s.replace(o, n)
             print('ok', name)
+    if '--space' in sys.argv:  # 宇宙世界 9 隻新怪獸（目前只加進測試網址）
+        for name, old, new in SPACE_PATCHES:
+            o, n = esc(old), esc(new)
+            if s.count(o) != 1:
+                sys.exit('patch %s: expected 1 match, found %d' % (name, s.count(o)))
+            s = s.replace(o, n)
+            print('ok', name)
     parent = '--parent' in sys.argv  # 家長測試專區：輸出到 parent/index.html
     if parent:
         preview = True
@@ -262,6 +269,25 @@ MONS_PATCHES = [
      'kt={' + EVO_DATA + ''.join('%s:{id:"%s",n:"%s",t:"%s",fx:"%s",hp:%d,atk:%d,s:["%s","%s"],d:"%s"},' % (m[0], m[0], m[1], m[2], FX[m[2]], m[3], m[4], m[5], m[6], m[7]) for m in NEW_MONS) + 'fox:{'),
     ('mons-img', '__img(p){return __I[p]||p}',
      '__img(p){return __I[p]||(/^\\/game\\/(' + '|'.join(_ids + EVO_IDS + EVO2_IDS) + ')\\.png$/.test(p)?"stage5/mon/"+p.slice(6,-4)+".webp":p)}'),
+]
+
+
+# 宇宙世界 9 隻新怪獸（--space；屬性、數值、招式暫定，等使用者確認）
+SPACE_MONS = [
+ ('star_baby','星耀寶寶','電',115,25,'星星發射','金色星光','圓滾滾的星星寶寶，全身散發柔和的金色星光，會發射小星星。'),
+ ('nebula_owl','星雲貓頭鷹','風',130,24,'星雲羽刃','星座守護','羽毛像彩色星雲的貓頭鷹，眼睛會變換星光的顏色。'),
+ ('bubble_fish','星泡泡魚','水',125,21,'泡泡彈','泡泡軌跡','漂浮在宇宙裡的泡泡魚，游過的地方會留下一串泡泡。'),
+ ('clock_beast','時空鬧鐘獸','電',135,24,'鈴鐺震擊','時間泡泡','頭頂有兩個鈴鐺的小鬧鐘，能製造時間泡泡。'),
+ ('origami_bird','星摺紙鳥','草',105,27,'摺紙飛翼','星空滑翔','用星空色紙摺成的小鳥，尾巴是閃亮的摺紙星星。'),
+ ('lantern_beast','星光提燈獸','火',140,22,'星燈閃光','治癒光芒','玻璃提燈裡漂浮著小星星，會放出溫暖的治癒光芒。'),
+ ('dice_beast','幻彩骰子獸','岩石',150,22,'骰子翻滾','幸運星星','圓角的星星骰子，每次翻滾都會變換表情。'),
+ ('umbrella_beast','星環雨傘獸','水',130,23,'星環旋轉','彩傘護盾','頭頂彩色透明小傘，身邊圍繞著旋轉的光環。'),
+ ('peacock_beast','星羽孔雀獸','風',145,26,'星羽開屏','星河之舞','展開星河尾羽的小孔雀，每片尾羽都有不同顏色的星球。'),
+]
+SPACE_PATCHES = [
+    ('space-list', '"horndino","magicdragon",', '"horndino","magicdragon",' + ''.join('"%s",' % m[0] for m in SPACE_MONS)),
+    ('space-data', 'kt={fox_evo:{', 'kt={' + ''.join('%s:{id:"%s",n:"%s",t:"%s",fx:"%s",hp:%d,atk:%d,s:["%s","%s"],d:"%s"},' % (m[0], m[0], m[1], m[2], FX[m[2]], m[3], m[4], m[5], m[6], m[7]) for m in SPACE_MONS) + 'fox_evo:{'),
+    ('space-img', '__img(p){return __I[p]||(', '__img(p){return __I[p]||(/^\\/game\\/(' + '|'.join(m[0] for m in SPACE_MONS) + ')\\.png$/.test(p)?"stage9/mon/"+p.slice(6,-4)+".webp":'),
 ]
 
 
