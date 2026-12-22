@@ -40,11 +40,11 @@ const NEW=['lion','giraffe','egg','chickenleg','bicycle'],OLD=['apple','banana',
   ok(fit,'卡片上的英文（含 CHICKEN LEG）不會超出卡片');
   // 字卡
   await p.goto('http://localhost:8766/preview-cards/index.html#cards');await p.waitForSelector('#wc-menu.wc-open',{timeout:30000});
-  ok(await p.evaluate(()=>BraveWordCard._debug.enabledIds().join())==='table,chair,fork,plate,cup,socks,shoes,egg,chickenleg,bicycle','字卡輪替共 10 個字（新增雞蛋、雞腿、腳踏車）');
+  ok(await p.evaluate(()=>BraveWordCard._debug.enabledIds().join())==='table,chair,fork,plate,cup,socks,shoes,egg,chickenleg,bicycle,spoon','字卡輪替共 11 個字（新增雞蛋、雞腿、腳踏車、湯匙；太陽／月亮／星星要天空之島解鎖後才有）');
   for(const id of ['egg','chickenleg','bicycle']){await p.click(`#wc-menu button[data-w="${id}"]`);await p.waitForTimeout(3700);await p.screenshot({path:SP+'card_'+id+'.png'});await p.waitForTimeout(2500);
     const lg=await p.evaluate(()=>BraveWordCard._debug.lastLog());ok(lg&&lg.join()==='ok,ok,ok','字卡 '+id+' 三段語音播完：'+lg);await p.click('#wc-go');await p.waitForTimeout(200);}
   const seq=await p.evaluate(()=>{const D=BraveWordCard._debug;D.reset();const r=[];for(let i=0;i<30;i++)r.push(D.drawNext().id);return r});
-  let good=true;for(let c=0;c<3;c++){if(new Set(seq.slice(c*10,c*10+10)).size!==10)good=false;}
-  ok(good,'字卡每輪 10 個字各一次');
+  let good=true;for(let c=0;c<2;c++){if(new Set(seq.slice(c*11,c*11+11)).size!==11)good=false;}
+  ok(good,'字卡每輪 11 個字各一次');
   ok(errs.length===0,'沒有 JS 錯誤 '+errs.join('|'));ok(miss.length===0,'沒有缺檔 '+miss.join(','));
   console.log(`\n${pass} pass, ${fail} fail`);await b.close();process.exit(fail?1:0)})();
