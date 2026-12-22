@@ -286,7 +286,7 @@ SPACE_MONS = [
 ]
 for _m in SPACE_MONS:
     ORIG[_m[0]] = (_m[2], _m[3], _m[4])
-# 宇宙怪獸進化（收服 5 隻；使用者提供的進化圖目前只有這一階）
+# 宇宙怪獸進化第一次（收服 5 隻）
 SPACE_EVOS = [
  ('star_baby','星環耀星王','星環飛射','金星風暴','被金色星環圍繞的耀星王，轉一圈就灑下滿天星星。'),
  ('nebula_owl','星冠梟皇','星冠羽刃','星雲之眼','戴著藍寶石星冠的貓頭鷹皇，翅膀像星雲一樣閃亮。'),
@@ -298,10 +298,22 @@ SPACE_EVOS = [
  ('umbrella_beast','星海傘靈后','星海水旋','彩傘結界','撐著星海大傘的傘靈后，裙襬像水母一樣輕輕飄動。'),
  ('peacock_beast','星羽孔雀皇','星羽光輪','銀河開屏','展開華麗星河尾羽的孔雀皇，頭上戴著星球花冠。'),
 ]
+# 宇宙怪獸第二次進化（2 隻第一次進化）
+SPACE_EVOS2 = [
+ ('star_baby','星晶聖鎧神','星晶流星斬','金星隕落','穿上黃金星晶聖鎧的戰神，一揮手就有流星劃過天空。'),
+ ('nebula_owl','星雲天翼梟神','天翼星刃','星雲審判','展開巨大星雲羽翼的梟神，銳利的眼睛能看穿整片夜空。'),
+ ('bubble_fish','銀河幻晶龍魚','幻晶龍鰭','銀河巨浪','長出黃金龍角的龍魚，飄動的長鰭像流動的銀河。'),
+ ('clock_beast','時空機甲霸王','時空光砲','時間靜止','雙手裝上時空光砲的機甲霸王，能讓時間停下來。'),
+ ('origami_bird','星晶鳳凰神','晶羽風暴','鳳凰星舞','全身由星晶摺成的鳳凰，張開翅膀就灑下閃亮星光。'),
+ ('lantern_beast','星河聖燈賢者','聖燈烈光','星河守護','戴著黃金燈帽的賢者，手中的聖燈能照亮最黑暗的宇宙。'),
+ ('dice_beast','幻星機甲戰皇','幻星鐵拳','幸運大爆發','揮舞巨大鐵拳的機甲戰皇，胸口的金星代表勝利。'),
+ ('umbrella_beast','星海幻傘女皇','幻傘星潮','星海結界','乘著星海絲帶飛舞的傘女皇，優雅又強大。'),
+ ('peacock_beast','銀河孔雀神皇','銀河羽輪','萬星開屏','穿著黃金羽甲的神皇，開屏時就像整個銀河在發光。'),
+]
 SPACE_PATCHES = [
-    ('space-list', '"horndino","magicdragon",', '"horndino","magicdragon",' + ''.join('"%s",' % i for i in [m[0] for m in SPACE_MONS] + [e[0] + '_evo' for e in SPACE_EVOS])),
-    ('space-data', 'kt={fox_evo:{', 'kt={' + ''.join('%s:{id:"%s",n:"%s",t:"%s",fx:"%s",hp:%d,atk:%d,s:["%s","%s"],d:"%s"},' % (m[0], m[0], m[1], m[2], FX[m[2]], m[3], m[4], m[5], m[6], m[7]) for m in SPACE_MONS) + ''.join(_evo_entry(e) for e in SPACE_EVOS) + 'fox_evo:{'),
-    ('space-img', '__img(p){return __I[p]||(', '__img(p){return __I[p]||(/^\\/game\\/(' + '|'.join(m[0] for m in SPACE_MONS) + ')(_evo)?\\.png$/.test(p)?"stage9/mon/"+p.slice(6,-4)+".webp":'),
+    ('space-list', '"horndino","magicdragon",', '"horndino","magicdragon",' + ''.join('"%s",' % i for i in [m[0] for m in SPACE_MONS] + [e[0] + '_evo' for e in SPACE_EVOS] + [e[0] + '_evo2' for e in SPACE_EVOS2])),
+    ('space-data', 'kt={fox_evo:{', 'kt={' + ''.join('%s:{id:"%s",n:"%s",t:"%s",fx:"%s",hp:%d,atk:%d,s:["%s","%s"],d:"%s"},' % (m[0], m[0], m[1], m[2], FX[m[2]], m[3], m[4], m[5], m[6], m[7]) for m in SPACE_MONS) + ''.join(_evo_entry(e) for e in SPACE_EVOS) + ''.join(_evo2_entry(e) for e in SPACE_EVOS2) + 'fox_evo:{'),
+    ('space-img', '__img(p){return __I[p]||(', '__img(p){return __I[p]||(/^\\/game\\/(' + '|'.join(m[0] for m in SPACE_MONS) + ')(_evo2?)?\\.png$/.test(p)?"stage9/mon/"+p.slice(6,-4)+".webp":'),
 ]
 
 
