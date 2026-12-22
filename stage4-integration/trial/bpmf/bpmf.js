@@ -209,6 +209,19 @@
     a.set(n); if (mon && window.__braveCatch) window.__braveCatch(mon);
     return { mon: mon, text: mon ? a.kt[mon].n + (first ? ' 加入了你的隊伍！' : ' 又來了一隻！') : p.text };
   }
+  // 跟其他寶箱一樣的「打開寶箱！」彈跳視窗：獎品圖示＋數量，按「太棒了！」關閉
+  function popup(p, r) {
+    return new Promise(function (res) {
+      function row(ic, n, t) { return '<div class="reward-row">' + ic + '<span class="reward-text">' + (n ? '<b>+' + n + '</b> ' : '') + t + '</span></div>'; }
+      var ov = document.createElement('div'), rows = '', a = A(); ov.className = 'reward-overlay bp-popup'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', '打開寶箱！');
+      if (p.gold) rows += row(COIN, p.gold, '金幣'); if (p.food) rows += row('<em>🍖</em>', p.food, '怪獸食物');
+      if (p.balls) rows += row('<img src="' + SH().img('/game/ball-shock.png') + '" alt="">', p.balls, '衝擊球');
+      if (r.mon) rows = '<img class="bp-popmon" src="' + SH().img('/game/' + r.mon + '.png') + '" alt=""><div class="reward-row"><span class="reward-text"><b>' + a.kt[r.mon].n + '</b><br>' + r.text.slice(a.kt[r.mon].n.length + 1) + '</span></div>';
+      ov.innerHTML = '<div class="reward-card"><div class="reward-title">打開寶箱！</div>' + rows + '<button type="button" class="reward-btn">太棒了！</button></div>';
+      document.body.appendChild(ov); var b = ov.querySelector('.reward-btn'), t0 = Date.now(), shut = false;
+      b.addEventListener('click', function () { if (shut || Date.now() - t0 < 350) return; shut = true; SH().sfx('tap'); ov.remove(); res(); }); b.focus({ preventScroll: true });
+    });
+  }
   function prize() {
     var me = S, ps = SH().shuffle(PRIZES.slice()), box = $('bp-result'); S.prizes = ps;
     box.innerHTML = '<div class="s5-card-big"><div class="s5-ribbon">🎁 來抽寶箱！</div><div class="bp-ptitle" id="bp-ptitle">注音都拼對了！選一個寶箱打開吧！</div><div class="bp-picks">' + ps.map(function (p, i) {
@@ -219,14 +232,16 @@
     function show(b, p, r) { b.querySelector('.bp-pin').innerHTML = icons(p, r && r.mon); b.querySelector('b').textContent = r ? r.text : p.text; b.classList.add('bp-shown'); }
     bs.forEach(function (b, i) { b.addEventListener('click', function () {
       if (me !== S || S.got) return; var r = S.got = give(ps[i]); S.gotId = ps[i].id; SH().Voice.stop(); SH().sfx('coin'); b.classList.add('bp-shake');
-      wait(700).then(function () { if (me !== S) return; b.classList.remove('bp-shake'); b.classList.add('bp-win'); show(b, ps[i], r); $('bp-ptitle').textContent = '🎉 ' + (r.mon ? r.text : '抽到了：' + r.text + '！'); SH().sfx(r.mon ? 'catch' : 'win'); return wait(1500); })
+      wait(700).then(function () { if (me !== S) return; b.classList.remove('bp-shake'); b.classList.add('bp-win'); show(b, ps[i], r); $('bp-ptitle').textContent = '🎉 ' + (r.mon ? r.text : '抽到了：' + r.text + '！'); SH().sfx(r.mon ? 'catch' : 'win'); return wait(500); })
+        .then(function () { if (me === S) return popup(ps[i], r); })
         .then(function () { if (me !== S) return; bs.forEach(function (o, j) { if (o !== b) { o.classList.add('bp-lose'); show(o, ps[j]); } }); $('bp-ok').classList.add('bp-on'); if (S.keys) $('bp-ok').focus(); });
     }); });
     SH().Voice.play('audio/sky4/pick_chest_zh.mp3').then(function () { if (me === S && !S.got) SH().Voice.play('audio/sky4/pick_chest_en.mp3'); });
   }
   /* ---------- 遙控器 ---------- */
   function onKey(e) {
-    if (!isOpen) return; var k = e.key, res = $('bp-result').classList.contains('s5-show'), cur = document.activeElement; e.stopImmediatePropagation();
+    if (!isOpen) return; var k = e.key, res = $('bp-result').classList.contains('s5-show'), cur = document.activeElement, pop = document.querySelector('.bp-popup'); e.stopImmediatePropagation();
+    if (pop) { var pb = pop.querySelector('.reward-btn'); if (cur !== pb || !/^(Enter| )$/.test(k)) { e.preventDefault(); pb.focus(); } if (S) S.keys = true; return; } // 獎品視窗：只有「太棒了！」
     if (k === 'Escape' || k === 'Backspace' || k === 'GoBack' || e.keyCode === 461) { e.preventDefault(); if (!res || $('bp-ok').classList.contains('bp-on')) close(); return; } // 抽寶箱時不能跳過
     if (!root.contains(cur) && /^(Enter| )$/.test(k)) { e.preventDefault(); return; }
     if (!/^Arrow/.test(k)) return; e.preventDefault(); if (!S) return; S.keys = true;
