@@ -4,10 +4,7 @@
 #s9 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 #s9 img{display:block;-webkit-user-drag:none;pointer-events:none;max-width:none}
 :where(#s9) button{font:inherit;border:0;cursor:pointer;color:inherit;background:none;padding:0;margin:0}
-#s9-stage{position:relative;width:1600px;height:900px;flex:none;transform-origin:center;overflow:hidden;border-radius:28px;
-  background:radial-gradient(circle at 12% 30%,#fff 0 2px,#fff0 3px),radial-gradient(circle at 28% 12%,#fff 0 3px,#fff0 4px),radial-gradient(circle at 46% 20%,#ffe9a8 0 3px,#fff0 4px),radial-gradient(circle at 70% 9%,#fff 0 2px,#fff0 3px),radial-gradient(circle at 90% 26%,#fff 0 3px,#fff0 4px),radial-gradient(circle at 60% 27%,#fff 0 2px,#fff0 3px),linear-gradient(#1b1550,#4a2f8f 45%,#8a5ac0 62%)}
-.s9-planet{position:absolute;left:1010px;top:60px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd9a0,#f08a5a 60%,#b04a5a)}
-.s9-ground{position:absolute;left:-150px;right:-150px;top:270px;bottom:-200px;border-radius:50% 50% 0 0/22% 22% 0 0;background:linear-gradient(#d9d2f2,#a99cd6 55%,#8375b8)}
+#s9-stage{position:relative;width:1600px;height:900px;flex:none;transform-origin:center;overflow:hidden;border-radius:28px}
 .s9-hud{position:absolute;left:24px;right:24px;top:20px;display:flex;justify-content:space-between;align-items:flex-start;z-index:6}
 .s9-ask{background:#fff;border:5px solid #ffd84a;border-radius:30px;padding:6px 26px 6px 10px;display:flex;align-items:center;gap:16px;box-shadow:0 6px 18px #0005}
 .s9-ask b{font-size:44px;color:#2a5aa0;white-space:nowrap}.s9-ask b em{font-style:normal;color:#e2405a}
@@ -28,27 +25,29 @@
 #s9-foe.s9-down{opacity:.15;transform:translateY(40px) rotate(12deg)}
 @keyframes s9k-dash{50%{transform:translateX(980px) translateY(-60px) scale(1.1)}}
 @keyframes s9k-strike{50%{transform:translateX(-980px) translateY(60px) scale(1.1)}}
-/* 六個洞 */
-#s9-holes{position:absolute;left:325px;top:205px;width:950px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px 10px;z-index:5}
-.s9-hole{position:relative;height:310px;border-radius:40px}
-.s9-pit{position:absolute;left:20px;right:20px;bottom:14px;height:84px;border-radius:50%;background:radial-gradient(#1d1438,#3a2a66 70%);border:8px solid #7566ad}
-.s9-win{position:absolute;left:0;right:0;top:0;bottom:52px;overflow:hidden;border-radius:0 0 140px 140px/0 0 46px 46px}
-.s9-mole{position:absolute;left:50%;top:6px;width:230px;height:290px;margin-left:-115px;transform:translateY(105%);transition:transform .22s ease-in}
-.s9-hole.s9-up .s9-mole{transform:none;transition:transform .28s cubic-bezier(.2,1.5,.5,1)}
-.s9-mole svg{position:absolute;inset:0;width:100%;height:100%}
-.s9-sign{position:absolute;left:28px;top:98px;width:174px;height:150px;background:#fffdf4;border:6px solid #b5783c;border-radius:20px;display:flex;align-items:center;justify-content:center}
-.s9-sign img{width:134px;height:128px;object-fit:contain}
-.s9-hole .s9-sad,.s9-hole .s9-laugh{display:none}
-.s9-hole.s9-bonk .s9-ok,.s9-hole.s9-ha .s9-ok{display:none}
-.s9-hole.s9-bonk .s9-sad,.s9-hole.s9-ha .s9-laugh{display:inline}
+/* 六個洞：後層洞口 → 地鼠＋圖片牌（裁切在洞裡）→ 前層土堆 */
+#s9-holes{position:absolute;left:325px;top:186px;width:950px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px 10px;z-index:5}
+.s9-hole{position:relative;height:326px;border-radius:40px}
+.s9-hole>img{position:absolute;left:50%;bottom:0;width:228px;height:208px;margin-left:-114px}
+.s9-hole .s9-front{z-index:2;filter:drop-shadow(0 8px 6px #2a2a6a55)}
+.s9-win{position:absolute;left:0;right:0;top:0;bottom:30px;overflow:hidden;z-index:1}
+.s9-mole{position:absolute;left:50%;top:0;width:228px;height:326px;margin-left:-114px;transform:translateY(102%);transform-origin:50% 90%;transition:transform .22s ease-in}
+.s9-hole.s9-up .s9-mole{transform:none;transition:transform .28s cubic-bezier(.2,1.3,.5,1)}
+.s9-body{position:absolute;left:0;bottom:0;width:228px;height:208px}
+.s9-mole svg{position:absolute;left:0;bottom:0;width:228px;height:208px;display:none}
+.s9-hole.s9-bonk .s9-mole svg{display:block}
+.s9-sign{position:absolute;left:36px;top:4px;width:156px;height:138px;background:#fffdf4;border:6px solid #b5783c;border-radius:20px;display:flex;align-items:flex-start;justify-content:center;padding-top:4px;box-shadow:0 4px 10px #2a2a6a55}
+.s9-sign img{width:130px;height:110px;object-fit:contain}
+.s9-haha{position:absolute;right:0;top:128px;z-index:4;background:#fff;border:4px solid #e2405a;border-radius:999px;padding:2px 12px;font-size:24px;font-weight:900;color:#c02040;display:none}
+.s9-hole.s9-ha .s9-haha{display:block}
 .s9-hole.s9-bonk .s9-mole{animation:s9k-bonk .5s}
 .s9-hole.s9-bonk .s9-sign{border-color:#3fa03a;box-shadow:0 0 0 6px #ffe04a}
 .s9-hole.s9-ha .s9-mole{animation:s9k-ha .3s 3}.s9-hole.s9-ha .s9-sign{border-color:#e2405a}
 .s9-hole.s9-glow .s9-sign{animation:s9k-glow .6s infinite alternate}
-@keyframes s9k-bonk{30%{transform:translateY(40px) scale(1.12,.75)}}
+@keyframes s9k-bonk{30%{transform:translateY(26px) scale(1.08,.86)}}
 @keyframes s9k-ha{50%{transform:rotate(5deg)}}
 @keyframes s9k-glow{to{box-shadow:0 0 0 10px #ffe04a,0 0 34px #ffe04a}}
-.s9-ham{position:absolute;right:-6px;top:-34px;font-size:110px;transform-origin:80% 90%;animation:s9k-ham .4s forwards;pointer-events:none;z-index:3}
+.s9-ham{position:absolute;right:-6px;top:70px;font-size:110px;transform-origin:80% 90%;animation:s9k-ham .4s forwards;pointer-events:none;z-index:3}
 @keyframes s9k-ham{0%{transform:rotate(50deg)}45%,75%{transform:rotate(-35deg);opacity:1}100%{transform:rotate(-10deg);opacity:0}}
 #s9-msg{position:absolute;left:50%;top:150px;transform:translateX(-50%);z-index:9;opacity:0;background:#fff;border:4px solid #3fa03a;border-radius:999px;padding:6px 30px;font-size:30px;font-weight:900;color:#2a7a2a;white-space:nowrap;pointer-events:none}
 #s9-msg.s9-show{animation:s9k-msg 1.9s forwards}#s9-msg.s9-bad{border-color:#e2405a;color:#c02040}
@@ -59,3 +58,15 @@
 .s9-stars i{font-style:normal}.s9-stars i.s9-on{color:#ffb800}
 #s9-enter{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:45;background:linear-gradient(#a06ae0,#6a3ab8);color:#fff;border:4px solid #fff;border-radius:999px;padding:8px 22px;font-size:20px;font-weight:900;cursor:pointer;box-shadow:0 4px 14px #0006}
 .brave-overlay #s9-enter{display:none}
+
+/* 地圖 */
+.s9-node{position:absolute;width:190px;height:210px;transform:translate(-50%,-66%);border-radius:50px;z-index:3}
+.s9-tag{position:absolute;left:50%;top:145px;transform:translate(-50%,-50%);white-space:nowrap;background:#1d1a5c;border:2px solid #b9c4ff;border-radius:999px;padding:0 9px;font-size:23px;line-height:26px;font-weight:900;color:#5d5a96}
+.s9-tag i{font-style:normal}.s9-tag i.s9-on{color:#ffd23a}
+.s9-node.s9-open .s9-tag{border-color:#ffe04a;box-shadow:0 2px 0 3px #ffe04a88;animation:s9k-tag 1.2s infinite alternate}
+.s9-node.s9-locked .s9-tag{border-color:#8a8ab0;color:#fff}
+@keyframes s9k-tag{to{transform:translate(-50%,-50%) scale(1.05)}}
+.s9-next{position:absolute;left:1360px;top:100px;width:235px;height:310px;border-radius:60px;z-index:3}
+.s9-tip{position:absolute;right:30px;bottom:110px;background:#fffd;border-radius:999px;padding:8px 26px;font-size:26px;font-weight:900;color:#3a3a90}
+.s9-back4{position:absolute;right:30px;bottom:34px;background:linear-gradient(#5ab8ff,#2a7ad8);color:#fff;border:4px solid #fff;border-radius:999px;padding:6px 26px;font-size:26px;font-weight:900}
+#s9-result .s5-btn{white-space:nowrap;padding:14px 26px!important;font-size:29px!important}
