@@ -7,7 +7,7 @@ const ok=(c,m)=>console.log((c?'PASS ':'FAIL ')+m);
   // 商店
   await p.evaluate(()=>{BraveSky.close(); const s=__braveApi.get(); __braveApi.set(Object.assign({},s,{gold:350}));}); await p.waitForTimeout(300);
   await p.evaluate(()=>document.querySelector('.dock-btn[aria-label="商店"]').click()); await p.waitForTimeout(800);
-  const cell=await p.$('.shop-cell img[src="stage4/img/potion_red.png"]'); ok(!!cell,'商店有紅色藥水（含圖示）');
+  const cell=await p.$('.shop-cell img[src="stage4/img/potion_red.webp"]'); ok(!!cell,'商店有紅色藥水（含圖示）');
   await p.screenshot({path:SP+'P_shop.png'});
   await p.evaluate(()=>[...document.querySelectorAll('.shop-cell')].find(c=>c.textContent.includes('紅色藥水')).click()); await p.waitForTimeout(300);
   await p.evaluate(()=>[...document.querySelectorAll('.shop-cell')].find(c=>c.textContent.includes('紅色藥水')).click()); await p.waitForTimeout(300);

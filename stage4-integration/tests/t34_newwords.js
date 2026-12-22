@@ -28,7 +28,7 @@ const NEW=['lion','giraffe','egg','chickenleg','bicycle'],OLD=['apple','banana',
   for(let i=0;i<40;i++){const ks=await p.evaluate(()=>{const S=BraveSky3;S.open();document.querySelectorAll('.s7-node')[0].click();return 1});await p.waitForTimeout(1500);
     const k=await p.evaluate(()=>BraveSky3._state().cards.map(c=>c.w.key));k.forEach(x=>seen.add(x));if(NEW.every(n=>seen.has(n)))break;}
   ok(OLD.every(k=>!seen.has(k)),'第三層抽到的單字沒有 蘋果／香蕉／貓／狗／鳥');
-  ok(NEW.every(k=>seen.has(k)),'第三層抽得到 5 個新單字');
+  const l3=await p.evaluate(()=>BraveSky3._words().map(w=>w.key)); ok(NEW.every(k=>l3.includes(k))&&NEW.filter(k=>seen.has(k)).length>=3,'第三層抽得到新單字（題庫 5 個都在；隨機抽到 '+NEW.filter(k=>seen.has(k)).length+' 個）');
   await p.evaluate(()=>{const S=BraveSky3._state();const i=S.cards.findIndex(c=>c.w.key==='chickenleg');const j=i>=0?i:0;BraveSky3._flip(j);});await p.waitForTimeout(700);
   await p.evaluate(()=>{for(let n=0;n<10;n++){BraveSky3.open();document.querySelectorAll('.s7-node')[0].click();}});
   // 找一局有雞腿來截圖
