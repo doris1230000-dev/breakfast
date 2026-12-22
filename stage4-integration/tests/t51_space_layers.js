@@ -4,7 +4,7 @@ const W={1:['thunder_drum','molten_salamander','vine_spider'],2:['star_baby','ne
 let pass=0,fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);c?pass++:fail++};
 (async()=>{const b=await chromium.launch();
 const page=async()=>{const p=await(await b.newContext({viewport:{width:1600,height:900}})).newPage();p.bad=[];p.on('pageerror',e=>p.bad.push(e.message));p.on('response',r=>{if(r.status()>=400)p.bad.push(r.url())});await p.goto('http://localhost:8766/preview-all/index.html');await p.waitForSelector('#s9-enter',{timeout:60000,state:'attached'});await p.waitForTimeout(2000);return p;};
-const fight=async(p,L,n)=>{await p.click('.s9-node:nth-child('+n+')');await p.waitForTimeout(1500);const f=await p.evaluate(()=>{const S=BraveMole._state();const o={foe:S.foe,hp:S.l.hp,name:document.getElementById('s9-foe-name').textContent};S.foeHp=50;return o;});
+const fight=async(p,L,n)=>{await p.click('.s9-node:nth-child('+n+')');if(L===2&&n===1){await p.waitForTimeout(300);await p.click('#s9-how-go');}await p.waitForTimeout(1500);const f=await p.evaluate(()=>{const S=BraveMole._state();const o={foe:S.foe,hp:S.l.hp,name:document.getElementById('s9-foe-name').textContent};S.foeHp=50;return o;});
  for(let i=0;i<200&&!(await p.isVisible('#s9-again'));i++){await solve(p);await p.waitForTimeout(120);}
  await p.click('#s9-exit');await p.waitForTimeout(300);return f;};
 const layer=async L=>{const p=await page();await p.evaluate(L=>BraveMole.open(L),L);await p.waitForTimeout(900);await p.screenshot({path:SH+'L'+L+'.png'});

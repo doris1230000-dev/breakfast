@@ -67,7 +67,7 @@
       '<div id="s9-hero"><img id="s9-hero-img" alt=""></div><div id="s9-foe"><img id="s9-foe-img" alt=""></div><div id="s9-holes" class="s9-game">' + holes + '</div>' +
       '<div id="s9-ship" class="s9-game"><div id="s9-cargo"></div><div id="s9-craft"><img src="' + DIR + 'ship.webp" alt=""></div><div id="s9-beam"></div><div id="s9-slots"></div></div>' +
       '<div id="s9-scope" class="s9-game"><div id="s9-sky"></div><div id="s9-ring"></div></div>' +
-      '<div class="s9-stars" id="s9-stars"></div><button class="s5-back" id="s9-back" type="button">← 回地圖</button><div id="s9-msg"></div><div id="s9-fx"></div></div><div id="s9-intro" class="s5-overlay"><img src="' + BOSS.img + '" alt=""><div><div class="s9-bubble">我是大魔王宇宙龍！<br>想吃我的甜甜圈？<br>先打贏我再說！</div><button class="s5-btn s5-go" id="s9-go" type="button">開始戰鬥 ⚔️</button></div></div><div id="s9-result" class="s5-overlay"></div></div>';
+      '<div class="s9-stars" id="s9-stars"></div><button class="s5-back" id="s9-back" type="button">← 回地圖</button><div id="s9-msg"></div><div id="s9-fx"></div></div><div id="s9-how" class="s5-overlay"><div class="s9-howcard"><h2>🚀 太空船裝貨怎麼玩？</h2><div class="s9-demo"><div class="s9-d1"><b>1</b>🔊<span>聽兩個英文</span></div><i>➜</i><div class="s9-d2"><b>2</b><img src="' + DIR + 'demo.webp" alt=""><span>照順序點圖片</span></div><i>➜</i><div class="s9-d3"><b>3</b><img src="' + DIR + 'ship.webp" alt=""><span>裝滿就發射！</span></div></div><div class="s9-howrow"><button class="s5-btn s5-sub" id="s9-how-say" type="button">🔊 再聽一次</button><button class="s5-btn s5-go" id="s9-how-go" type="button">我會了，開始！</button></div></div></div><div id="s9-intro" class="s5-overlay"><img src="' + BOSS.img + '" alt=""><div><div class="s9-bubble">我是大魔王宇宙龍！<br>想吃我的甜甜圈？<br>先打贏我再說！</div><button class="s5-btn s5-go" id="s9-go" type="button">開始戰鬥 ⚔️</button></div></div><div id="s9-result" class="s5-overlay"></div></div>';
     document.body.appendChild(root); stage = $('s9-stage');
     [].forEach.call(root.querySelectorAll('.s9-hole'), function (h) {
       h.addEventListener('pointerdown', function (e) { e.preventDefault(); if (S) S.keys = false; hit(h); });
@@ -109,7 +109,7 @@
     sh.HP.useItem(STAGE, 'potion_red'); sh.sfx('coin'); hud();
   }
 
-  function screen(id) { ['s9-map', 's9-play'].forEach(function (x) { $(x).classList.toggle('s5-on', x === id); }); $('s9-result').className = $('s9-intro').className = 's5-overlay'; $('s9-result').innerHTML = ''; }
+  function screen(id) { ['s9-map', 's9-play'].forEach(function (x) { $(x).classList.toggle('s5-on', x === id); }); $('s9-result').className = $('s9-how').className = $('s9-intro').className = 's5-overlay'; $('s9-result').innerHTML = ''; }
   function starHtml(n) { return [1, 2, 3].map(function (i) { return '<i class="' + (i <= n ? 's9-on' : '') + '">★</i>'; }).join(''); }
   function showMap() {
     SH().Voice.stop(); S = null; screen('s9-map'); mode(''); var M = MAPS[LAYER], g = $('s9-next').style; $('s9-bg').src = DIR + M.img;
@@ -128,11 +128,19 @@
     var cur = box.querySelector('.s9-open') || box.firstChild; setTimeout(function () { try { cur.focus(); } catch (e) {} }, 60);
   }
   // 進關卡前先看一張單字魔法卡（和天空之島第三、四層相同）
-  function gated(l) { if (l.boss) return bossIntro(l); var wc = window.BraveWordCard; if (wc && wc.gate) wc.gate(function () { begin(l); }); else begin(l); }
+  function gated(l) { if (l.boss) return bossIntro(l); var begin = LAYER === 2 && l.n === 1 ? shipHow : begin0; var wc = window.BraveWordCard; if (wc && wc.gate) wc.gate(function () { begin(l); }); else begin(l); }
   function bossIntro(l) { $('s9-intro').className = 's5-overlay s5-show'; var g = $('s9-go'); g.onclick = function () { SH().Voice.stop(); SH().sfxUnlock(); SH().sfx('tap'); begin(l); }; setTimeout(function () { try { g.focus(); } catch (e) {} }, 60);
     SH().sfxUnlock(); SH().sfx('bad'); wait(500).then(function () { if (isOpen && $('s9-intro').classList.contains('s5-show')) SH().Voice.play('stage9/audio/space_dragon_zh.mp3'); }); }
+  // 第二層第 1 關：先用中文介紹玩法（語音＋三格圖），按開始或返回鍵會停止語音
+  function shipHow(l) {
+    function talk() { SH().Voice.play('stage9/audio/ship_how_zh.mp3'); }
+    $('s9-how').className = 's5-overlay s5-show'; var g = $('s9-how-go'); $('s9-how-say').onclick = function () { SH().sfxUnlock(); talk(); };
+    g.onclick = function () { SH().Voice.stop(); SH().sfxUnlock(); SH().sfx('tap'); $('s9-how').className = 's5-overlay'; begin(l); }; setTimeout(function () { try { g.focus(); } catch (e) {} }, 60);
+    wait(300).then(function () { if (isOpen && $('s9-how').classList.contains('s5-show')) talk(); });
+  }
   function mode(m) { ['s9-holes', 's9-ship', 's9-scope'].forEach(function (id, i) { $(id).classList.toggle('s9-on', MODES[i] === m); }); if (S) S.mode = m; }
   function modeOf(l, q) { return LAYER < 4 ? MODES[LAYER - 1] : MODES[(l.boss ? q : l.n - 1) % 3]; }
+  function begin0(l) { begin(l); }
   function begin(l) {
     var a = A(), s = a.get(); if (SH().HP.get(STAGE).hp <= 0) SH().HP.restart(STAGE);
     var keys = S && S.keys, foe = l.boss ? BOSS.id : foeFor(l.n);
@@ -282,9 +290,10 @@
 
   function onKey(e) {
     if (!isOpen || window.BraveSky.popupKey(e)) return; var k = e.key;
-    if (k === 'Escape' || k === 'Backspace' || k === 'GoBack' || e.keyCode === 461) { e.preventDefault(); e.stopPropagation(); if ($('s9-result').querySelector('.s8-draw')&& $('s9-result').classList.contains('s5-show')) return; if ($('s9-play').classList.contains('s5-on')) showMap(); else if ($('s9-intro').classList.contains('s5-show')) { SH().Voice.stop(); screen('s9-map'); } else close(); return; }
+    if (k === 'Escape' || k === 'Backspace' || k === 'GoBack' || e.keyCode === 461) { e.preventDefault(); e.stopPropagation(); if ($('s9-result').querySelector('.s8-draw')&& $('s9-result').classList.contains('s5-show')) return; if ($('s9-play').classList.contains('s5-on')) showMap(); else if ($('s9-intro').classList.contains('s5-show') || $('s9-how').classList.contains('s5-show')) { SH().Voice.stop(); screen('s9-map'); } else close(); return; }
     if (!/Arrow/.test(k)) return; e.preventDefault(); e.stopPropagation(); if (S) S.keys = true;
     if ($('s9-intro').classList.contains('s5-show')) return $('s9-go').focus();
+    if ($('s9-how').classList.contains('s5-show')) return $(document.activeElement === $('s9-how-go') ? 's9-how-say' : 's9-how-go').focus();
     if ($('s9-map').classList.contains('s5-on')) { var ml = window.BraveSky.mapButtons($('s9-map'), $('s9-nodes')), mi = ml.indexOf(document.activeElement); ml[mi < 0 ? 0 : (mi + (/Right|Down/.test(k) ? 1 : ml.length - 1)) % ml.length].focus(); return; }
     var res = $('s9-result').classList.contains('s5-show'), l = res ? [].slice.call($('s9-result').querySelectorAll('button:not(:disabled)')) : holes(), i = l.indexOf(document.activeElement), n;
     if (!res && S && S.mode !== 'mole') { var g = [].slice.call(S.mode === 'ship' ? $('s9-cargo').querySelectorAll('button:not(:disabled)') : S.mode === 'scope' ? S.stars : []); return focusNear(g, g.indexOf(document.activeElement) < 0 ? null : k, document.activeElement); }
