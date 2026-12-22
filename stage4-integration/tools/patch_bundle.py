@@ -108,7 +108,23 @@ PARENT_HEAD = ('<script>window.BRAVE_PREVIEW_DEFAULT="stage4-map";window.BRAVE_U
 PARENT_BODY = '<div id="brave-parent-tag">家長測試專區｜全關卡開放｜存檔與正式遊戲分開</div>'
 
 
+# 發亮的注音寶箱（--bpmf）：森林四區各 2 個，放在原有地點中間；不動原有地點
+SPECIAL = lambda z, a, b: '{id:"sp1",kind:"special",x:%s,y:.58,label:"%s-a"},{id:"sp2",kind:"special",x:%s,y:.58,label:"%s-b"},' % (a, z, b, z)
+BPMF_PATCHES = [
+    ('sp-dawn', '{id:"w2",kind:"wild",x:.3,y:.58,label:""},', '{id:"w2",kind:"wild",x:.3,y:.58,label:""},' + SPECIAL('dawn', '.355', '.685')),
+    ('sp-creek', 'to:"dawn",label:"回晨光森林"},', 'to:"dawn",label:"回晨光森林"},' + SPECIAL('creek', '.325', '.655')),
+    ('sp-castle', 'to:"creek",label:"回溪谷木橋"},', 'to:"creek",label:"回溪谷木橋"},' + SPECIAL('castle', '.325', '.655')),
+    ('sp-frost', 'to:"castle",label:"回城堡山丘"},', 'to:"castle",label:"回城堡山丘"},' + SPECIAL('frost', '.3', '.76')),
+    ('sp-click', 'if(k.kind==="skyisle"){at("tap"),', 'if(k.kind==="special"){window.BraveBpmf&&window.BraveBpmf.open(k.label);return}if(k.kind==="skyisle"){at("tap"),'),
+    ('sp-cls', '{className:"spot"+(C?" near":""),', '{className:"spot"+(C?" near":"")+(k.kind==="special"?" bp-raise"+(window.BraveBpmf&&window.BraveBpmf.opened(k.label)?" bp-none":""):""),'),
+    ('sp-icon', ':k.kind==="chest"?(0,d.jsx)("img",{className:"chest-art"', ':k.kind==="special"?(0,d.jsx)("span",{className:"bp-spot"+(window.BraveBpmf&&window.BraveBpmf.opened(k.label)?" bp-empty":""),children:(0,d.jsx)("img",{src:"bpmf/chest.webp",alt:"發亮的注音寶箱"})}):k.kind==="chest"?(0,d.jsx)("img",{className:"chest-art"'),
+    ('sp-name', 'a.kind==="skyisle"?"天空之島":', 'a.kind==="special"?(window.BraveBpmf&&window.BraveBpmf.opened(a.label)?"空寶箱":"注音寶箱"):a.kind==="skyisle"?"天空之島":'),
+    ('sp-action', 'a.kind==="skyisle"?"前往":', 'a.kind==="special"?(window.BraveBpmf&&window.BraveBpmf.opened(a.label)?"看過了":"打開"):a.kind==="skyisle"?"前往":'),
+]
+
+
 def main():
+    global INJECT_HEAD5, INJECT_BODY5
     src, dst = sys.argv[1], sys.argv[2]
     preview = '--preview' in sys.argv
     s = open(src, encoding='utf-8').read()
@@ -134,11 +150,19 @@ def main():
                 sys.exit('patch %s: expected 1 match, found %d' % (name, s.count(o)))
             s = s.replace(o, n)
             print('ok', name)
-        global INJECT_HEAD5, INJECT_BODY5
         k5 = '<link rel="stylesheet" href="stage8/stage8.css">'; b5 = '<script src="stage8/stage8.js"></script>'
         assert k5 in INJECT_HEAD5 and b5 in INJECT_BODY5
         INJECT_HEAD5 = INJECT_HEAD5.replace(k5, k5 + '<link rel="stylesheet" href="stage9/stage9.css">')
         INJECT_BODY5 = INJECT_BODY5.replace(b5, b5 + '<script src="stage9/stage9.js"></script>')
+    if '--bpmf' in sys.argv:
+        for name, old, new in BPMF_PATCHES:
+            o, n = esc(old), esc(new)
+            if s.count(o) != 1:
+                sys.exit('patch %s: expected 1 match, found %d' % (name, s.count(o)))
+            s = s.replace(o, n)
+            print('ok', name)
+        INJECT_HEAD5 += '<link rel="stylesheet" href="bpmf/bpmf.css">'
+        INJECT_BODY5 += '<script src="bpmf/bpmf.js"></script>'
     parent = '--parent' in sys.argv  # 家長測試專區：輸出到 parent/index.html
     if parent:
         preview = True

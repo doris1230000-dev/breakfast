@@ -6,7 +6,7 @@ let pass=0,fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);c?pass++:f
     const p=await b.newPage({viewport:{width:1600,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
     await p.goto('http://localhost:8766/'+d+'/index.html');await p.waitForTimeout(500);await p.evaluate(()=>localStorage.clear());await p.reload();
     await p.waitForSelector(map+'.s5-on',{timeout:40000});await p.waitForTimeout(800);
-    const n=await p.$$eval(nodes+' .sc-chest',e=>e.length);ok(n===2,`第${layer}層：地圖上有 2 個寶箱`);
+    const n=await p.$$eval(nodes+' .sc-chest',e=>e.length);ok(n===1,`第${layer}層：地圖上有 1 個一般寶箱`);
     // 不和關卡按鈕／標籤／彼此重疊
     const overlap=await p.evaluate(sel=>{const R=e=>e.getBoundingClientRect();const hit=(a,b)=>!(a.right<b.left||b.right<a.left||a.bottom<b.top||b.bottom<a.top);
       const ch=[...document.querySelectorAll(sel+' .sc-chest')];const others=[...document.querySelectorAll(sel+' > button:not(.sc-chest), '+sel+' > button:not(.sc-chest) *')];let bad=[];

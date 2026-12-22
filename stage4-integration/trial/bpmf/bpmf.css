@@ -1,15 +1,12 @@
-/* 注音打方塊（試玩版）：沿用 stage5 的 s5-* 元件。字型：Noto Sans TC（OFL）只留注音符號，各裝置字形一致 */
+/* 發亮的注音寶箱：沿用 stage5 的 s5-* 元件。字型：Noto Sans TC（OFL）只留注音符號，各裝置字形一致 */
 @font-face{font-family:Bpmf;src:url(bpmf.woff2) format("woff2");font-weight:900}
-#bp{position:fixed;inset:0;z-index:62;display:none;align-items:center;justify-content:center;background:#7db8ea;font-family:"Arial Rounded MT Bold",ui-rounded,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;color:#3a2a10;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#bp{position:fixed;inset:0;z-index:72;display:none;align-items:center;justify-content:center;background:#7db8ea;font-family:"Arial Rounded MT Bold",ui-rounded,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;color:#3a2a10;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 #bp.bp-open{display:flex}#bp *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 #bp img{display:block;pointer-events:none;-webkit-user-drag:none;max-width:none}
 :where(#bp) button{font:inherit;border:0;cursor:pointer;color:inherit;background:none;padding:0;margin:0}
 #bp button:focus-visible{outline:7px solid #ffe04a;outline-offset:5px}
 #bp-stage{position:relative;width:1600px;height:900px;flex:none;overflow:hidden;border-radius:28px}
 #bp-stage>.s5-bg{position:absolute;inset:0;width:1600px;height:900px;object-fit:cover}
-.bp-hud{position:absolute;left:24px;right:24px;top:20px;display:flex;justify-content:space-between;align-items:flex-start;z-index:6}
-.bp-foe{display:flex;flex-direction:column;align-items:flex-end;gap:6px}.bp-foe b{font-size:22px;color:#fff;min-width:110px;text-shadow:0 1px 3px #0008}
-#bp-foefill{height:100%;background:linear-gradient(#ff6a5a,#d83a2a);transition:width .5s}
 /* 三個步驟 */
 #bp-steps{position:absolute;left:50%;top:26px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;z-index:6;background:#fffdf4;border-radius:999px;padding:10px 18px;box-shadow:0 5px 16px #0003;font-size:32px;font-weight:900;color:#a9b4c4;white-space:nowrap}
 #bp-steps span{padding:4px 20px;border-radius:999px}#bp-steps .bp-now{background:#e2405a;color:#fff}#bp-steps .bp-ok{color:#2f8f2a}#bp-steps i{font-style:normal;font-size:24px}
@@ -22,11 +19,10 @@
 .bp-block.bp-tone{width:158px}
 .bp-block small{position:absolute;left:0;right:0;bottom:16px;font-size:32px;font-weight:900;text-shadow:0 2px 0 #0004}
 .bp-block.bp-tone svg{position:absolute;left:50%;top:24px;width:92px;height:92px;margin-left:-46px}
-.bp-block.bp-no{animation:bpk-no .45s}.bp-block.bp-pop{animation:bpk-pop .45s forwards}.bp-block.bp-off{opacity:.25}
-.bp-block.bp-hint{box-shadow:0 0 0 12px #ffe04a;animation:bpk-hint .5s infinite alternate}
-@keyframes bpk-no{20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
+.bp-block.bp-pop{animation:bpk-pop .45s forwards}.bp-block.bp-off{opacity:.25}
+.bp-block.bp-hint{animation:bpk-hint .32s 4 alternate;box-shadow:0 0 0 10px #ffe04a}
 @keyframes bpk-pop{to{transform:scale(1.6);opacity:0}}
-@keyframes bpk-hint{to{transform:scale(1.07)}}
+@keyframes bpk-hint{to{transform:translateY(-20px) scale(1.06)}}
 /* 題目牌：圖片＋國字＋旁邊直寫注音 */
 #bp-card{position:absolute;left:350px;top:452px;width:900px;height:336px;z-index:4;background:#fffdf4;border:7px solid #ffd84a;border-radius:44px;display:flex;align-items:center;justify-content:center;gap:14px;box-shadow:0 10px 24px #0003}
 #bp-pic{width:196px;height:220px;object-fit:contain;mix-blend-mode:multiply}
@@ -41,23 +37,47 @@
 .bp-col svg{position:absolute;width:42px;height:42px;right:-2px}
 .bp-col .bp-tq{position:absolute;right:-6px;width:42px;height:42px;line-height:32px;font-size:26px;border:4px dashed #a9bcd4;border-radius:12px;color:#a9bcd4;margin:0}
 .bp-col .bp-tq.bp-here{border:5px solid #e2405a;background:#fff0f2;color:#e2405a}
-/* 角色 */
-#bp-hero,#bp-foe{position:absolute;top:520px;z-index:3;transition:opacity .6s,transform .6s}#bp-hero{left:46px}#bp-foe{left:1300px}
-#bp-hero img,#bp-foe img{width:260px;height:260px;object-fit:contain;filter:drop-shadow(0 8px 8px #0003)}
-#bp-hero.bp-attack{animation:bpk-dash .6s;z-index:8}#bp-hero.bp-hurt img,#bp-foe.bp-hit img{animation:bpk-no .5s}
-#bp-hero.bp-shoot img{animation:bpk-kick .3s}#bp-foe.bp-down{opacity:.12;transform:translateY(40px) rotate(12deg)}
-@keyframes bpk-dash{50%{transform:translateX(1000px) scale(1.1)}}@keyframes bpk-kick{40%{transform:translateX(-16px) rotate(-6deg)}}
+/* 夥伴與寶箱 */
+#bp-hero{position:absolute;left:46px;top:520px;z-index:3}#bp-hero img{width:260px;height:260px;object-fit:contain;filter:drop-shadow(0 8px 8px #0003)}
+#bp-hero.bp-shoot img{animation:bpk-kick .3s}@keyframes bpk-kick{40%{transform:translateX(-16px) rotate(-6deg)}}
+#bp-box{position:absolute;left:1268px;top:500px;width:320px;z-index:3;text-align:center}#bp-box img{width:320px;height:267px}
+#bp-box.bp-shake img,.bp-pick.bp-shake .bp-pbox{animation:bpk-shake .7s}#bp-box.bp-open img{animation:bpk-open 1.2s forwards}
+@keyframes bpk-shake{20%{transform:rotate(-8deg) scale(1.05)}40%{transform:rotate(8deg) scale(1.08)}60%{transform:rotate(-6deg) scale(1.1)}80%{transform:rotate(5deg) scale(1.06)}}
+@keyframes bpk-open{60%{transform:scale(1.25)}100%{transform:scale(1.2)}}
 .bp-beam{position:absolute;height:20px;margin-top:-10px;border-radius:99px;background:#fff36a;border:5px solid #ff8a2a;transform-origin:0 50%;z-index:7;pointer-events:none;animation:bpk-beam .32s forwards}
 @keyframes bpk-beam{0%,60%{opacity:1}100%{opacity:0}}
 #bp-msg{position:absolute;left:50%;top:398px;transform:translateX(-50%);z-index:9;opacity:0;background:#fff;border:4px solid #3fa03a;border-radius:999px;padding:4px 30px;font-size:30px;font-weight:900;color:#2a7a2a;white-space:nowrap;pointer-events:none}
 #bp-msg.bp-show{animation:bpk-msg 1.7s forwards}#bp-msg.bp-bad{border-color:#e2405a;color:#c02040}
 @keyframes bpk-msg{0%{opacity:0}10%,80%{opacity:1}100%{opacity:0}}
 #bp-fx{position:absolute;inset:0;pointer-events:none;z-index:9}
-#bp-stars{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);z-index:6;background:#fffdf4;border-radius:999px;padding:4px 28px;font-size:36px;font-weight:900;color:#ccc}#bp-stars i{font-style:normal}#bp-stars .bp-on{color:#ffb800}
-.bp-list{display:flex;gap:18px;margin:26px 0 24px}.bp-list>div{display:flex;flex-direction:column;align-items:center;background:#eef6ff;border-radius:26px;padding:16px 14px 10px;border:5px solid #9ccbff}.bp-list>.bp-first{border-color:#ffd84a;background:#fff8dc}
-.bp-list>div>img{width:110px;height:110px;object-fit:contain;mix-blend-mode:multiply}.bp-list .bp-row{display:flex;height:150px;align-items:center}
-.bp-list .bp-char{padding:0;border:0;gap:0;transform:scale(.45);transform-origin:50% 50%;margin:0 -70px}#bp .s5-card-big{max-width:1540px;padding:44px 40px 28px}
-.bp-star{font-size:26px;font-weight:900;color:#a86a00;height:34px}
-#bp-enter{position:fixed;left:50%;top:62px;transform:translateX(-50%);z-index:45;background:linear-gradient(#ff8a5a,#e2502a);color:#fff;border:4px solid #fff;border-radius:999px;padding:8px 22px;font-size:20px;font-weight:900;cursor:pointer;box-shadow:0 4px 14px #0004;white-space:nowrap}
-#bp-enter:focus-visible{outline:5px solid #ffe04a}.brave-overlay #bp-enter{display:none}
-@media (prefers-reduced-motion:reduce){.bp-block.bp-hint{animation:none}}
+#bp-stars{display:inline-block;background:#fffdf4;border-radius:999px;padding:2px 22px;font-size:40px;font-weight:900;color:#ccc;white-space:nowrap}#bp-stars i{font-style:normal}#bp-stars .bp-on{color:#ffb800}
+/* 三選一 */
+#bp .s5-card-big{max-width:1500px;padding:52px 60px 34px}.bp-ptitle{font-size:44px;font-weight:900;color:#2a5aa0;margin-bottom:22px}
+.bp-picks{display:flex;gap:34px;margin-bottom:24px}
+.bp-pick{position:relative;width:384px;height:392px;border-radius:40px!important;background:#fff7d8!important;border:7px solid #ffd84a!important;display:flex!important;flex-direction:column;align-items:center;transition:opacity .3s}
+.bp-pbox{width:336px;height:280px;margin-top:44px;transition:opacity .3s}.bp-shown .bp-pbox{opacity:0}
+.bp-pin{position:absolute;left:0;right:0;top:24px;height:240px;display:none;align-items:center;justify-content:center;gap:14px}.bp-shown .bp-pin{display:flex}
+.bp-pin svg,.bp-pin img{width:140px;height:140px;object-fit:contain}.bp-pin em{font-style:normal;font-size:120px;line-height:1.1}.bp-pin .bp-mon{width:240px;height:240px}
+.bp-pick b{position:absolute;left:12px;right:12px;bottom:20px;min-height:84px;display:flex;align-items:center;justify-content:center;font-size:32px;line-height:1.3;word-break:keep-all;color:#c0392b}
+.bp-pick.bp-win{background:#fff1a8!important;border-color:#ff9a1a!important}.bp-pick.bp-win .bp-pin{animation:bpk-pin .5s}.bp-pick.bp-lose{opacity:.5}
+@keyframes bpk-pin{0%{transform:scale(.3)}70%{transform:scale(1.15)}}
+#bp-ok{visibility:hidden}#bp-ok.bp-on{visibility:visible}
+/* 地圖上的特殊寶箱：光芒是畫好的圖片，只動 transform／opacity（顯示卡處理），電視不會卡 */
+.bp-mapbox{position:absolute;width:168px;height:140px;padding:0;border:0;background:none;transform:translate(-50%,-50%);cursor:pointer;z-index:4}
+.bp-mapbox img{position:relative;width:168px;height:140px;pointer-events:none}
+.bp-mapbox span{position:absolute;left:50%;top:92%;transform:translateX(-50%);white-space:nowrap;border:3px solid #fff;border-radius:999px;padding:1px 14px;font-size:20px;font-weight:900}
+.bp-mapbox span,.spot.bp-raise .nametag{background:#d8262c;color:#fff}
+.bp-mapbox:before,.bp-spot:before{content:"";position:absolute;left:-30%;right:-30%;top:-32%;bottom:-32%;background:url(glow.webp) center/100% 100% no-repeat;pointer-events:none;will-change:transform,opacity;animation:bpk-glow .9s ease-in-out infinite alternate}
+.bp-mapbox img,.spot .bp-spot img{will-change:transform;animation:bpk-hop 2.4s ease-in-out infinite}
+@keyframes bpk-glow{from{opacity:.55;transform:scale(.9)}to{opacity:1;transform:scale(1.08)}}
+@keyframes bpk-hop{0%,60%,100%{transform:none}70%{transform:translateY(-12px) rotate(-4deg)}80%{transform:translateY(0) rotate(4deg)}90%{transform:translateY(-6px)}}
+.bp-mapbox:focus-visible{outline:6px solid #fff;outline-offset:6px;border-radius:24px}
+/* 開過的：不發光、不動 */
+.bp-empty:before{display:none}.bp-mapbox.bp-empty img,.spot .bp-spot.bp-empty img{filter:grayscale(.85) brightness(.9);opacity:.75;animation:none;will-change:auto}
+.bp-mapbox.bp-empty span,.spot.bp-raise.bp-none .nametag{background:#8c8c8c}
+/* 畫面被蓋住時動畫全部停止，不佔電視效能 */
+.bp-playing .bp-mapbox:before,.bp-playing .bp-mapbox img,.brave-overlay .bp-spot:before,.brave-overlay .spot .bp-spot img{animation-play-state:paused}
+/* 森林地圖：浮在兩個地點中間的上方 */
+.spot.bp-raise{bottom:31%}.bp-spot{position:relative;display:block}.spot .bp-spot img{position:relative;height:clamp(78px,18vh,160px);filter:none}.spot.bp-raise .nametag{position:relative}
+.spot.bp-raise.near .nametag{background:var(--color-gold);color:var(--color-ink)}
+@media (prefers-reduced-motion:reduce){.bp-mapbox:before,.bp-spot:before,.bp-mapbox img,.spot .bp-spot img{animation:none}}

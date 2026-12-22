@@ -4,7 +4,7 @@ const SP='/tmp/claude-0/s/441944472482/scratchpad/';
   const b = await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
   const p = await b.newPage({ viewport: { width: 1600, height: 900 } });
   const errs = []; p.on('pageerror', e => errs.push('PAGEERR ' + e.message)); p.on('console', m => { if (m.type() === 'error') errs.push('CONSOLE ' + m.text()); });
-  await p.goto('http://localhost:8766/preview/index.html#stage4-play');
+  await p.goto('http://localhost:8766/preview-play/index.html#stage4-play');
   await p.waitForTimeout(4500);
   const before = await p.evaluate(() => JSON.parse(JSON.stringify(__braveApi.get())));
   await p.screenshot({ path: SP+'s2_start.png' });

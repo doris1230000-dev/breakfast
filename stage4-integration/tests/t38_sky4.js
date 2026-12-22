@@ -10,7 +10,7 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));
   await p.evaluate(()=>{window.__played=[];const V=BraveShared.Voice,o=V.play.bind(V);V.play=function(s){window.__played.push(s);return o(s)}});
   // ---- 地圖 ----
   ok(await p.$$eval('#s8-nodes .s8-node',e=>e.length)===7,'地圖：7 個關卡');
-  ok(await p.$$eval('#s8-nodes .sc-chest',e=>e.length)===2,'地圖：2 個寶箱');
+  ok(await p.$$eval('#s8-nodes .sc-chest',e=>e.length)===1,'地圖：1 個一般寶箱');
   ok(await p.$eval('#s8-nodes .s8-bossnode .s8-tag',e=>e.textContent.includes('魔王')),'第 7 關標示「魔王關」');
   ok(await p.$eval('.s8-mapdragon img',e=>e.naturalWidth>0),'宇宙世界出口前有天空龍的圖');
   ok(await p.$('#s8-map .wm-inmap')!==null,'地圖上有「大地圖」按鈕');
