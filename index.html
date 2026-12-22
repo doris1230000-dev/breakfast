@@ -249,6 +249,22 @@ var SHOP=[
 {id:'jar_cookie',cat:'small',name:'餅乾玻璃罐',price:4,zone:'floor',w:.05,ar:1.12,desc:'裝滿小熊餅乾的玻璃罐。'},
 {id:'cup_smile',cat:'small',name:'微笑咖啡杯擺飾',price:3,zone:'floor',w:.055,ar:.83,desc:'有愛心拉花、笑咪咪的咖啡杯。'},
 {id:'basket_bread',cat:'small',name:'麵包藤編籃',price:5,zone:'floor',w:.075,ar:.78,desc:'裝著可頌和法國麵包的藤編籃。'},
+/* 第三批裝飾品(1.9) */
+{id:'bar_window',cat:'furniture',name:'窗邊景觀吧台',price:8,zone:'floor',w:.17,ar:1.02,desc:'可以坐著看窗外綠樹的吧台，還有兩張黃色高腳椅。'},
+{id:'swing_star',cat:'furniture',name:'星星吊椅',price:8,zone:'floor',w:.11,ar:1.55,desc:'掛著小星星的藤編吊椅，坐起來搖搖晃晃好舒服。'},
+{id:'booth_l',cat:'furniture',name:'L 型溫馨卡座',price:8,zone:'floor',w:.22,ar:0.67,desc:'黃色格紋的 L 型沙發和小圓桌，全家可以坐在一起吃早餐。'},
+{id:'lamp_cloud',cat:'walldec',name:'雲朵造型壁燈',price:5,zone:'wall',w:.075,ar:1.31,desc:'軟綿綿的雲朵壁燈，下面掛著一顆小星星。'},
+{id:'plates_wall',cat:'walldec',name:'繽紛陶瓷餐盤牆',price:5,zone:'wall',w:.14,ar:0.69,desc:'畫著星星、可頌和小花的三個餐盤，擺在木層架上。'},
+{id:'tile_check',cat:'walldec',name:'奶油黃綠拼花地磚',price:8,zone:'floor',flat:1,w:.24,ar:0.44,desc:'黃色和綠色的格子地磚，鋪在店裡好清爽。'},
+{id:'xmas_ginger',cat:'xmas',name:'薑餅屋擺飾',price:6,zone:'floor',w:.1,ar:0.94,desc:'屋頂有糖霜和糖果的薑餅屋。'},
+{id:'xmas_deer',cat:'xmas',name:'馴鹿店長玩偶',price:5,zone:'floor',w:.07,ar:1.34,desc:'圍著紅圍巾、掛著小鈴鐺的馴鹿店長。'},
+{id:'xmas_snowlamp',cat:'xmas',name:'雪花魔法燈',price:8,zone:'floor',w:.065,ar:1.26,desc:'會發出溫暖光芒的雪花燈。'},
+{id:'sign_today',cat:'sign',name:'今日特餐翻牌',price:5,zone:'floor',w:.085,ar:1.22,desc:'戴著廚師帽的小黑板，寫著今天的特餐。'},
+{id:'sign_croissant',cat:'sign',name:'可頌造型霓虹燈',price:8,zone:'floor',w:.1,ar:0.85,desc:'閃閃發亮的可頌霓虹燈，遠遠就看得到。'},
+{id:'ticket_machine',cat:'sign',name:'號碼牌取餐機',price:6,zone:'floor',w:.065,ar:1.51,desc:'拿一張號碼牌，等叫到號碼就能取餐囉！'},
+{id:'toaster_mini',cat:'small',name:'吐司小烤箱公仔',price:5,zone:'floor',w:.065,ar:1.04,desc:'笑咪咪的黃色小烤箱，吐司跳起來了！'},
+{id:'jam_trio',cat:'small',name:'水果果醬三寶',price:4,zone:'floor',w:.08,ar:0.58,desc:'草莓、藍莓和橘子三罐果醬。'},
+{id:'tray_mini',cat:'small',name:'迷你早餐托盤',price:5,zone:'floor',w:.08,ar:0.67,desc:'放著吐司、荷包蛋和牛奶的早餐托盤。'},
 /* 舊版(1.4/1.5)商品：不再販售，但已購買者的倉庫與店面配置完整保留 */
 {id:'table_round',legacy:1,cat:'furniture',name:'可愛圓形餐桌',price:30,zone:'floor',w:.14,ar:.66,desc:'舊版商品。'},
 {id:'chair_star',legacy:1,cat:'furniture',name:'星星造型木椅',price:20,zone:'floor',w:.075,ar:1.17,desc:'舊版商品。'},
@@ -308,11 +324,21 @@ h+='<div class="fd"><div data-a="sview" data-id="'+d.id+'" style="cursor:pointer
 return h+'</div><div style="margin:36px 0 12px;border-top:2px dashed var(--line);padding-top:14px;text-align:center"><div class="small" style="margin-bottom:8px">給爸爸媽媽使用</div><button class="btn-w" style="font-size:14px;min-height:40px;padding:8px 16px" data-a="parent">🔧 家長專區</button></div>'}
 function buyOK(d){render();var cf=cfx();
 modal('<div class="succ">'+cf+'<h3>🎉 購買成功！</h3>'+simg(d)+'<p><b>'+esc(d.name)+'</b> 已放進裝飾品倉庫</p><p class="small">剩下 ⭐ '+deco.stars+'</p><div class="row"><button class="btn-w" data-a="closem">繼續購買</button><button class="btn-gr" data-a="goshop">前往早餐店</button></div></div>')}
-function parentPanel(){modal('<h3>🔧 家長設定</h3><b>⭐ 給星星</b><p class="small" style="margin:4px 0 6px">獎勵方向：參與準備、幫忙擺餐具、整理餐桌、嘗試新食材、完成任務。請不要用「吃完多少、吃多快」來獎勵。</p>'+
+/* 家長專區分頁：pd 暫存尚未儲存的修改，切換分頁／分類時不會遺失 */
+var ptab='star',pcat='furniture',pd=null;
+function pgrab(){if(!pd)pd={n:{},p:{}};var a=document.getElementById('rw1'),b=document.getElementById('rw2');if(a)pd.w=a.value;if(b)pd.c=b.value;
+document.querySelectorAll('.pni').forEach(function(x){pd.n[x.dataset.id]=x.value});document.querySelectorAll('.ppi').forEach(function(x){pd.p[x.dataset.id]=x.value})}
+function pv(v,d){return v==null?d:v}
+function pbtn(on,a,t,l){return'<button class="'+(on?'btn-or':'btn-w')+'" style="padding:10px 4px;font-size:14px;white-space:nowrap;flex:1 0 auto" data-a="'+a+'" data-t="'+t+'">'+l+'</button>'}
+function parentPanel(){var q=pd||{n:{},p:{}},hd='<h3>🔧 家長設定</h3><div class="row" style="margin-bottom:14px">'+pbtn(ptab==='star','ptab','star','⭐ 星星獎勵')+pbtn(ptab==='price','ptab','price','🎁 裝飾品價格')+'</div>',
+ft='<div class="row" style="margin-top:12px"><button class="btn-w" data-a="closem">關閉</button><button class="btn-or" data-a="psave">儲存設定</button></div>';
+if(ptab==='price'){modal(hd+'<div class="row" style="gap:6px;margin-bottom:10px">'+SHOPCATS.map(function(c){return pbtn(pcat===c.id,'pcat',c.id,c.lb)}).join('')+'</div><b>'+scname(pcat)+'：商品名稱與價格</b>'+
+SHOP.filter(function(b){return!b.legacy&&b.cat===pcat}).map(function(b){var d=sitem(b.id);return'<div class="need"><input class="pni" data-id="'+b.id+'" value="'+esc(pv(q.n[b.id],d.name))+'" maxlength="12" style="flex:1;min-width:0;min-height:38px;padding:4px"><span>⭐<input class="ppi" data-id="'+b.id+'" type="number" min="0" value="'+esc(pv(q.p[b.id],d.price))+'" style="width:64px;min-height:38px;padding:4px"></span></div>'}).join('')+'<p class="small" style="margin:8px 0 0">可以切換分類繼續修改，最後按一次「儲存設定」就會全部存好。</p>'+ft);return}
+modal(hd+'<b>⭐ 給星星</b><p class="small" style="margin:4px 0 6px">獎勵方向：參與準備、幫忙擺餐具、整理餐桌、嘗試新食材、完成任務。請不要用「吃完多少、吃多快」來獎勵。</p>'+
 deco.rewards.map(function(r,i){return'<div class="need"><span>'+esc(r[0])+'</span><span><input class="pn" data-i="'+i+'" type="number" min="1" value="'+r[1]+'" style="width:60px;min-height:38px;padding:4px"> <button class="btn-gr" style="min-height:38px;padding:6px 12px" data-a="give" data-i="'+i+'">給</button></span></div>'}).join('')+
 '<div style="display:flex;gap:6px;margin-top:8px"><input id="pcr" placeholder="其他原因" maxlength="20" style="flex:1"><input id="pcn" type="number" min="1" value="1" style="width:64px"><button class="btn-gr" style="padding:6px 12px" data-a="givec">給</button></div>'+
-'<hr style="border:0;border-top:2px dashed var(--line);margin:14px 0"><b>自動獎勵規則（每週各領一次）</b><div class="need"><span>完成規劃一週的菜單</span><span><input id="rw1" type="number" min="0" value="'+deco.rules.week+'" style="width:60px;min-height:38px;padding:4px"> ⭐</span></div><div class="need"><span>該週有加入雞肉</span><span><input id="rw2" type="number" min="0" value="'+deco.rules.chicken+'" style="width:60px;min-height:38px;padding:4px"> ⭐</span></div><hr style="border:0;border-top:2px dashed var(--line);margin:14px 0"><b>商品名稱與價格</b>'+SHOP.filter(function(b){return!b.legacy}).map(function(b){var d=sitem(b.id);return'<div class="need"><input class="pni" data-id="'+b.id+'" value="'+esc(d.name)+'" maxlength="12" style="flex:1;min-width:0;min-height:38px;padding:4px"><span>⭐<input class="ppi" data-id="'+b.id+'" type="number" min="0" value="'+d.price+'" style="width:64px;min-height:38px;padding:4px"></span></div>'}).join('')+
-'<div class="row" style="margin-top:12px"><button class="btn-w" data-a="closem">關閉</button><button class="btn-or" data-a="psave">儲存商品設定</button></div><hr style="border:0;border-top:2px dashed var(--line);margin:22px 0 12px"><div class="small" style="margin-bottom:6px">⚠️ 危險區域</div><button class="btn-rd" style="width:100%" data-a="resetall">🗑 整個系統重置回到初始</button>')}
+'<hr style="border:0;border-top:2px dashed var(--line);margin:14px 0"><b>自動獎勵規則（每週各領一次）</b><div class="need"><span>完成規劃一週的菜單</span><span><input id="rw1" type="number" min="0" value="'+esc(pv(q.w,deco.rules.week))+'" style="width:60px;min-height:38px;padding:4px"> ⭐</span></div><div class="need"><span>該週有加入雞肉</span><span><input id="rw2" type="number" min="0" value="'+esc(pv(q.c,deco.rules.chicken))+'" style="width:60px;min-height:38px;padding:4px"> ⭐</span></div>'+ft+
+'<hr style="border:0;border-top:2px dashed var(--line);margin:22px 0 12px"><div class="small" style="margin-bottom:6px">⚠️ 危險區域</div><button class="btn-rd" style="width:100%" data-a="resetall">🗑 整個系統重置回到初始</button>')}
 document.addEventListener('pointerdown',function(e){var el=e.target.closest&&e.target.closest('.di.ed');if(!el)return;var p=getP(+el.dataset.uid);if(!p)return;var r=el.parentNode.getBoundingClientRect();selU=p.uid;
 document.querySelectorAll('.di.sel').forEach(function(x){x.classList.remove('sel')});el.classList.add('sel');document.getElementById('ctl').innerHTML=ctlHtml();
 dg={p:p,d:sitem(p.id),el:el,r:r,id:e.pointerId,dx:(e.clientX-r.left)/r.width-p.x,dy:(e.clientY-r.top)/r.height-p.y,moved:false};try{el.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
@@ -347,15 +373,19 @@ busy=true;try{var bk=JSON.stringify(deco);deco.stars-=d.price;deco.owned[d.id]=(
 if(!sd()){deco=dfix(JSON.parse(bk));render();return}buyOK(d)}finally{busy=false}},
 slog:function(){modal('<h3>📜 星星紀錄</h3>'+(deco.log.length?deco.log.slice(0,40).map(function(l){return'<div class="need"><span>'+(l.k==='earn'?'＋'+l.n+' ⭐ '+esc(l.why):'－'+l.n+' ⭐ 購買「'+esc(l.item)+'」')+'</span><span class="small">'+ftime(l)+'</span></div>'}).join(''):'<p>還沒有紀錄。</p>')+'<button class="btn-w" style="width:100%;margin-top:10px" data-a="closem">關閉</button>')},
 parent:function(){var a=3+Math.floor(Math.random()*6),b=4+Math.floor(Math.random()*6);window._pg=a+b;modal('<h3>🔧 家長設定</h3><p>請先回答：'+a+' + '+b+' = ?</p><input id="pgi" type="number" inputmode="numeric"><div class="row" style="margin-top:12px"><button class="btn-w" data-a="closem">取消</button><button class="btn-or" data-a="pgok">確定</button></div>')},
-pgok:function(){if(+document.getElementById('pgi').value!==window._pg){toast('答案不對喔');return}parentPanel()},
-give:function(e){var i=+e.dataset.i,n=parseInt(document.querySelector('.pn[data-i="'+i+'"]').value,10);if(!(n>0)){toast('請輸入大於 0 的數字');return}deco.rewards[i][1]=n;earn(n,deco.rewards[i][0]);if(!sd())return;render();parentPanel();toast('已給 '+n+' 顆星星')},
-givec:function(){var w=document.getElementById('pcr').value.trim(),n=parseInt(document.getElementById('pcn').value,10);if(!w||!(n>0)){toast('請填寫原因和星星數');return}earn(n,w);if(!sd())return;render();parentPanel();toast('已給 '+n+' 顆星星')},
+pgok:function(){if(+document.getElementById('pgi').value!==window._pg){toast('答案不對喔');return}pd=null;ptab='star';parentPanel()},
+ptab:function(e){pgrab();ptab=e.dataset.t;parentPanel()},
+pcat:function(e){pgrab();pcat=e.dataset.t;parentPanel()},
+give:function(e){var i=+e.dataset.i,n=parseInt(document.querySelector('.pn[data-i="'+i+'"]').value,10);if(!(n>0)){toast('請輸入大於 0 的數字');return}deco.rewards[i][1]=n;earn(n,deco.rewards[i][0]);if(!sd())return;render();pgrab();parentPanel();toast('已給 '+n+' 顆星星')},
+givec:function(){var w=document.getElementById('pcr').value.trim(),n=parseInt(document.getElementById('pcn').value,10);if(!w||!(n>0)){toast('請填寫原因和星星數');return}earn(n,w);if(!sd())return;render();pgrab();parentPanel();toast('已給 '+n+' 顆星星')},
 resetall:function(){modal('<h3>⚠️ 整個系統重置</h3><p>這會<b>清除所有資料</b>，回到剛安裝的狀態：</p><div class="need"><span>食材庫存、新增的食材與圖片</span><span>恢復預設</span></div><div class="need"><span>每週早餐規劃與確認紀錄</span><span>全部清空</span></div><div class="need"><span>星星、星星與購買紀錄</span><span>回到 3 顆</span></div><div class="need"><span>已購買商品、倉庫與店面配置、店名</span><span>全部清空</span></div><p class="small">重置後無法復原。建議先匯出備份。</p><button class="btn-w" style="width:100%;margin-bottom:10px" data-a="export">⬇ 先匯出備份（JSON）</button><label>請輸入「重置」兩個字確認</label><input id="rst" placeholder="重置"><div class="row" style="margin-top:12px"><button class="btn-w" data-a="closem">取消</button><button class="btn-rd" data-a="resetok">確定重置</button></div>')},
 resetok:function(){if(document.getElementById('rst').value.trim()!=='重置'){toast('請輸入「重置」才能繼續');return}
 stock=DEF.map(function(d,i){return{id:'f'+(i+1),name:d[0],cat:d[1],qty:d[2],unit:d[3],img:P+d[4]+'.png'}});plan={};conf={};ui={ws:wsOf(iso(new Date())),mig13:1};
 deco=dfix(null);deco.welcome=1;earn(3,'歡迎禮物');sel=null;shopEdit=false;selU=null;rscroll=null;storeTab='furniture';busy=false;
 saveAll();sd();closeM();go('home');toast('✅ 已重置，回到初始狀態')},
-psave:function(){var r1=parseInt(document.getElementById('rw1').value,10),r2=parseInt(document.getElementById('rw2').value,10);if(r1>=0)deco.rules.week=r1;if(r2>=0)deco.rules.chicken=r2;SHOP.filter(function(b){return!b.legacy}).forEach(function(b){var nm=document.querySelector('.pni[data-id="'+b.id+'"]').value.trim(),pr=parseInt(document.querySelector('.ppi[data-id="'+b.id+'"]').value,10);var c={};if(nm&&nm!==b.name)c.name=nm;if(pr>=0&&pr!==b.price)c.price=pr;if(c.name||c.price!=null)deco.custom[b.id]=c;else delete deco.custom[b.id]});if(!sd())return;closeM();render();toast('商品設定已儲存')}});
+psave:function(){pgrab();var r1=parseInt(pd.w,10),r2=parseInt(pd.c,10);if(r1>=0)deco.rules.week=r1;if(r2>=0)deco.rules.chicken=r2;
+SHOP.forEach(function(b){if(pd.p[b.id]==null)return;var nm=pd.n[b.id].trim(),pr=parseInt(pd.p[b.id],10),c={};if(nm&&nm!==b.name)c.name=nm;if(pr>=0&&pr!==b.price)c.price=pr;if(c.name||c.price!=null)deco.custom[b.id]=c;else delete deco.custom[b.id]});
+if(!sd())return;pd=null;render();parentPanel();toast('設定已儲存')}});
 document.addEventListener('click',function(ev){if(window._noclick){window._noclick=false;return}var rm=ev.target.closest('.room');if(rm&&shopEdit&&selU&&!ev.target.closest('.di')){roomTap(ev,rm);return}var e=ev.target.closest('[data-a]');if(e&&A[e.dataset.a]){if(e.disabled)return;A[e.dataset.a](e);return}var fc=ev.target.closest('[data-fid]');if(fc){sel=sel===fc.dataset.fid?null:fc.dataset.fid;refreshTray()}});
 document.addEventListener('change',function(ev){var t=ev.target;
 if(t.id==='dp'&&t.value)setWS(t.value);
