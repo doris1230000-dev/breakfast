@@ -1,11 +1,11 @@
 // 宇宙世界第 1～4 層：地圖、選單、大地圖、寶箱、傳送門、怪獸、打贏並存檔；鎖定規則
-const {chromium}=require('playwright');const SH='/tmp/claude-0/s/441944472482/scratchpad/shots/';
+const solve=require('./space_solver.js');const {chromium}=require('playwright');const SH='/tmp/claude-0/s/441944472482/scratchpad/shots/';
 const W={1:['thunder_drum','molten_salamander','vine_spider'],2:['star_baby','nebula_owl','bubble_fish'],3:['clock_beast','origami_bird','lantern_beast'],4:['dice_beast','umbrella_beast','peacock_beast']};
 let pass=0,fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);c?pass++:fail++};
 (async()=>{const b=await chromium.launch();
 const page=async()=>{const p=await(await b.newContext({viewport:{width:1600,height:900}})).newPage();p.bad=[];p.on('pageerror',e=>p.bad.push(e.message));p.on('response',r=>{if(r.status()>=400)p.bad.push(r.url())});await p.goto('http://localhost:8766/preview-all/index.html');await p.waitForSelector('#s9-enter',{timeout:60000,state:'attached'});await p.waitForTimeout(2000);return p;};
 const fight=async(p,L,n)=>{await p.click('.s9-node:nth-child('+n+')');await p.waitForTimeout(1500);const f=await p.evaluate(()=>{const S=BraveMole._state();const o={foe:S.foe,hp:S.l.hp,name:document.getElementById('s9-foe-name').textContent};S.foeHp=50;return o;});
- for(let i=0;i<200&&!(await p.isVisible('#s9-again'));i++){await p.evaluate(()=>{const S=BraveMole._state();if(S&&!S.busy&&!S.over){const h=document.querySelector('.s9-up[data-key="'+S.w.key+'"]');h&&h.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));}});await p.waitForTimeout(120);}
+ for(let i=0;i<200&&!(await p.isVisible('#s9-again'));i++){await solve(p);await p.waitForTimeout(120);}
  await p.click('#s9-exit');await p.waitForTimeout(300);return f;};
 const layer=async L=>{const p=await page();await p.evaluate(L=>BraveMole.open(L),L);await p.waitForTimeout(900);await p.screenshot({path:SH+'L'+L+'.png'});
  const over=await p.evaluate(()=>{const R=e=>e.getBoundingClientRect(),c=[...document.querySelectorAll('#s9 .sc-chest')],o=[...document.querySelectorAll('.s9-tag,#s9-map .s5-dock-btn,.s9-tip,.s9-back4,#s9-wm')].filter(e=>e.offsetParent);return c.some(x=>o.some(y=>{const a=R(x),b=R(y);return a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom;}));});

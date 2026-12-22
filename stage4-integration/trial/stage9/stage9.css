@@ -16,20 +16,21 @@
 .s9-foebox b{font-size:22px;color:#fff;min-width:110px}
 #s9 .s5-potion{top:150px}
 #s9-hero{position:absolute;left:50px;top:480px;z-index:3}
-#s9-hero img{width:240px;height:240px;object-fit:contain;filter:drop-shadow(0 10px 8px #0005)}
+#s9-hero img{width:240px;height:240px;object-fit:contain}
 #s9-hero.s9-attack{animation:s9k-dash .6s;z-index:8}
 #s9-hero.s9-hurt img,#s9-foe.s9-hit img{animation:s5k-shake .5s}
 #s9-foe{position:absolute;left:1290px;top:400px;z-index:3;transition:opacity .6s,transform .6s}
-#s9-foe img{width:280px;height:280px;object-fit:contain;filter:drop-shadow(0 10px 8px #0005)}
+#s9-foe img{width:280px;height:280px;object-fit:contain}
 #s9-foe.s9-strike{animation:s9k-strike .6s;z-index:8}
 #s9-foe.s9-down{opacity:.15;transform:translateY(40px) rotate(12deg)}
 @keyframes s9k-dash{50%{transform:translateX(980px) translateY(-60px) scale(1.1)}}
 @keyframes s9k-strike{50%{transform:translateX(-980px) translateY(60px) scale(1.1)}}
 /* 六個洞：後層洞口 → 地鼠＋圖片牌（裁切在洞裡）→ 前層土堆 */
-#s9-holes{position:absolute;left:325px;top:186px;width:950px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px 10px;z-index:5}
+#s9 .s9-game{display:none}#s9 #s9-holes.s9-on{display:grid}#s9 .s9-game.s9-on{display:block}
+#s9-holes{position:absolute;left:325px;top:186px;width:950px;grid-template-columns:repeat(3,1fr);gap:4px 10px;z-index:5}
 .s9-hole{position:relative;height:326px;border-radius:40px}
 .s9-hole>img{position:absolute;left:50%;bottom:0;width:228px;height:208px;margin-left:-114px}
-.s9-hole .s9-front{z-index:2;filter:drop-shadow(0 8px 6px #2a2a6a55)}
+.s9-hole .s9-front{z-index:2}
 .s9-win{position:absolute;left:0;right:0;top:0;bottom:30px;overflow:hidden;z-index:1}
 .s9-mole{position:absolute;left:50%;top:0;width:228px;height:326px;margin-left:-114px;transform:translateY(102%);transform-origin:50% 90%;transition:transform .22s ease-in}
 .s9-hole.s9-up .s9-mole{transform:none;transition:transform .28s cubic-bezier(.2,1.3,.5,1)}
@@ -43,10 +44,10 @@
 .s9-hole.s9-bonk .s9-mole{animation:s9k-bonk .5s}
 .s9-hole.s9-bonk .s9-sign{border-color:#3fa03a;box-shadow:0 0 0 6px #ffe04a}
 .s9-hole.s9-ha .s9-mole{animation:s9k-ha .3s 3}.s9-hole.s9-ha .s9-sign{border-color:#e2405a}
-.s9-hole.s9-glow .s9-sign{animation:s9k-glow .6s infinite alternate}
+.s9-hole.s9-glow .s9-sign{box-shadow:0 0 0 10px #ffe04a;animation:s9k-hint .5s 6 alternate}
 @keyframes s9k-bonk{30%{transform:translateY(26px) scale(1.08,.86)}}
 @keyframes s9k-ha{50%{transform:rotate(5deg)}}
-@keyframes s9k-glow{to{box-shadow:0 0 0 10px #ffe04a,0 0 34px #ffe04a}}
+@keyframes s9k-hint{to{transform:scale(1.1)}}
 .s9-ham{position:absolute;right:-6px;top:70px;font-size:110px;transform-origin:80% 90%;animation:s9k-ham .4s forwards;pointer-events:none;z-index:3}
 @keyframes s9k-ham{0%{transform:rotate(50deg)}45%,75%{transform:rotate(-35deg);opacity:1}100%{transform:rotate(-10deg);opacity:0}}
 #s9-msg{position:absolute;left:50%;top:150px;transform:translateX(-50%);z-index:9;opacity:0;background:#fff;border:4px solid #3fa03a;border-radius:999px;padding:6px 30px;font-size:30px;font-weight:900;color:#2a7a2a;white-space:nowrap;pointer-events:none}
@@ -63,7 +64,7 @@
 .s9-node{position:absolute;width:190px;height:210px;transform:translate(-50%,-66%);border-radius:50px;z-index:3}
 .s9-tag{position:absolute;left:50%;top:145px;transform:translate(-50%,-50%);white-space:nowrap;background:#1d1a5c;border:2px solid #b9c4ff;border-radius:999px;padding:0 9px;font-size:23px;line-height:26px;font-weight:900;color:#5d5a96}
 .s9-tag i{font-style:normal}.s9-tag i.s9-on{color:#ffd23a}
-.s9-node.s9-open .s9-tag{border-color:#ffe04a;box-shadow:0 2px 0 3px #ffe04a88;animation:s9k-tag 1.2s infinite alternate}
+.s9-node.s9-open .s9-tag{border-color:#ffe04a;box-shadow:0 2px 0 3px #ffe04a88;animation:s9k-tag 1.2s 4 alternate}
 .s9-node.s9-locked .s9-tag{border-color:#8a8ab0;color:#fff}
 @keyframes s9k-tag{to{transform:translate(-50%,-50%) scale(1.05)}}
 .s9-next{position:absolute;left:1360px;top:100px;width:235px;height:310px;border-radius:60px;z-index:3}
@@ -74,3 +75,35 @@
 .wm-item.wm-space{background:linear-gradient(#a06ae0,#6a3ab8);box-shadow:0 6px 0 #43207e}
 .wm-item.wm-space.wm-lock{background:linear-gradient(#b8b8b8,#8a8a8a);box-shadow:0 6px 0 #5a5a5a}
 #wm .wm-space{font-size:25px;white-space:nowrap}
+
+/* 太空船裝貨 */
+#s9-ship{position:absolute;left:325px;top:196px;width:950px;height:640px;z-index:5}
+.s9-cargo{position:absolute;width:170px;height:170px;border-radius:50%!important;background:#ffffffee!important;border:6px solid #7ad0ff!important;transition:transform .2s,opacity .2s}
+.s9-cargo img{width:120px;height:120px;object-fit:contain;margin:auto}
+.s9-cargo.s9-gone{opacity:0;transform:translateY(120px) scale(.4)}
+#s9-craft{position:absolute;left:0;top:385px;width:400px;height:240px;transition:transform .2s}#s9-craft img{width:400px;height:240px}
+#s9-craft.s9-kick{transform:translateX(-22px)}
+#s9-slots{position:absolute;left:430px;top:420px;display:flex;gap:18px}
+.s9-slot{width:150px;height:150px;border-radius:26px;background:#1d1a5ccc;border:5px dashed #b9c4ff;display:flex;align-items:center;justify-content:center;font-size:64px;color:#b9c4ff}
+.s9-slot img{width:118px;height:118px;object-fit:contain}.s9-slot.s9-now{border:6px solid #ffe04a;color:#ffe04a}.s9-slot.s9-full{background:#fff;border:6px solid #3fa03a}
+#s9-beam{position:absolute;left:392px;top:560px;width:640px;height:26px;border-radius:99px;background:#7af0ff;border:6px solid #fff;transform:rotate(-14deg) scaleX(0);transform-origin:0 50%;opacity:0;z-index:7}
+#s9-beam.s9-fire{animation:s9k-beam .6s}
+@keyframes s9k-beam{0%{transform:rotate(-14deg) scaleX(0);opacity:1}45%,75%{transform:rotate(-14deg) scaleX(1);opacity:1}100%{transform:rotate(-14deg) scaleX(1);opacity:0}}
+.s9-ask b small{display:inline-block;background:#2a5aa0;color:#fff;border-radius:50%;width:44px;height:44px;line-height:44px;text-align:center;font-size:28px;margin-right:8px;vertical-align:6px}
+/* 星空望遠鏡 */
+#s9-scope{position:absolute;left:325px;top:196px;width:950px;height:640px;z-index:5;background:#0b0834e6;border:6px solid #6a5ac8;border-radius:40px;overflow:hidden;cursor:none}
+#s9-sky{position:absolute;left:0;top:0;width:950px;height:640px}
+.s9-star{position:absolute;width:150px;height:150px;margin:-75px 0 0 -75px!important;border-radius:50%!important;border:6px solid transparent!important}
+.s9-star i{position:absolute;left:0;top:0;width:138px;height:138px;line-height:138px;text-align:center;font-style:normal;font-size:46px;color:#8f86d8}
+.s9-star img{position:absolute;left:14px;top:14px;width:110px;height:110px;object-fit:contain;opacity:0}
+.s9-star.s9-lit{background:#fffdf4!important;border-color:#ffe9a0!important}.s9-star.s9-lit i{opacity:0}.s9-star.s9-lit img{opacity:1}
+#s9-ring{position:absolute;left:0;top:0;width:250px;height:250px;border-radius:50%;border:12px solid #ffd23a;outline:4px solid #7a4a10;background:#8fb4ff22;pointer-events:none;will-change:transform}
+#s9 .s9-star:focus-visible{outline:none}
+.s9-cargo.s9-hint,.s9-star.s9-hint{animation:s9k-hint .5s 6 alternate}.s9-cargo.s9-hint{border-color:#ffb800!important;box-shadow:0 0 0 8px #ffe04a}.s9-star.s9-hint i{color:#ffe04a;font-size:90px}
+.s9-cargo.s9-no,.s9-star.s9-no{border-color:#e2405a!important;animation:s5k-shake .5s}.s9-star.s9-yes{border-color:#3fa03a!important;box-shadow:0 0 0 8px #ffe04a}
+/* 魔王 宇宙龍 */
+#s9-foe.s9-boss{left:1225px;top:330px}#s9-foe.s9-boss img{width:370px;height:386px}
+#s9-intro{background:#0b0834ee;gap:40px}#s9-intro img{width:620px;height:647px;animation:s9k-boss .8s}
+#s9-intro>div{display:flex;flex-direction:column;align-items:center;gap:36px}
+.s9-bubble{background:#fff;border:6px solid #ffd23a;border-radius:40px;padding:30px 44px;font-size:44px;line-height:1.5;font-weight:900;color:#2a2a7a;text-align:center}
+@keyframes s9k-boss{0%{transform:scale(.3);opacity:0}100%{transform:none;opacity:1}}
