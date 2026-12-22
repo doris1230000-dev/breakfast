@@ -1,23 +1,35 @@
-/* 宇宙世界第一層「打地鼠」試玩版（七關地圖；存檔 bpmf-space1-v1；只在測試網址載入，正式版沒有）
+/* 宇宙世界第一～四層「打地鼠」試玩版（每層七關、2 個寶箱；存檔 bpmf-space1-v1～space4-v1；只在測試網址載入，正式版沒有）
  * 聽 Lauren 唸「Find the ___」→ 打中舉著正確圖片的地鼠 → 夥伴攻擊；打錯 → 怪獸反擊、再唸一次；沒打到不扣血
  * 單字、圖片、語音都用遊戲現有的（audio/lauren/find_*.mp3）；HP 用 BraveHP(9)；學習紀錄 src: stage9 */
 (function () {
   'use strict';
   var SH = function () { return window.BraveShared; }, A = function () { return window.__braveApi; };
-  var STAGE = 9, DMG = 50, FOE_HIT = 10, DIR = 'stage9/img/', PROG_KEY = 'bpmf-space1-v1';
+  var STAGE = 9, DMG = 50, FOE_HIT = 10, DIR = 'stage9/img/';
+  var LAYER = 1, CN = ['', '第一層', '第二層', '第三層', '第四層'];
+  function key(L) { return 'bpmf-space' + L + '-v1'; }
   // 七關：怪獸 HP、一開始／打中一半後同時冒出幾隻、停留毫秒
-  var LEVELS = [{ hp: 250, a: 2, b: 2, stay: 4000 }, { hp: 300, a: 2, b: 3, stay: 3800 }, { hp: 300, a: 3, b: 3, stay: 3500 }, { hp: 350, a: 3, b: 3, stay: 3200 }, { hp: 400, a: 3, b: 4, stay: 3000 }, { hp: 400, a: 3, b: 4, stay: 2800 }, { hp: 500, a: 4, b: 4, stay: 2700 }];
-  LEVELS.forEach(function (l, i) { l.n = i + 1; });
-  // 地圖圖片上星星列的位置（1600×900）
-  var NODES = [[100, 371], [298, 424], [485, 369], [687, 321], [871, 409], [1057, 376], [1245, 427]];
+  var BASE = [{ hp: 250, a: 2, b: 2, stay: 4000 }, { hp: 300, a: 2, b: 3, stay: 3800 }, { hp: 300, a: 3, b: 3, stay: 3500 }, { hp: 350, a: 3, b: 3, stay: 3200 }, { hp: 400, a: 3, b: 4, stay: 3000 }, { hp: 400, a: 3, b: 4, stay: 2800 }, { hp: 500, a: 4, b: 4, stay: 2700 }];
+  // 每往上一層：怪獸 HP +50、地鼠停留時間短 5%
+  function level(n) { var b = BASE[n - 1], k = LAYER - 1; return { n: n, hp: b.hp + 50 * k, a: b.a, b: b.b, stay: Math.round(b.stay * (1 - .05 * k)) }; }
+  // 各層地圖：關卡星星列位置、傳送門範圍、寶箱、大地圖按鈕位置（1600×900）
+  var MAPS = {
+    1: { img: 'map.webp', nodes: [[100, 371], [298, 424], [485, 369], [687, 321], [871, 409], [1057, 376], [1245, 427]], gate: [1360, 100, 235, 310], chests: [[470, 590], [1050, 560]], wm: 1190 },
+    2: { img: 'map2.webp', nodes: [[104, 338], [337, 437], [495, 328], [735, 314], [956, 457], [1113, 333], [1294, 466]], gate: [1375, 105, 220, 230], chests: [[165, 585], [1110, 625]], wm: 1190 },
+    3: { img: 'map3.webp', nodes: [[115, 430], [306, 504], [521, 597], [726, 552], [916, 513], [1095, 508], [1302, 535]], gate: [1375, 145, 215, 300], chests: [[170, 590], [1060, 655]], wm: 1190 },
+    4: { img: 'map4.webp', nodes: [[133, 404], [322, 529], [553, 432], [743, 541], [900, 407], [1034, 551], [1307, 495]], gate: [1335, 160, 245, 260], chests: [[476, 610], [1190, 650]], wm: 1050 }
+  };
+  for (var ml0 in MAPS) window.BraveSkyChest.spots['space' + ml0] = MAPS[ml0].chests.map(function (c, i) { return ['space' + ml0 + 'ab'.charAt(i), c[0], c[1]]; });
   var DOCK = [['設定', '/assets/ui/buttons/07_settings.png'], ['背包', '/assets/ui/buttons/08_backpack.png'], ['夥伴', '/assets/ui/buttons/09_companion.png'], ['商店', '/assets/ui/buttons/10_shop.png']];
   // 宇宙世界各層的 3 隻新怪獸（規則同天空之島：第 1／3／5 關依序、第 7 關三隻隨機、其他關舊怪獸與前面各層的怪獸隨機）
-  var LAYER = 1, SPACE_NEW = { 1: ['thunder_drum', 'molten_salamander', 'vine_spider'], 2: ['star_baby', 'nebula_owl', 'bubble_fish'], 3: ['clock_beast', 'origami_bird', 'lantern_beast'], 4: ['dice_beast', 'umbrella_beast', 'peacock_beast'] };
+  var SPACE_NEW = { 1: ['thunder_drum', 'molten_salamander', 'vine_spider'], 2: ['star_baby', 'nebula_owl', 'bubble_fish'], 3: ['clock_beast', 'origami_bird', 'lantern_beast'], 4: ['dice_beast', 'umbrella_beast', 'peacock_beast'] };
   for (var sl in SPACE_NEW) window.BraveSky.skyNew[4 + +sl] = SPACE_NEW[sl]; // 接在天空之島 1～4 層後面
   // 第二～四層的 9 隻加入可進化名單（收服 5 隻）
   [2, 3, 4].forEach(function (L) { SPACE_NEW[L].forEach(function (id) { var b = window.BraveEvolve && window.BraveEvolve.bases; if (b && b.indexOf(id) < 0) b.push(id); }); });
   function foeFor(n) { return window.BraveSky.foeFor(4 + LAYER, n); }
-  function prog() { var d = null; try { d = JSON.parse(localStorage.getItem(PROG_KEY) || 'null'); } catch (e) {} return d && d.stars ? d : { v: 1, stars: {} }; }
+  function stars(L) { var d = null; try { d = JSON.parse(localStorage.getItem(key(L)) || 'null'); } catch (e) {} return d && d.stars ? d.stars : {}; }
+  function layerDone(L) { var t = stars(L); for (var n = 1; n <= 7; n++) if (!t[n]) return false; return true; }
+  function layerOpen(L) { return !!window.BRAVE_UNLOCK_ALL || (L === 1 ? window.BraveSky4.allDone() : layerDone(L - 1)); }
+  function prog() { var d = null; try { d = JSON.parse(localStorage.getItem(key(LAYER)) || 'null'); } catch (e) {} return d && d.stars ? d : { v: 1, stars: {} }; }
   function isLocked(n) { return !window.BRAVE_UNLOCK_ALL && n > 1 && !prog().stars[n - 1]; } // 測試網址：七關全開放
   var OLD = ['ball', 'bed', 'book', 'car', 'chair', 'cup', 'ear', 'fish', 'fork', 'juice', 'milk', 'nose', 'plate', 'rabbit', 'shoes', 'socks', 'spoon', 'table', 'water'];
   var NEW = ['lion', 'giraffe', 'egg', 'chickenleg', 'sun', 'moon', 'star'];
@@ -39,9 +51,9 @@
     if (root) return;
     root = document.createElement('div'); root.id = 's9'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', '宇宙世界：打地鼠試玩');
     var holes = ''; for (var i = 0; i < 6; i++) holes += '<button class="s9-hole" type="button" data-i="' + i + '" aria-label="地鼠洞 ' + (i + 1) + '"><img src="' + DIR + 'hole.webp" alt=""><div class="s9-win"><div class="s9-mole"><div class="s9-sign"><img alt=""></div><img class="s9-body" src="' + DIR + 'mole.webp" alt="">' + DAZED + '</div></div><img class="s9-front" src="' + DIR + 'front.webp" alt=""><span class="s9-haha">哈哈！</span></button>';
-    root.innerHTML = '<div id="s9-stage"><div id="s9-map" class="s5-screen"><img class="s5-bg" src="' + DIR + 'map.webp" alt=""><div id="s9-nodes"></div><button class="s9-next" id="s9-next" type="button" aria-label="前往宇宙世界第二層"></button>' +
+    root.innerHTML = '<div id="s9-stage"><div id="s9-map" class="s5-screen"><img class="s5-bg" id="s9-bg" alt=""><div id="s9-nodes"></div><button class="s9-next" id="s9-next" type="button"></button><button class="wm-inmap" id="s9-wm" type="button" aria-label="大地圖">🗺️ 大地圖</button>' +
       '<div class="s5-dock" role="toolbar" aria-label="功能列">' + DOCK.map(function (d) { return '<button class="s5-dock-btn" type="button" data-label="' + d[0] + '" aria-label="' + d[0] + '"><img src="' + img(d[1]) + '" alt=""></button>'; }).join('') + '</div>' +
-      '<div class="s9-tip" id="s9-tip"></div><button class="s9-back4" id="s9-back4" type="button">⬅ 天空之島第四層</button></div>' +
+      '<div class="s9-tip" id="s9-tip"></div><button class="s9-back4" id="s9-back4" type="button"></button></div>' +
       '<div id="s9-play" class="s5-screen"><img class="s5-bg" src="' + DIR + 'battle.webp" alt="">' +
       '<div class="s9-hud"><div class="s5-me"><img id="s9-me-img" alt=""><div><div class="s5-me-name" id="s9-me-name"></div><div class="s5-me-hp">❤ <span id="s9-hp"></span> / <span id="s9-hpmax"></span></div><div class="s5-bar"><div id="s9-hpfill"></div></div></div></div>' +
       '<div class="s9-ask"><button id="s9-say" type="button" aria-label="再聽一次">🔊</button><b id="s9-text"></b></div>' +
@@ -57,8 +69,12 @@
     $('s9-say').addEventListener('click', function () { if (S && S.w) { SH().Stats.replay(S.w.key); say(); } });
     $('s9-potion').addEventListener('click', drink);
     $('s9-back').addEventListener('click', function () { SH().sfx('tap'); showMap(); });
-    $('s9-back4').addEventListener('click', function () { SH().sfx('tap'); close(); window.BraveSky4.open(); });
-    $('s9-next').addEventListener('click', function () { SH().sfx('tap'); A().toast('宇宙世界第二層還在準備中，敬請期待！'); });
+    $('s9-back4').addEventListener('click', function () { SH().sfx('tap'); if (LAYER > 1) { LAYER--; return showMap(); } close(); window.BraveSky4.open(); });
+    $('s9-wm').addEventListener('click', function () { window.BraveWorldMap.open(); });
+    $('s9-next').addEventListener('click', function () { SH().sfx('tap'); 
+      if (LAYER === 4) return A().toast(layerDone(4) || window.BRAVE_UNLOCK_ALL ? '恐龍世界還在準備中，敬請期待！' : '先完成第四層的七個關卡，才能前往恐龍世界喔！');
+      if (!layerOpen(LAYER + 1)) { SH().sfx('bad'); return A().toast('先完成' + CN[LAYER] + '的七個關卡，才能前往' + CN[LAYER + 1] + '喔！'); }
+      LAYER++; showMap(); });
     [].forEach.call(root.querySelectorAll('.s5-dock-btn'), function (b) { b.addEventListener('click', function () { dock(b.getAttribute('data-label')); }); });
     window.addEventListener('resize', fit); document.addEventListener('keydown', onKey, true);
   }
@@ -84,15 +100,19 @@
   function screen(id) { ['s9-map', 's9-play'].forEach(function (x) { $(x).classList.toggle('s5-on', x === id); }); $('s9-result').className = 's5-overlay'; }
   function starHtml(n) { return [1, 2, 3].map(function (i) { return '<i class="' + (i <= n ? 's9-on' : '') + '">★</i>'; }).join(''); }
   function showMap() {
-    SH().Voice.stop(); S = null; screen('s9-map'); var st = prog().stars, box = $('s9-nodes'), n = 0; box.innerHTML = '';
-    LEVELS.forEach(function (l, i) {
-      var b = document.createElement('button'), lock = isLocked(l.n), got = st[l.n] || 0; if (got) n++;
+    SH().Voice.stop(); S = null; screen('s9-map'); var M = MAPS[LAYER], g = $('s9-next').style; $('s9-bg').src = DIR + M.img;
+    ['left', 'top', 'width', 'height'].forEach(function (k, i) { g[k] = M.gate[i] + 'px'; }); $('s9-wm').style.left = M.wm + 'px';
+    $('s9-next').setAttribute('aria-label', LAYER < 4 ? '前往宇宙世界' + CN[LAYER + 1] : '恐龍世界入口'); $('s9-back4').textContent = LAYER > 1 ? '⬅ 宇宙世界' + CN[LAYER - 1] : '⬅ 天空之島第四層';
+    var st = prog().stars, box = $('s9-nodes'), n = 0; box.innerHTML = '';
+    BASE.forEach(function (_, i) {
+      var l = level(i + 1), NODES = M.nodes, b = document.createElement('button'), lock = isLocked(l.n), got = st[l.n] || 0; if (got) n++;
       b.type = 'button'; b.className = 's9-node ' + (lock ? 's9-locked' : got ? 's9-done' : 's9-open'); b.style.left = NODES[i][0] + 'px'; b.style.top = NODES[i][1] + 'px';
-      b.innerHTML = '<span class="s9-tag">' + (lock ? '🔒' : starHtml(got)) + '</span>'; b.setAttribute('aria-label', '第 1-' + l.n + ' 關 ' + (lock ? '未開放' : got ? '已完成 ' + got + ' 顆星' : '可挑戰'));
-      b.addEventListener('click', function () { if (lock) { SH().sfx('bad'); A().toast('先完成 1-' + (l.n - 1) + '，才能挑戰 1-' + l.n + ' 喔！'); return; } SH().sfxUnlock(); SH().sfx('tap'); gated(l); });
+      b.innerHTML = '<span class="s9-tag">' + (lock ? '🔒' : starHtml(got)) + '</span>'; b.setAttribute('aria-label', '第 ' + LAYER + '-' + l.n + ' 關 ' + (lock ? '未開放' : got ? '已完成 ' + got + ' 顆星' : '可挑戰'));
+      b.addEventListener('click', function () { if (lock) { SH().sfx('bad'); A().toast('先完成 ' + LAYER + '-' + (l.n - 1) + '，才能挑戰 ' + LAYER + '-' + l.n + ' 喔！'); return; } SH().sfxUnlock(); SH().sfx('tap'); gated(l); });
       box.appendChild(b);
     });
-    $('s9-tip').textContent = '第一層進度 ' + n + ' / 7　聽英文，打地鼠！';
+    window.BraveSkyChest.render(box, 'space' + LAYER); // 地圖寶箱 ×2
+    $('s9-tip').textContent = CN[LAYER] + '進度 ' + n + ' / 7　聽英文，打地鼠！';
     var cur = box.querySelector('.s9-open') || box.firstChild; setTimeout(function () { try { cur.focus(); } catch (e) {} }, 60);
   }
   // 進關卡前先看一張單字魔法卡（和天空之島第三、四層相同）
@@ -104,7 +124,7 @@
     S = { l: l, foe: foe, foeHp: l.hp, list: [], w: null, wv: 0, hits: 0, wrongs: 0, wrongNow: 0, miss: 0, combo: 0, maxCombo: 0, busy: true, results: {}, keys: keys, last: -1 };
     var seen = Object.assign({}, s.seen); seen[foe] = 1; a.set(Object.assign({}, s, { seen: seen }));
     $('s9-me-img').src = $('s9-hero-img').src = img('/game/' + s.lead + '.png'); $('s9-me-name').textContent = a.kt[s.lead].n + '  Lv.' + a.Kt(s.mons[s.lead] || 0);
-    $('s9-foe-img').src = img('/game/' + foe + '.png'); $('s9-foe-name').textContent = '1-' + l.n + '　野生 ' + a.kt[foe].n; $('s9-foe').className = ''; $('s9-hero').className = '';
+    $('s9-foe-img').src = img('/game/' + foe + '.png'); $('s9-foe-name').textContent = LAYER + '-' + l.n + '　野生 ' + a.kt[foe].n; $('s9-foe').className = ''; $('s9-hero').className = '';
     $('s9-text').textContent = '準備好了嗎？'; down(); hud(); msg('聽英文，打中舉著正確圖片的地鼠！');
     var me = S; wait(1900).then(function () { if (me === S) ask(); });
   }
@@ -156,18 +176,18 @@
     }).catch(function () {});
   }
   function dismissReward() { [].forEach.call(document.querySelectorAll('button'), function (b) { if (!root.contains(b) && /太棒了/.test(b.textContent)) b.click(); }); }
-  function show(html, first) { var b = $('s9-result'); b.innerHTML = '<div class="s5-card-big">' + html + '</div>'; b.className = 's5-overlay s5-show'; var l = S.l; $('s9-again').addEventListener('click', function () { begin(l); }); $('s9-exit').addEventListener('click', showMap); var nx = $('s9-r-next'); if (nx) nx.addEventListener('click', function () { gated(LEVELS[l.n]); }); setTimeout(function () { try { $(first).focus(); } catch (e) {} }, 60); }
+  function show(html, first) { var b = $('s9-result'); b.innerHTML = '<div class="s5-card-big">' + html + '</div>'; b.className = 's5-overlay s5-show'; var l = S.l; $('s9-again').addEventListener('click', function () { begin(l); }); $('s9-exit').addEventListener('click', showMap); var nx = $('s9-r-next'); if (nx) nx.addEventListener('click', function () { gated(level(l.n + 1)); }); setTimeout(function () { try { $(first).focus(); } catch (e) {} }, 60); }
   var ROW = '<button class="s5-btn s5-sub" id="s9-exit" type="button">回地圖</button>', AGAIN = '<button class="s5-btn s5-go" id="s9-again" type="button">再玩一次</button>';
   function win() {
     var sh = SH(), a = A(), me = S, v = a.get(), ball = (v.wins + 1) % 2 === 0, m = Object.assign({}, v.mons); S.over = true;
-    var d = prog(), stars = S.wrongs === 0 ? 3 : S.wrongs <= 2 ? 2 : 1, first1 = !d.stars[S.l.n]; d.stars[S.l.n] = Math.max(d.stars[S.l.n] || 0, stars); try { localStorage.setItem(PROG_KEY, JSON.stringify(d)); } catch (e) {}
+    var d = prog(), stars = S.wrongs === 0 ? 3 : S.wrongs <= 2 ? 2 : 1, first1 = !d.stars[S.l.n]; d.stars[S.l.n] = Math.max(d.stars[S.l.n] || 0, stars); try { localStorage.setItem(key(LAYER), JSON.stringify(d)); } catch (e) {}
     $('s9-foe').className = 's9-down'; sh.Stats.endRound(S.results); m[v.lead] = (m[v.lead] || 0) + 15;
     a.set(Object.assign({}, v, { wins: v.wins + 1, gold: v.gold + 30, food: v.food + 1, balls: v.balls + (ball ? 1 : 0), mons: m }));
     sh.sfx('win'); msg('VICTORY!');
     wait(1200).then(function () {
       if (me !== S) return; dismissReward(); var n = a.get().balls, name = a.kt[S.foe].n;
       var ws = wordList().filter(function (w) { return S.results[w.key]; }).map(function (w) { return '<span class="' + (S.results[w.key] === 'first' ? '' : 's5-miss') + '"><img src="' + img(w.img) + '" alt="">' + w.label.toUpperCase() + '</span>'; }).join('');
-      show('<div class="s5-ribbon">1-' + S.l.n + ' 過關！</div><div class="s9-tag" style="position:static;transform:none;margin-top:16px;align-self:center;display:inline-block;font-size:44px;line-height:56px">' + starHtml(stars) + '</div><div class="s5-r-t">打敗了野生 ' + name + '！</div><div class="s5-r-words">' + ws + '</div><div class="s5-r-note">金幣 +30　怪獸食物 +1　經驗值 +15' + (ball ? '　衝擊球 +1' : '') + '　最高 COMBO ' + S.maxCombo + '　打錯 ' + S.wrongs + ' 次</div><div class="s5-r-msg" id="s9-r-msg">' + (S.l.n === 7 ? '🎉 宇宙世界第一層全部完成！' : first1 ? '🔓 1-' + (S.l.n + 1) + ' 開通了！' : '') + '</div>' +
+      show('<div class="s5-ribbon">' + LAYER + '-' + S.l.n + ' 過關！</div><div class="s9-tag" style="position:static;transform:none;margin-top:16px;align-self:center;display:inline-block;font-size:44px;line-height:56px">' + starHtml(stars) + '</div><div class="s5-r-t">打敗了野生 ' + name + '！</div><div class="s5-r-words">' + ws + '</div><div class="s5-r-note">金幣 +30　怪獸食物 +1　經驗值 +15' + (ball ? '　衝擊球 +1' : '') + '　最高 COMBO ' + S.maxCombo + '　打錯 ' + S.wrongs + ' 次</div><div class="s5-r-msg" id="s9-r-msg">' + (S.l.n === 7 ? (layerDone(LAYER) ? '🎉 宇宙世界' + CN[LAYER] + '全部完成！' + (LAYER < 4 && first1 ? CN[LAYER + 1] + '開通了！' : '') : '') : first1 ? '🔓 ' + LAYER + '-' + (S.l.n + 1) + ' 開通了！' : '') + '</div>' +
         '<div class="s5-row">' + ROW + '<button class="s5-btn s5-ball" id="s9-ball" type="button" style="display:inline-flex;align-items:center;white-space:nowrap"' + (n > 0 ? '' : ' disabled') + '><img class="s5-ball-ico" src="' + img('/game/ball-shock.png') + '" alt="">捕捉 ' + name + '（剩 ' + n + ' 顆）</button>' + AGAIN + (S.l.n < 7 ? '<button class="s5-btn s5-go" id="s9-r-next" type="button">下一關</button>' : '') + '</div>', S.l.n < 7 ? 's9-r-next' : 's9-again');
       $('s9-ball').addEventListener('click', throwBall);
     });
@@ -190,7 +210,8 @@
     else if (/Up|Down/.test(k)) n = (i + 3) % 6; else n = (i + (k === 'ArrowRight' ? 1 : 5)) % 6;
     if (l[n]) l[n].focus();
   }
-  function open() {
+  function open(L) {
+    if (L >= 1 && L <= 4) LAYER = +L;
     if (!A() || !A().get() || !SH()) return;
     ['BraveSky', 'BraveSky2', 'BraveSky3', 'BraveSky4'].forEach(function (k) { if (window[k]) window[k].close(); });
     SH().sfxUnlock(); try { SH().Voice.unlock(); } catch (e) {}
@@ -206,9 +227,29 @@
     clearInterval(backTimer); var t0 = Date.now();
     backTimer = setInterval(function () { if (isOpen) return clearInterval(backTimer); if (Date.now() - t0 > 600 && a.screen() === 'map' && !document.querySelector('.sheet')) { clearInterval(backTimer); open(); } }, 300);
   }
-  window.BraveMole = { open: open, close: close, words: wordList, _state: function () { return S; } };
+  // 大地圖選單：加上「宇宙世界」四層（選單重畫時一起更新；從宇宙世界前往別處時先關閉本畫面）
+  (function world() {
+    var sky = $('wm-sky'); if (!sky) return setTimeout(world, 300);
+    var sec = document.createElement('div'); sec.className = 'wm-sec'; sec.innerHTML = '<h2>🚀 宇宙世界</h2><div class="wm-row" id="wm-space"></div>'; sky.parentNode.parentNode.insertBefore(sec, $('wm-close'));
+    function fill() {
+      var row = $('wm-space'); row.innerHTML = '';
+      [1, 2, 3, 4].forEach(function (L) {
+        var ok = layerOpen(L), here = isOpen && LAYER === L, why = L === 1 ? '先完成天空之島第四層' : '先完成' + CN[L - 1] + '的七個關卡', b = document.createElement('button');
+        b.type = 'button'; b.className = 'wm-item wm-space' + (ok ? '' : ' wm-lock') + (here ? ' wm-here' : ''); b.innerHTML = (ok ? '' : '🔒 ') + '宇宙世界 ' + CN[L] + '<small>' + (!ok ? why : here ? '目前位置' : '英文打地鼠') + '</small>';
+        b.addEventListener('click', function () {
+          if (!ok) { SH().sfx('bad'); A().toast(why); return; } SH().sfx('tap'); window.BraveWorldMap.close();
+          if (window.BraveStage4 && window.BraveStage4.close) window.BraveStage4.close();
+          if (A().screen() !== 'map') { A().toMap(); setTimeout(function () { open(L); }, 350); } else open(L);
+        });
+        row.appendChild(b);
+      });
+    }
+    new MutationObserver(fill).observe(sky, { childList: true });
+    $('wm').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.wm-item'); if (b && isOpen && !b.classList.contains('wm-space') && !b.classList.contains('wm-lock')) close(); }, true);
+  })();
+  window.BraveMole = { layer: function () { return LAYER; }, open: open, close: close, words: wordList, _state: function () { return S; } };
 
   // 試玩入口：地圖上方按鈕；第四層地圖的「宇宙世界」也可以進來
-  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#s8-next') && window.BraveSky4.allDone()) { e.preventDefault(); e.stopPropagation(); open(); } }, true);
-  (function entry() { if (!document.body || !A() || !A().get() || !SH()) return setTimeout(entry, 200); var b = document.createElement('button'); b.id = 's9-enter'; b.type = 'button'; b.textContent = '🚀 宇宙世界試玩'; b.addEventListener('click', open); document.body.appendChild(b); })();
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#s8-next') && window.BraveSky4.allDone()) { e.preventDefault(); e.stopPropagation(); open(1); } }, true);
+  (function entry() { if (!document.body || !A() || !A().get() || !SH()) return setTimeout(entry, 200); var b = document.createElement('button'); b.id = 's9-enter'; b.type = 'button'; b.textContent = '🚀 宇宙世界試玩'; b.addEventListener('click', function () { open(1); }); document.body.appendChild(b); })();
 })();

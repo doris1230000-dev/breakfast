@@ -70,3 +70,7 @@
 .s9-tip{position:absolute;right:30px;bottom:110px;background:#fffd;border-radius:999px;padding:8px 26px;font-size:26px;font-weight:900;color:#3a3a90}
 .s9-back4{position:absolute;right:30px;bottom:34px;background:linear-gradient(#5ab8ff,#2a7ad8);color:#fff;border:4px solid #fff;border-radius:999px;padding:6px 26px;font-size:26px;font-weight:900}
 #s9-result .s5-btn{white-space:nowrap;padding:14px 26px!important;font-size:29px!important}
+#s9 .wm-inmap{top:26px}
+.wm-item.wm-space{background:linear-gradient(#a06ae0,#6a3ab8);box-shadow:0 6px 0 #43207e}
+.wm-item.wm-space.wm-lock{background:linear-gradient(#b8b8b8,#8a8a8a);box-shadow:0 6px 0 #5a5a5a}
+#wm .wm-space{font-size:25px;white-space:nowrap}
