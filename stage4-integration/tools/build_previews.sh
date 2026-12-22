@@ -8,4 +8,11 @@ python3 - "$SP/pv_index.html" "$d/index.html" "$line" <<'PY'
 import sys;s=open(sys.argv[1],encoding='utf-8').read();l=sys.argv[3];k='<script src="stage4/preview.js">'
 assert l and s.count(k)==1;open(sys.argv[2],'w',encoding='utf-8').write(s.replace(k,l+k))
 PY
-for m in stage4 stage5 stage6 stage7 stage8 skychest words wordcard; do rm -rf "/home/user/brave/${d:?}/${m:?}"; cp -r integrated/$m $d/$m; done; done; echo built
+for m in stage4 stage5 stage6 stage7 stage8 skychest words wordcard; do rm -rf "/home/user/brave/${d:?}/${m:?}"; cp -r integrated/$m $d/$m; done; done
+# 打地鼠試玩版：只加進「關卡全開放」測試網址（正式版 index.html 不會載入）
+rm -rf /home/user/brave/preview-all/stage9; cp -r trial/stage9 preview-all/stage9
+python3 - <<'PY'
+p='preview-all/index.html';s=open(p,encoding='utf-8').read();k='<script src="stage8/stage8.js"></script>'
+assert s.count(k)==1;open(p,'w',encoding='utf-8').write(s.replace(k,k+'<link rel="stylesheet" href="stage9/stage9.css"><script src="stage9/stage9.js"></script>'))
+PY
+echo built
