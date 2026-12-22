@@ -207,7 +207,7 @@
     S.seq = used;
     used.forEach(function (w, c) {
       S.rows.push(SH().shuffle(fill([w], n)).map(function (x, i) {
-        var b = document.createElement('button'); b.type = 'button'; b.className = 's9-planet s9-p' + (c * 2 + i) % 5; b._k = x.key; b.setAttribute('aria-label', '星球'); b.disabled = true;
+        var b = document.createElement('button'); b.type = 'button'; b.className = 's9-planet'; b._k = x.key; b.setAttribute('aria-label', '星球'); b.disabled = true;
         b._x = 285 + c * 280; b._y = (n === 2 ? [190, 450] : [105, 325, 545])[i]; b.style.left = b._x + 'px'; b.style.top = b._y + 'px'; b.innerHTML = '<span><img src="' + img(x.img) + '" alt=""></span>';
         b.addEventListener('click', function () { hop(b); }); box.appendChild(b); return b;
       }));
