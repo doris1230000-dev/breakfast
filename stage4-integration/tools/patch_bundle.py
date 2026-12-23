@@ -182,6 +182,14 @@ def main():
         m = '<head><meta charset="utf-8">'
         assert s.count(m) == 1
         s = s.replace(m, m + '<link rel="stylesheet" href="savekeep/savekeep.css"><script src="savekeep/savekeep.js"></script>')  # 一定要在主程式之前
+    if '--cloud' in sys.argv:  # 雲端備份：設定裡多一個按鈕（claude.ai 測試網址連不到外部資料庫，所以只有正式版加）
+        o = esc('children:"重新開始"}),window.BraveKeep&&'); n = esc('children:"重新開始"}),window.BraveCloud&&(0,d.jsx)("button",{className:"btn btn-cream",type:"button",onClick:()=>window.BraveCloud.open(),children:"雲端備份"}),window.BraveKeep&&')
+        assert s.count(o) == 1
+        s = s.replace(o, n)
+        m = '<script src="savekeep/savekeep.js"></script>'
+        assert s.count(m) == 1
+        s = s.replace(m, '<link rel="stylesheet" href="cloud/cloud.css">' + m + '<script src="cloud/qrcode.js"></script><script src="cloud/db.js"></script><script src="cloud/cloud.js"></script>')
+        print('ok cloud')
     parent = '--parent' in sys.argv  # 家長測試專區：輸出到 parent/index.html
     if parent:
         preview = True
