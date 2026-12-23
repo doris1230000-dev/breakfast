@@ -123,6 +123,15 @@ BPMF_PATCHES = [
 ]
 
 
+# 進度保護（--keep）：清除前備份＋大人解鎖、設定／首頁的「找回進度」
+KEEP_PATCHES = [
+    ('keep-ed', 'function ed(){Lg()', 'function ed(){window.BraveKeep&&window.BraveKeep.before("reset"),Lg()'),
+    ('keep-gate', 'onClick:()=>{k?(ed(),u("boy"),x(null),gt("pick")):ed()}', 'onClick:()=>{let W=()=>{k?(ed(),u("boy"),x(null),gt("pick")):ed()};window.BraveKeep?window.BraveKeep.gate(W,"清除之後，夥伴和金幣要重新開始。"):W()}'),
+    ('keep-set', 'gt("confirm")},children:"重新開始"})]})]})', 'gt("confirm")},children:"重新開始"}),window.BraveKeep&&(0,d.jsx)("button",{className:"btn btn-cream",type:"button",onClick:()=>window.BraveKeep.open(),children:"找回進度"})]})]})'),
+    ('keep-title', 'onClick:()=>ir("settings"),children:"設定"})]})]})]})]})}if(i==="confirm")', 'onClick:()=>ir("settings"),children:"設定"}),!r&&window.BraveKeep&&window.BraveKeep.has()&&(0,d.jsx)("button",{className:"btn btn-leaf",type:"button",onClick:()=>window.BraveKeep.open(),children:"找回進度"})]})]})]})]})}if(i==="confirm")'),
+]
+
+
 def main():
     global INJECT_HEAD5, INJECT_BODY5
     src, dst = sys.argv[1], sys.argv[2]
@@ -163,6 +172,16 @@ def main():
             print('ok', name)
         INJECT_HEAD5 += '<link rel="stylesheet" href="bpmf/bpmf.css">'
         INJECT_BODY5 += '<script src="bpmf/bpmf.js"></script>'
+    if '--keep' in sys.argv:
+        for name, old, new in KEEP_PATCHES:
+            o, n = esc(old), esc(new)
+            if s.count(o) != 1:
+                sys.exit('patch %s: expected 1 match, found %d' % (name, s.count(o)))
+            s = s.replace(o, n)
+            print('ok', name)
+        m = '<head><meta charset="utf-8">'
+        assert s.count(m) == 1
+        s = s.replace(m, m + '<link rel="stylesheet" href="savekeep/savekeep.css"><script src="savekeep/savekeep.js"></script>')  # 一定要在主程式之前
     parent = '--parent' in sys.argv  # 家長測試專區：輸出到 parent/index.html
     if parent:
         preview = True
