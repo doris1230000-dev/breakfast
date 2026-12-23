@@ -1,6 +1,7 @@
 // 選錯：先唸正確注音的錄音，再唸中文詞；還沒錄的唸中文詞；馬上答對就不補唸
 const {chromium}=require('playwright');let pass=0,fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);c?pass++:fail++};
 (async()=>{const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});const p=await b.newPage({viewport:{width:1600,height:900}});const bad=[];p.on('pageerror',e=>bad.push(e.message));p.on('response',r=>{if(r.status()>=400&&!/favicon/.test(r.url()))bad.push(r.url())});
+if(process.argv[2])await p.addInitScript(()=>{if(!localStorage.getItem('bpmf-hero-v2'))localStorage.setItem('bpmf-hero-v2',JSON.stringify({v:2,hero:'girl',lead:'fox',mons:{fox:120},seen:{fox:1},gold:77,balls:6,food:9,correct:5,wins:7,crown:false,done:{},coach:true,zoneWins:{},items:{},bossDefeated:{},zone:'dawn',x:.3,y:.58,areas:{}}))});
 await p.goto(process.argv[2]||'http://localhost:8766/preview-all/index.html');await p.waitForFunction(()=>window.BraveBpmf&&window.__braveApi,null,{timeout:60000});await p.waitForTimeout(2000);
 const n=await p.evaluate(async()=>{const z=BraveBpmf._zy;const r=[];for(const k in z){const a=await(await fetch('bpmf/audio/zy/'+z[k]+'.mp3')).arrayBuffer();const d=await new OfflineAudioContext(1,1,44100).decodeAudioData(a);if(d.duration>.6&&d.duration<2)r.push(k)}return r.join('')});ok(n.length>=24&&n.length===await p.evaluate(()=>Object.keys(BraveBpmf._zy).length),n.length+' 個錄音都能播放 '+n);
 await p.evaluate(()=>{const V=BraveSky._shared?BraveSky._shared.Voice:null;window.__log=[];const C=BraveBpmf;C.open('sky1-a')});
