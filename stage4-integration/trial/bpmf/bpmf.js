@@ -192,15 +192,16 @@
       S.blocks.forEach(function (x) { if (x._v === answer()) { x.classList.remove('bp-hint'); void x.offsetWidth; x.classList.add('bp-hint'); } });
       return;
     }
-    S.vt = (S.vt || 0) + 1; S.busy = true; SH().sfx('pop'); b.classList.add('bp-pop'); S.blocks.forEach(function (x) { if (x !== b) x.classList.add('bp-off'); });
+    S.vt = (S.vt || 0) + 1; S.busy = true; SH().sfx('pop'); var hs = zySrc(b._v); if (hs) SH().Voice.play(hs); // 答對：唸出打中的注音
+    b.classList.add('bp-pop'); S.blocks.forEach(function (x) { if (x !== b) x.classList.add('bp-off'); });
     var st = steps(S.w.s[S.ci]), i = st.indexOf(S.step);
     if (i < st.length - 1) S.step = st[i + 1];
-    else if (S.ci < S.w.s.length - 1) { S.ci++; S.step = steps(S.w.s[S.ci])[0]; msg('「' + S.w.s[S.ci - 1].c + '」拼好了！'); }
+    else if (S.ci < S.w.s.length - 1) { S.ci++; S.step = steps(S.w.s[S.ci])[0]; msg('「' + S.w.s[S.ci - 1].c + '」拼好了！'); SH().sfx('ok'); }
     else return wordDone();
     draw(); wait(480).then(function () { if (me === S) ask(); });
   }
   function wordDone() {
-    var me = S; S.all = true; S.ci = 9; draw(); SH().sfx('ok'); msg(S.w.zh + '，答對了！');
+    var me = S; S.all = true; S.ci = 9; draw(); SH().sfx('combo'); /* 整個詞拼完：上升的四個小音 */ msg(S.w.zh + '，答對了！');
     wait(500).then(function () { if (me === S) return say(); })
       .then(function () { if (me !== S) return; S.done++; stars(); SH().sfx('coin'); cls('bp-box', 'bp-shake'); return wait(800); })
       .then(function () { if (me !== S) return; if (S.done < S.list.length) return next(); S.w = null; SH().sfx('win'); msg('注音都拼好了，寶箱打開了！'); cls('bp-box', 'bp-open'); return wait(1300).then(function () { if (me === S) prize(); }); });
