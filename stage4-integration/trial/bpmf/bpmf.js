@@ -115,7 +115,8 @@
   function mark(b) { var o = opened(b.getAttribute('data-special')); b.classList.toggle('bp-empty', o); b.setAttribute('aria-label', o ? '空寶箱' : '發亮的注音寶箱'); b.lastChild.textContent = o ? '空寶箱' : '注音寶箱'; }
   function say() { S.vt = (S.vt || 0) + 1; return SH().Voice.play(S.w.voice); }
   // 單一注音的真人錄音（bpmf/audio/zy/）；還沒錄的注音不會出現在這裡，改唸中文詞
-  var ZY = { 'ㄅ': 'b', 'ㄆ': 'p', 'ㄇ': 'm', 'ㄈ': 'f', 'ㄉ': 'd', 'ㄊ': 't', 'ㄋ': 'n', 'ㄌ': 'l', 'ㄍ': 'g', 'ㄎ': 'k', 'ㄏ': 'h', 'ㄐ': 'j' };
+  var ZY = { 'ㄅ': 'b', 'ㄆ': 'p', 'ㄇ': 'm', 'ㄈ': 'f', 'ㄉ': 'd', 'ㄊ': 't', 'ㄋ': 'n', 'ㄌ': 'l', 'ㄍ': 'g', 'ㄎ': 'k', 'ㄏ': 'h', 'ㄐ': 'j',
+    'ㄑ': 'q', 'ㄒ': 'x', 'ㄓ': 'zh', 'ㄔ': 'ch', 'ㄕ': 'sh', 'ㄖ': 'r', 'ㄗ': 'z', 'ㄘ': 'c', 'ㄙ': 's', 'ㄚ': 'a', 'ㄛ': 'o', 'ㄜ': 'e' };
   function zySrc(z) { return ZY[z] ? DIR + 'audio/zy/' + ZY[z] + '.mp3' : ''; }
   // 選錯的提示：先唸正確的注音，再唸一次中文詞
   function sayHint(z) {
@@ -132,7 +133,7 @@
     $('bp-result').classList.remove('s5-show'); $('bp-result').innerHTML = '';
     S = { id: id, list: pick(id), q: -1, done: 0, busy: true, w: null, ci: 0, step: '', keys: keys, blocks: [] };
     $('bp-hero-img').src = SH().img('/game/' + A().get().lead + '.png'); $('bp-hero').className = $('bp-box').className = '';
-    SH().Voice.preload(S.list.map(function (x) { return x.voice; }).concat(S.list.reduce(function (l, x) { return l.concat(x.s.map(function (c) { return zySrc(c.a); })); }, []).filter(function (x, i, l) { return x && l.indexOf(x) === i; })));
+    SH().Voice.preload(S.list.map(function (x) { return x.voice; }).concat(S.list.reduce(function (l, x) { return l.concat(x.s.map(function (c) { return zySrc(c.a); }), x.s.map(function (c) { return zySrc(c.b); })); }, []).filter(function (x, i, l) { return x && l.indexOf(x) === i; })));
     stars(); next();
   }
   function next() {
