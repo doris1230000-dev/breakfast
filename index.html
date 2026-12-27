@@ -129,7 +129,7 @@ function closeM(){document.getElementById('layer').innerHTML=''}
 function img(f,c){return'<img class="'+c+'" src="'+esc(f.img)+'" alt="'+esc(f.name)+'" draggable="false">'}
 function hdr(t){return'<div class="top"><button class="back" data-a="go" data-p="home">🏠 首頁</button><h1>'+t+'</h1><span class="stp">⭐ '+deco.stars+'</span></div>'}
 /* ---------- pages ---------- */
-function render(){var h='';if(page==='home')h=rHome();else if(page==='stock')h=rStock();else if(page==='plan')h=rPlan();else if(page==='shop')h=rShop();else if(page==='store')h=rStore();else h=rStats();document.getElementById('app').innerHTML=h;if(page==='shop')afterShop()}
+function render(){clearGhost();var h='';if(page==='home')h=rHome();else if(page==='stock')h=rStock();else if(page==='plan')h=rPlan();else if(page==='shop')h=rShop();else if(page==='store')h=rStore();else h=rStats();document.getElementById('app').innerHTML=h;if(page==='shop')afterShop()}
 function rHome(){return'<div class="hero"><img class="chef" src="assets/ui/chef.png" alt="小廚師"><div><h1 class="title">早餐<br>小管家</h1><span class="tag">動動小手，規劃一週的營養早餐！</span></div></div>'+
 '<button class="btn-w" style="width:100%;margin:-4px 0 14px;font-size:18px" data-a="go" data-p="store">⭐ 我的星星：'+deco.stars+' 顆　去星星商店 ›</button>'+
 '<button class="menu m1" data-a="go" data-p="stock"><img src="assets/ui/fridge.png" alt=""><span><b>管理食材庫存</b><small>新增・調整・查看庫存</small></span><i>›</i></button>'+
@@ -211,8 +211,8 @@ importok:function(){var d=window._imp;if(!d)return;stock=d.stock;plan=d.plan||{}
 function daysFilled(ws){var n=0;for(var d=0;d<5;d++){if(CATS.some(function(c){return slot(ws,d,c.id).length}))n++}return n}
 function hasChicken(ws){var p=plan[ws]||{};return Object.keys(p).some(function(k){return p[k].some(function(id){var f=food(id);return f&&f.name==='雞肉'})})}
 function missionHtml(ws){var a=deco.awards[ws]||{},n=daysFilled(ws),ck=hasChicken(ws),w=a.week||n===5,c=a.chicken||ck;
-function row(ok,t,got,v){return'<div class="need"><span>'+(ok?'✅':'⬜')+' '+t+'</span><span>'+(got?'<span class="badge ok">已領取</span>':'＋'+v+' ⭐')+'</span></div>'}
-return'<div class="card" style="padding:10px"><div style="display:flex;justify-content:space-between;align-items:center"><b>⭐ 本週星星任務</b><span class="badge no">我有 '+deco.stars+' 顆</span></div>'+row(w,'5 天都排好早餐（'+n+'／5 天）',a.week,deco.rules.week)+row(c,'這週加入雞肉',a.chicken,deco.rules.chicken)+'</div>'}
+function row(ok,t,got,v){return'<div class="need"><span>'+(ok?'✅':'⬜')+' '+t+'</span><span>'+(got==='R'?'<span class="badge no">已撤回</span>':got?'<span class="badge ok">已領取</span>':'＋'+v+' ⭐')+'</span></div>'}
+return'<div class="card" style="padding:10px"><div style="display:flex;justify-content:space-between;align-items:center"><b>⭐ 本週星星任務</b><span class="badge no">我有 '+deco.stars+' 顆</span></div>'+row(w&&!a.rv,'5 天都排好早餐（'+n+'／5 天）',a.rv?'R':a.week,deco.rules.week)+row(c&&!a.rv,'這週加入雞肉',a.rv?'R':a.chicken,deco.rules.chicken)+'</div>'}
 function cfx(){var cf='';for(var i=0;i<14;i++)cf+='<i class="cf" style="left:'+(Math.random()*100|0)+'%;animation-delay:'+(Math.random()*.8).toFixed(2)+'s">⭐</i>';return cf}
 function awardCheck(){var ws=WS(),a=deco.awards[ws]||(deco.awards[ws]={}),got=[];
 function give(k,n,why){a[k]=1;if(n>0){earn(n,why);got.push([why,n])}}
@@ -336,6 +336,16 @@ function pgrab(){if(!pd)pd={n:{},p:{}};var a=document.getElementById('rw1'),b=do
 document.querySelectorAll('.pni').forEach(function(x){pd.n[x.dataset.id]=x.value});document.querySelectorAll('.ppi').forEach(function(x){pd.p[x.dataset.id]=x.value})}
 function pv(v,d){return v==null?d:v}
 function pbtn(on,a,t,l){return'<button class="'+(on?'btn-or':'btn-w')+'" style="padding:10px 4px;font-size:14px;white-space:nowrap;flex:1 0 auto" data-a="'+a+'" data-t="'+t+'">'+l+'</button>'}
+function revokeHtml(){var h='<hr style="border:0;border-top:2px dashed var(--line);margin:14px 0"><b>↩ 撤回某週星星獎勵</b><p class="small" style="margin:4px 0 6px">給錯或選錯週時使用：會扣回星星並記在紀錄中，該週不會再重複發放。</p>';
+var ks=Object.keys(deco.awards).filter(function(k){var a=deco.awards[k];return(a.week||a.chicken)&&!a.rv}).sort();
+if(!ks.length)return h+'<p class="small">目前沒有可撤回的週獎勵。</p>';
+return h+ks.map(function(k){var a=deco.awards[k],what=[a.week?'菜單':'',a.chicken?'雞肉':''].filter(Boolean).join('・');return'<div class="need"><span>'+esc(dl(k,0).replace(/（.）/,''))+' 那週（'+what+'）</span><button class="btn-w" style="min-height:38px;padding:6px 12px" data-a="revoke" data-w="'+esc(k)+'">撤回</button></div>'}).join('')}
+ext(A,{
+revoke:function(e){var w=e.dataset.w,a=deco.awards[w]||{},n=(a.week?deco.rules.week:0)+(a.chicken?deco.rules.chicken:0);
+modal('<h3>撤回星星獎勵？</h3><p>'+esc(dl(w,0).replace(/（.）/,''))+' 那週的獎勵會扣回下面的星星數（可修改）。</p><label>扣除星星數</label><input id="rvn" type="number" min="0" value="'+n+'"><div class="row" style="margin-top:12px"><button class="btn-w" data-a="closem">取消</button><button class="btn-rd" data-a="revokeok" data-w="'+esc(w)+'">確定撤回</button></div>')},
+revokeok:function(e){var w=e.dataset.w,a=deco.awards[w];if(!a||a.rv){toast('這週已經撤回過了');return}var n=parseInt(document.getElementById('rvn').value,10);if(!(n>=0)){toast('請輸入 0 以上的數字');return}
+var d=Math.min(n,deco.stars);deco.stars-=d;a.rv=1;deco.log.unshift({d:iso(new Date()),t:new Date().toISOString(),k:'revoke',n:d,why:dl(w,0).replace(/（.）/,'')+' 那週獎勵撤回'});deco.log=deco.log.slice(0,500);
+if(!sd())return;closeM();render();toast('已撤回，扣除 '+d+' 顆星星');parentPanel()}});
 function parentPanel(){var q=pd||{n:{},p:{}},hd='<h3>🔧 家長設定</h3><div class="row" style="margin-bottom:14px">'+pbtn(ptab==='star','ptab','star','⭐ 星星獎勵')+pbtn(ptab==='price','ptab','price','🎁 裝飾品價格')+'</div>',
 ft='<div class="row" style="margin-top:12px"><button class="btn-w" data-a="closem">關閉</button><button class="btn-or" data-a="psave">儲存設定</button></div>';
 if(ptab==='price'){modal(hd+'<div class="row" style="gap:6px;margin-bottom:10px">'+SHOPCATS.map(function(c){return pbtn(pcat===c.id,'pcat',c.id,c.lb)}).join('')+'</div><b>'+scname(pcat)+'：商品名稱與價格</b>'+
@@ -344,7 +354,7 @@ modal(hd+'<b>⭐ 給星星</b><p class="small" style="margin:4px 0 6px">獎勵�
 deco.rewards.map(function(r,i){return'<div class="need"><span>'+esc(r[0])+'</span><span><input class="pn" data-i="'+i+'" type="number" min="1" value="'+r[1]+'" style="width:60px;min-height:38px;padding:4px"> <button class="btn-gr" style="min-height:38px;padding:6px 12px" data-a="give" data-i="'+i+'">給</button></span></div>'}).join('')+
 '<div style="display:flex;gap:6px;margin-top:8px"><input id="pcr" placeholder="其他原因" maxlength="20" style="flex:1"><input id="pcn" type="number" min="1" value="1" style="width:64px"><button class="btn-gr" style="padding:6px 12px" data-a="givec">給</button></div>'+
 '<hr style="border:0;border-top:2px dashed var(--line);margin:14px 0"><b>自動獎勵規則（每週各領一次）</b><div class="need"><span>完成規劃一週的菜單</span><span><input id="rw1" type="number" min="0" value="'+esc(pv(q.w,deco.rules.week))+'" style="width:60px;min-height:38px;padding:4px"> ⭐</span></div><div class="need"><span>該週有加入雞肉</span><span><input id="rw2" type="number" min="0" value="'+esc(pv(q.c,deco.rules.chicken))+'" style="width:60px;min-height:38px;padding:4px"> ⭐</span></div>'+ft+
-'<hr style="border:0;border-top:2px dashed var(--line);margin:22px 0 12px"><div class="small" style="margin-bottom:6px">⚠️ 危險區域</div><button class="btn-rd" style="width:100%" data-a="resetall">🗑 整個系統重置回到初始</button>')}
+revokeHtml()+'<hr style="border:0;border-top:2px dashed var(--line);margin:22px 0 12px"><div class="small" style="margin-bottom:6px">⚠️ 危險區域</div><button class="btn-rd" style="width:100%" data-a="resetall">🗑 整個系統重置回到初始</button>')}
 document.addEventListener('pointerdown',function(e){var el=e.target.closest&&e.target.closest('.di.ed');if(!el)return;var p=getP(+el.dataset.uid);if(!p)return;var r=el.parentNode.getBoundingClientRect();selU=p.uid;
 document.querySelectorAll('.di.sel').forEach(function(x){x.classList.remove('sel')});el.classList.add('sel');document.getElementById('ctl').innerHTML=ctlHtml();
 dg={p:p,d:sitem(p.id),el:el,r:r,id:e.pointerId,dx:(e.clientX-r.left)/r.width-p.x,dy:(e.clientY-r.top)/r.height-p.y,moved:false};try{el.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
@@ -377,7 +387,7 @@ buy:function(e){var d=sitem(e.dataset.id);if(!d||busy)return;if((deco.owned[d.id
 if(deco.stars<d.price){toast('⭐ 星星還不夠喔～再完成一些早餐任務，就能帶它回家了！還差 '+(d.price-deco.stars)+' 顆');return}
 busy=true;try{var bk=JSON.stringify(deco);deco.stars-=d.price;deco.owned[d.id]=(deco.owned[d.id]||0)+1;deco.log.unshift({d:iso(new Date()),t:new Date().toISOString(),k:'spend',n:d.price,item:d.name,id:d.id});deco.log=deco.log.slice(0,500);
 if(!sd()){deco=dfix(JSON.parse(bk));render();return}buyOK(d)}finally{busy=false}},
-slog:function(){modal('<h3>📜 星星紀錄</h3>'+(deco.log.length?deco.log.slice(0,40).map(function(l){return'<div class="need"><span>'+(l.k==='earn'?'＋'+l.n+' ⭐ '+esc(l.why):'－'+l.n+' ⭐ 購買「'+esc(l.item)+'」')+'</span><span class="small">'+ftime(l)+'</span></div>'}).join(''):'<p>還沒有紀錄。</p>')+'<button class="btn-w" style="width:100%;margin-top:10px" data-a="closem">關閉</button>')},
+slog:function(){modal('<h3>📜 星星紀錄</h3>'+(deco.log.length?deco.log.slice(0,40).map(function(l){return'<div class="need"><span>'+(l.k==='earn'?'＋'+l.n+' ⭐ '+esc(l.why):l.k==='revoke'?'－'+l.n+' ⭐ '+esc(l.why):'－'+l.n+' ⭐ 購買「'+esc(l.item)+'」')+'</span><span class="small">'+ftime(l)+'</span></div>'}).join(''):'<p>還沒有紀錄。</p>')+'<button class="btn-w" style="width:100%;margin-top:10px" data-a="closem">關閉</button>')},
 parent:function(){var a=3+Math.floor(Math.random()*6),b=4+Math.floor(Math.random()*6);window._pg=a+b;modal('<h3>🔧 家長設定</h3><p>請先回答：'+a+' + '+b+' = ?</p><input id="pgi" type="number" inputmode="numeric"><div class="row" style="margin-top:12px"><button class="btn-w" data-a="closem">取消</button><button class="btn-or" data-a="pgok">確定</button></div>')},
 pgok:function(){if(+document.getElementById('pgi').value!==window._pg){toast('答案不對喔');return}pd=null;ptab='star';parentPanel()},
 ptab:function(e){pgrab();ptab=e.dataset.t;parentPanel()},
@@ -399,13 +409,14 @@ if(t.id==='fi'&&t.files[0]){var er0=document.getElementById('fe');er0.textConten
 if(t.id==='imp'&&t.files[0]){var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!d||d.app!=='breakfast-keeper'||!Array.isArray(d.stock))throw 0;window._imp=d;modal('<h3>匯入備份？</h3><p>會用備份內容<b>取代</b>目前的庫存與早餐計畫（'+d.stock.length+' 種食材）。</p><div class="row"><button class="btn-w" data-a="closem">取消</button><button class="btn-or" data-a="importok">匯入</button></div>')}catch(x){toast('這不是有效的早餐小管家備份檔')}t.value=''};r.readAsText(t.files[0])}});
 /* ---------- drag (mouse + touch long-press) ---------- */
 var g=null,tm=null,st=null;
+function clearGhost(){clearTimeout(tm);if(g){g.el.remove();if(g.hot)g.hot.classList.remove('on');g=null}st=null}
 function mkGhost(id,x,y){var f=food(id),el=document.createElement('img');el.src=f.img;el.className='ghost';document.body.appendChild(el);g={id:id,el:el,hot:null};mvGhost(x,y)}
 function mvGhost(x,y){g.el.style.left=x+'px';g.el.style.top=y+'px';var t=document.elementFromPoint(x,y),s=t&&t.closest?t.closest('.slot'):null;if(g.hot&&g.hot!==s)g.hot.classList.remove('on');if(s)s.classList.add('on');g.hot=s}
 function endGhost(x,y){if(!g)return;var t=(g.el.style.display='none',document.elementFromPoint(x,y)),s=t&&t.closest?t.closest('.slot'):null,id=g.id;if(g.hot)g.hot.classList.remove('on');g.el.remove();g=null;if(s)place(id,+s.dataset.d,s.dataset.c)}
-document.addEventListener('mousedown',function(e){var c=e.target.closest&&e.target.closest('.fc');if(!c||e.button)return;st={id:c.dataset.fid,x:e.clientX,y:e.clientY,on:false};e.preventDefault()});
+document.addEventListener('mousedown',function(e){clearGhost();var c=e.target.closest&&e.target.closest('.fc');if(!c||e.button)return;st={id:c.dataset.fid,x:e.clientX,y:e.clientY,on:false};e.preventDefault()});
 document.addEventListener('mousemove',function(e){if(!st)return;if(!st.on&&Math.abs(e.clientX-st.x)+Math.abs(e.clientY-st.y)>8){st.on=true;mkGhost(st.id,e.clientX,e.clientY)}if(st.on)mvGhost(e.clientX,e.clientY)});
 document.addEventListener('mouseup',function(e){if(st&&st.on){endGhost(e.clientX,e.clientY);window._noclick=true;setTimeout(function(){window._noclick=false},50)}st=null});
-document.addEventListener('touchstart',function(e){var c=e.target.closest&&e.target.closest('.fc');if(!c)return;var t=e.touches[0];st={id:c.dataset.fid,x:t.clientX,y:t.clientY,on:false};clearTimeout(tm);tm=setTimeout(function(){if(st){st.on=true;mkGhost(st.id,st.x,st.y);if(navigator.vibrate)navigator.vibrate(15)}},220)},{passive:true});
+document.addEventListener('touchstart',function(e){clearGhost();var c=e.target.closest&&e.target.closest('.fc');if(!c)return;var t=e.touches[0];st={id:c.dataset.fid,x:t.clientX,y:t.clientY,on:false};clearTimeout(tm);tm=setTimeout(function(){if(st){st.on=true;mkGhost(st.id,st.x,st.y);if(navigator.vibrate)navigator.vibrate(15)}},220)},{passive:true});
 document.addEventListener('touchmove',function(e){if(!st)return;var t=e.touches[0];if(!st.on){if(Math.abs(t.clientX-st.x)+Math.abs(t.clientY-st.y)>10){clearTimeout(tm);st=null}return}e.preventDefault();mvGhost(t.clientX,t.clientY)},{passive:false});
 document.addEventListener('touchend',function(e){clearTimeout(tm);if(st&&st.on){e.preventDefault();var t=e.changedTouches[0];endGhost(t.clientX,t.clientY)}st=null});
 document.addEventListener('touchcancel',function(){clearTimeout(tm);if(g){g.el.remove();if(g.hot)g.hot.classList.remove('on');g=null}st=null});
